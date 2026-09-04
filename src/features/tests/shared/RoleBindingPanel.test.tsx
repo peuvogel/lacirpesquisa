@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event';
 
 import { useState } from 'react';
 
-import { createTableDocument, type TableDocument } from '@/shared/data-input/tableDocument';
+import {
+  createTableDocument,
+  setTableColumnType,
+  setTableRoleBinding,
+  type TableDocument,
+} from '@/shared/data-input/tableDocument';
 import { RoleBindingPanel } from './RoleBindingPanel';
 import { roleExample, roleHelp, roleLabel } from './roleHelp';
 
@@ -71,6 +76,65 @@ describe('roleExample', () => {
 });
 
 describe('RoleBindingPanel', () => {
+  it('links a missing required role to a stable corrective error', () => {
+    const initial = createTableDocument(
+      ['casos', 'ano', 'populacao'],
+      [['10', '2020', '1000']],
+      'colado',
+      () => 'doc-missing-role',
+    );
+    const table = setTableRoleBinding(initial, 'poisson', 'contagem', null);
+    const view = render(
+      <RoleBindingPanel
+        document={table}
+        testId="poisson"
+        tabularOptions={poissonOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+
+    const control = screen.getByLabelText('Vincular Contagem');
+    const errorId = control.getAttribute('aria-describedby');
+    expect(control).toHaveAttribute('aria-invalid', 'true');
+    expect(errorId).toBeTruthy();
+    expect(document.getElementById(errorId!)).toHaveAttribute('role', 'alert');
+
+    view.rerender(
+      <RoleBindingPanel
+        document={table}
+        testId="poisson"
+        tabularOptions={poissonOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText('Vincular Contagem')).toHaveAttribute('aria-describedby', errorId);
+  });
+
+  it('links an explicitly incompatible numeric role to a corrective error', () => {
+    const initial = createTableDocument(
+      ['casos', 'ano'],
+      [['dez', '2020']],
+      'colado',
+      () => 'doc-wrong-type',
+    );
+    const typed = setTableColumnType(initial, initial.columns[0]!.id, 'categorica');
+    const table = setTableRoleBinding(typed, 'poisson', 'contagem', typed.columns[0]!.id);
+    render(
+      <RoleBindingPanel
+        document={table}
+        testId="poisson"
+        tabularOptions={poissonOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+
+    const control = screen.getByLabelText('Vincular Contagem');
+    const errorId = control.getAttribute('aria-describedby');
+    expect(control).toHaveAttribute('aria-invalid', 'true');
+    expect(errorId).toBeTruthy();
+    expect(document.getElementById(errorId!)).toHaveTextContent(/valores incompatíveis/i);
+  });
+
   it('labels each selector with the friendly role name', () => {
     renderPanel();
 

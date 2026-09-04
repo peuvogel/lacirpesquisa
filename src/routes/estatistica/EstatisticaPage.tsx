@@ -17,6 +17,7 @@ import { PersistenceNotice } from '@/shared/session/PersistenceNotice';
 import { Info } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AnimatedTestTitle } from './AnimatedTestTitle';
+import { AnalysisErrorBoundary } from './AnalysisErrorBoundary';
 import { LeaveWarningGuard } from './LeaveWarningGuard';
 import { QualTesteModal } from './QualTesteModal';
 import { Sidebar } from './Sidebar';
@@ -225,11 +226,13 @@ export function EstatisticaPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: 'easeOut' }}
           >
-            {renderActiveTest({
-              activeTestId,
-              handoffRecognizedColumns,
-              onCrossTestHandoff: handleCrossTestHandoff,
-            })}
+            <AnalysisErrorBoundary resetKey={activeTestId}>
+              {renderActiveTest({
+                activeTestId,
+                handoffRecognizedColumns,
+                onCrossTestHandoff: handleCrossTestHandoff,
+              })}
+            </AnalysisErrorBoundary>
           </motion.div>
         </section>
         <QualTesteModal

@@ -1,9 +1,12 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { History, Info } from 'lucide-react';
 
 import { deriveRecognizedColumnsFromDocument } from '@/shared/data-input/analysisTable';
+import { parseNumber } from '@/shared/data-input/legacyAdapters';
+import { isSupportedTemporalToken } from '@/shared/data-input/temporalPeriods';
 import {
   clearTableRoleBindings,
+  enabledRowEntries,
   setTableRoleBinding,
   type TableDocument,
 } from '@/shared/data-input/tableDocument';
@@ -13,6 +16,19 @@ import { roleExample, roleHelp, roleLabel } from './roleHelp';
 
 function columnLabel(header: string, index: number): string {
   return `${header || `Coluna ${index + 1}`} · coluna ${index + 1}`;
+}
+
+function roleValueIsCompatible(
+  value: string,
+  role: string,
+  numericKeys: readonly string[],
+  temporalKeys: readonly string[],
+): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (temporalKeys.includes(role)) return isSupportedTemporalToken(trimmed);
+  if (numericKeys.includes(role)) return parseNumber(trimmed) !== null;
+  return true;
 }
 
 export interface RoleBindingPanelProps {
@@ -33,6 +49,7 @@ export function RoleBindingPanel({
   tabularOptions,
   onDocumentChange,
 }: RoleBindingPanelProps) {
+  const errorIdPrefix = useId();
   const bindingKeys = useMemo(() => {
     if (!document || !testId || !tabularOptions) return [];
     return [...new Set([
@@ -53,6 +70,8 @@ export function RoleBindingPanel({
   if (!bindingKeys.length || !document || !testId) return null;
 
   const requiredBindingKeys = new Set(tabularOptions?.requiredKeys ?? []);
+  const numericKeys = tabularOptions?.numericKeys ?? [];
+  const temporalKeys = tabularOptions?.temporalKeys ?? [];
   const explicitBindings = document.bindings[testId] ?? {};
   const headers = document.columns.map((column) => column.name);
 
@@ -137,6 +156,23 @@ export function RoleBindingPanel({
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {bindingKeys.map((role) => {
           const selectedIndex = recognizedColumns[role];
+          const missingRequiredRole = requiredBindingKeys.has(role) && selectedIndex === undefined;
+          const errorId = `${errorIdPrefix}-${role}-error`;
+          const selectedColumn = selectedIndex === undefined ? undefined : document.columns[selectedIndex];
+          const explicitlyWrongType = selectedColumn?.explicitType === true && (
+            (numericKeys.includes(role) && selectedColumn.type !== 'numerica')
+            || (temporalKeys.includes(role) && selectedColumn.type !== 'tempo')
+          );
+          const hasIncompatibleValue = selectedIndex !== undefined && enabledRowEntries(document).some(({ row }) => (
+            !roleValueIsCompatible(
+              String(row[selectedIndex] ?? ''),
+              role,
+              numericKeys,
+              temporalKeys,
+            )
+          ));
+          const incompatibleRole = !missingRequiredRole && (explicitlyWrongType || hasIncompatibleValue);
+          const invalidRole = missingRequiredRole || incompatibleRole;
           const selectedId = selectedIndex === undefined
             ? ''
             : document.columns[selectedIndex]?.id ?? String(selectedIndex);
@@ -156,6 +192,8 @@ export function RoleBindingPanel({
               </span>
               <select
                 aria-label={`Vincular ${roleLabel(role)}`}
+                aria-invalid={invalidRole || undefined}
+                aria-describedby={invalidRole ? errorId : undefined}
                 value={selectedId}
                 onChange={(event) => handleBindingChange(role, event.target.value)}
                 className="rounded-md border border-border bg-background px-2 py-1.5 text-sm font-normal"
@@ -170,6 +208,13 @@ export function RoleBindingPanel({
                   );
                 })}
               </select>
+              {invalidRole ? (
+                <span id={errorId} role="alert" className="font-normal text-destructive">
+                  {missingRequiredRole
+                    ? `Selecione uma coluna para ${roleLabel(role).toLocaleLowerCase('pt-BR')}.`
+                    : `A coluna vinculada a ${roleLabel(role).toLocaleLowerCase('pt-BR')} tem valores incompatíveis.`}
+                </span>
+              ) : null}
             </label>
           );
         })}

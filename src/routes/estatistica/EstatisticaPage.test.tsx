@@ -10,6 +10,7 @@ import {
 } from '@/shared/session/SessionProvider';
 import { EstatisticaPage } from './EstatisticaPage';
 import { expectColumnType } from '@/test/columnTypeWheel';
+import * as tStudentEngine from '@/features/tests/t-student/tStudentEngine';
 
 const { ChartMock, destroySpy } = vi.hoisted(() => {
   const destroySpy = vi.fn();
@@ -370,5 +371,36 @@ describe('EstatisticaPage', () => {
     await user.click(screen.getByRole('button', { name: 't de Student' }));
 
     expect(screen.getByRole('button', { name: 'Analisar dados' })).toBeInTheDocument();
+  });
+
+  it('contains an unexpected engine render failure and preserves navigation and data on retry', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Usar exemplo' }));
+    await vi.advanceTimersByTimeAsync(200);
+    const input = screen.getByRole('textbox', { name: /dados copiados/i });
+    const originalText = (input as HTMLTextAreaElement).value;
+    await screen.findByRole('button', { name: 'Analisar dados' });
+
+    const realRunAnalysis = tStudentEngine.runAnalysis;
+    let shouldThrow = true;
+    vi.spyOn(tStudentEngine, 'runAnalysis').mockImplementation((...args) => {
+      if (shouldThrow) throw new Error('unexpected engine failure');
+      return realRunAnalysis(...args);
+    });
+    await user.click(screen.getByRole('button', { name: 'Analisar dados' }));
+
+    const boundaryAlert = screen.getByText('Não foi possível concluir este cálculo').closest('[role="alert"]');
+    expect(boundaryAlert).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Lista de testes' })).toBeInTheDocument();
+    expect(input).toHaveValue(originalText);
+
+    shouldThrow = false;
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+
+    expect(screen.queryByText('Não foi possível concluir este cálculo')).not.toBeInTheDocument();
+    expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
+    expect(input).toHaveValue(originalText);
   });
 });

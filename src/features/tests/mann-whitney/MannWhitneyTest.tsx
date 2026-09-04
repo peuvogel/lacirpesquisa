@@ -248,14 +248,7 @@ export function MannWhitneyTest() {
     const issues = validateDatasetIssues(dataset);
     const blocking = issues.filter((issue) => issue.severity === 'error');
     if (blocking.length > 0) return <MannWhitneyIssueList issues={issues} />;
-    let result;
-    try {
-      result = runAnalysis(dataset);
-    } catch {
-      return (
-        <MannWhitneyValidationAlert message="O cálculo não pôde ser concluído com estes dados. Revise os grupos, os valores e tente novamente." />
-      );
-    }
+    const result = runAnalysis(dataset);
     const output = toEngineOutput(dataset, result);
     const interpretation = buildMannWhitneyInterpretation(result, alpha, dataset.labels);
     return (
