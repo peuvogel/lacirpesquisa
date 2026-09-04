@@ -114,6 +114,72 @@ describe('auditReleaseDirectory', () => {
     ]);
   });
 
+  it('rejects SVG-looking namespace strings in JavaScript and CSS release files', async () => {
+    await writeFixture(
+      'assets/icon.js',
+      'const icon = \'<svg xmlns="https://www.w3.org/2000/svg"></svg>\';',
+    );
+    await writeFixture(
+      'assets/icon.css',
+      '.icon::before { content: \'<svg xmlns="https://www.w3.org/2000/svg"></svg>\'; }',
+    );
+
+    const report = await auditReleaseDirectory(fixtureDir, { mode: 'pages' });
+
+    assert.deepEqual(report.findings, [
+      {
+        code: 'external-url',
+        file: 'assets/icon.css',
+        detail: 'https://www.w3.org/2000/svg',
+      },
+      {
+        code: 'external-url',
+        file: 'assets/icon.js',
+        detail: 'https://www.w3.org/2000/svg',
+      },
+    ]);
+  });
+
+  it('rejects SVG-looking namespace strings inside HTML raw text and comments', async () => {
+    await writeFixture(
+      'index.html',
+      '<script>const icon = \'<svg xmlns="https://www.w3.org/2000/svg"></svg>\';</script>',
+    );
+    await writeFixture('comment.html', '<!-- <svg xmlns="https://www.w3.org/2000/svg"></svg> -->');
+
+    const report = await auditReleaseDirectory(fixtureDir, { mode: 'pages' });
+
+    assert.deepEqual(report.findings, [
+      {
+        code: 'external-url',
+        file: 'comment.html',
+        detail: 'https://www.w3.org/2000/svg',
+      },
+      {
+        code: 'external-url',
+        file: 'index.html',
+        detail: 'https://www.w3.org/2000/svg',
+      },
+    ]);
+  });
+
+  it('does not mask an external URL after a non-scheme data substring', async () => {
+    await writeFixture(
+      'assets/metadata.js',
+      'const source = "metadata:https://remote.example/release";',
+    );
+
+    const report = await auditReleaseDirectory(fixtureDir, { mode: 'offline' });
+
+    assert.deepEqual(report.findings, [
+      {
+        code: 'external-url',
+        file: 'assets/metadata.js',
+        detail: 'https://remote.example/release',
+      },
+    ]);
+  });
+
   it('recurses through regular release files and ignores extensions and symlinks', async () => {
     const ignoredTarget = await writeFixture('ignored/notes.txt', 'https://ignored.example');
     await writeFixture('assets/image.png', 'MapasPage https://ignored.example');

@@ -61,28 +61,36 @@ async function collectAuditedFiles(root, current, files) {
 }
 
 function maskLocalSchemeUrls(contents) {
-  return contents.replace(/(?:data|blob):[^\s"'`<>]*/gi, (value) => ' '.repeat(value.length));
+  return contents.replace(/(?<![a-z0-9+.-])(?:data|blob):[^\s"'`<>]*/gi, (value) => ' '.repeat(value.length));
 }
 
-function isInternalSvgNamespace(contents, index) {
+function isInternalSvgNamespace(file, contents, index) {
+  if (path.extname(file).toLowerCase() !== '.html') return false;
+
+  const prefix = contents.slice(0, index);
+  if (prefix.lastIndexOf('<!--') > prefix.lastIndexOf('-->')) return false;
+
+  const rawTextTags = [...prefix.matchAll(/<\/?(?:script|style)\b[^>]*>/gi)];
+  if (rawTextTags.length > 0 && !rawTextTags.at(-1)?.[0].startsWith('</')) return false;
+
   const tagStart = contents.lastIndexOf('<', index);
   const tagEnd = contents.lastIndexOf('>', index);
   if (tagStart <= tagEnd) return false;
 
   const tagPrefix = contents.slice(tagStart, index);
-  return /^<[a-z][\w:-]*(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s+xmlns\s*=\s*["']$/i.test(
+  return /^<svg(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s+xmlns\s*=\s*["']$/i.test(
     tagPrefix,
   );
 }
 
-function externalUrls(contents) {
+function externalUrls(file, contents) {
   const candidates = new Set();
   const searchable = maskLocalSchemeUrls(contents);
   const urlPattern = /https?:(?:\/\/|\\\/\\\/)[^\s"'`<>()\[\]{}]+/gi;
 
   for (const match of searchable.matchAll(urlPattern)) {
     const normalized = match[0].replaceAll('\\/', '/');
-    if (normalized === INTERNAL_SVG_NAMESPACE && isInternalSvgNamespace(contents, match.index ?? 0)) {
+    if (normalized === INTERNAL_SVG_NAMESPACE && isInternalSvgNamespace(file, contents, match.index ?? 0)) {
       continue;
     }
     if (FORBIDDEN_RUNTIME_MARKERS.some((marker) => normalized.includes(marker))) continue;
@@ -100,7 +108,7 @@ function findingsForFile(file, contents) {
       findings.push({ code: 'forbidden-runtime-marker', file, detail: marker });
     }
   }
-  for (const url of externalUrls(contents)) {
+  for (const url of externalUrls(file, contents)) {
     findings.push({ code: 'external-url', file, detail: url });
   }
 
