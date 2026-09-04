@@ -64,6 +64,17 @@ function maskLocalSchemeUrls(contents) {
   return contents.replace(/(?:data|blob):[^\s"'`<>]*/gi, (value) => ' '.repeat(value.length));
 }
 
+function isInternalSvgNamespace(contents, index) {
+  const tagStart = contents.lastIndexOf('<', index);
+  const tagEnd = contents.lastIndexOf('>', index);
+  if (tagStart <= tagEnd) return false;
+
+  const tagPrefix = contents.slice(tagStart, index);
+  return /^<[a-z][\w:-]*(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s+xmlns\s*=\s*["']$/i.test(
+    tagPrefix,
+  );
+}
+
 function externalUrls(contents) {
   const candidates = new Set();
   const searchable = maskLocalSchemeUrls(contents);
@@ -71,7 +82,9 @@ function externalUrls(contents) {
 
   for (const match of searchable.matchAll(urlPattern)) {
     const normalized = match[0].replaceAll('\\/', '/');
-    if (normalized === INTERNAL_SVG_NAMESPACE) continue;
+    if (normalized === INTERNAL_SVG_NAMESPACE && isInternalSvgNamespace(contents, match.index ?? 0)) {
+      continue;
+    }
     if (FORBIDDEN_RUNTIME_MARKERS.some((marker) => normalized.includes(marker))) continue;
     candidates.add(normalized);
   }

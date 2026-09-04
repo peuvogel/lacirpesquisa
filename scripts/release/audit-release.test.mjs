@@ -100,6 +100,20 @@ describe('auditReleaseDirectory', () => {
     ]);
   });
 
+  it('allows the SVG namespace only when it is used as internal markup', async () => {
+    await writeFixture('assets/app.js', 'const remote = "https://www.w3.org/2000/svg";');
+
+    const report = await auditReleaseDirectory(fixtureDir, { mode: 'pages' });
+
+    assert.deepEqual(report.findings, [
+      {
+        code: 'external-url',
+        file: 'assets/app.js',
+        detail: 'https://www.w3.org/2000/svg',
+      },
+    ]);
+  });
+
   it('recurses through regular release files and ignores extensions and symlinks', async () => {
     const ignoredTarget = await writeFixture('ignored/notes.txt', 'https://ignored.example');
     await writeFixture('assets/image.png', 'MapasPage https://ignored.example');
