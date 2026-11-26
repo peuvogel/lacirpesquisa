@@ -33,6 +33,14 @@ async function renderer(kind: StatisticalFigure['tipo_apexcharts']) {
   return core.default;
 }
 
+/** Menor número "redondo" (1, 1,5, 2, 2,5, 3, 4, 5, 6, 8 × 10ⁿ) que não fica abaixo de `value`: limites do eixo sem 28,06. */
+export function niceCeil(value: number): number {
+  if (!(value > 0) || !Number.isFinite(value)) return value;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => s * magnitude >= value - 1e-9) ?? 10;
+  return Number((step * magnitude).toPrecision(12));
+}
+
 export function apexOptions(figure: StatisticalFigure, id: string, height: number, style: FigureAppearance = {}, onPoint?: (series: number, point: number) => void, onLayout?: (chart: ApexCharts) => void): ApexOptions {
   const kind = figure.tipo_apexcharts;
   const labels = figureDisplayLabels(figure);
@@ -158,7 +166,12 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
         max: figure.rowLabels.length === 1 ? .5 : figure.rowLabels.length - 1,
         tickAmount: Math.max(figure.rowLabels.length - 1, 2),
         labels: { style: { fontSize, colors: '#A1A1AA' }, formatter: (value) => Number.isInteger(value) ? figure.rowLabels![value] ?? '' : '' },
-      } : { labels: { style: { fontSize, colors: '#A1A1AA' }, formatter: (value) => horizontalBar ? compactFigureLabel(categoryLabel(value)) : kind === 'heatmap' && typeof value === 'string' ? compactFigureLabel(labels.seriesName(value)) : format(value) } }),
+      } : {
+        // "Acima": o Apex prende o número dentro da área do gráfico, então a maior barra precisa de folga no eixo de
+        // valores; sem ela o número cai em cima da própria barra.
+        ...(outsideLabels && !figure.stacked ? { max: (max: number) => (max > 0 ? niceCeil(max * 1.15) : max), min: (min: number) => (min < 0 ? -niceCeil(-min * 1.15) : min) } : {}),
+        labels: { style: { fontSize, colors: '#A1A1AA' }, formatter: (value) => horizontalBar ? compactFigureLabel(categoryLabel(value)) : kind === 'heatmap' && typeof value === 'string' ? compactFigureLabel(labels.seriesName(value)) : format(value) },
+      }),
     },
     tooltip: { theme: 'dark', shared: false, intersect: kind === 'scatter', style: { fontSize: '12px' }, y: { formatter: figure.heatmapPValues ? (value) => value == null ? '—' : fmtP(value) : format },
       x: { formatter: (value) => figure.exponentiateX ? format(Math.exp(Number(value))) : labels.categories.size ? categoryLabel(value) : typeof value === 'number' ? format(value) : value } },

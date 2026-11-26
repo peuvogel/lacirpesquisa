@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyFigureAppearance, figurePreferenceKey, invertFigureAxes, isAxisFlippableFigure, readFigureAppearance, serializableFigureAppearance } from './figureAppearance';
 import { descriptiveFigures } from './statisticalFigures';
-import { apexOptions } from './ApexFigure';
+import { apexOptions, niceCeil } from './ApexFigure';
 import { isSerializableVisualPreferences } from '@/shared/session/sessionStorage';
 import { ufMapScale } from './BrazilUfFigure';
 
@@ -45,6 +45,10 @@ describe('edição visual independente dos resultados', () => {
     expect(parsed.heatmapGradientStops).toEqual(['#bbf7d0', '#fde047', '#fb923c', '#ef4444', '#7f1d1d']);
     expect(isSerializableVisualPreferences({ [figurePreferenceKey(source)]: parsed })).toBe(true);
   });
+  it('arredonda o limite do eixo para um número redondo', () => {
+    expect([0.0123, 0.9, 1, 7.3, 28.06, 101, 1400, 0].map(niceCeil)).toEqual([0.015, 1, 1, 8, 30, 150, 1500, 0]);
+  });
+
   it('persiste os valores acima das barras e reserva espaço para os rótulos externos', () => {
     const style = readFigureAppearance({ showDataLabels: true, dataLabelPosition: 'top' });
     expect(style.dataLabelPosition).toBe('top');
@@ -54,6 +58,14 @@ describe('edição visual independente dos resultados', () => {
     expect(vertical.grid?.padding?.top).toBeGreaterThan(4);
     const horizontal = apexOptions({ ...source, horizontal: true }, 'labels', 320, style);
     expect(horizontal.dataLabels?.offsetX).toBeGreaterThan(0);
+    // O Apex prende o rótulo dentro da área do gráfico: a folga no eixo de valores tira o número de cima da maior barra.
+    for (const options of [vertical, horizontal]) {
+      const axis = options.yaxis as { max?: (max: number) => number; min?: (min: number) => number };
+      expect(axis.max?.(24.4)).toBe(30);
+      expect(axis.min?.(0)).toBe(0);
+    }
+    const inside = apexOptions({ ...source, horizontal: true }, 'labels', 320, readFigureAppearance({ showDataLabels: true, dataLabelPosition: 'center' }));
+    expect((inside.yaxis as { max?: unknown }).max).toBeUndefined();
     expect(readFigureAppearance({ dataLabelPosition: 'invalid' }).dataLabelPosition).toBeUndefined();
   });
 

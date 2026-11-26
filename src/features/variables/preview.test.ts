@@ -117,6 +117,13 @@ describe('prévia da tabela', () => {
     expect(p.headers).toEqual(expect.arrayContaining(['aih_j86_empiema', 'pessoas_ano', 'taxa_aih_j86_empiema']));
   });
 
+  it('mostra a unidade de medida no cabeçalho, mesmo quando o rótulo já a traz', () => {
+    const p = buildTablePreview(recipe(['altitude_sede_m', 'met_temperatura_media_c']), index, model);
+    const unidade = (coluna: string) => p.colunas.find((c) => c.original === coluna)?.unidade;
+    expect(unidade('altitude_sede_m')).toBe('m');
+    expect(unidade('temperatura_media_c')).toBe('°C');
+  });
+
   it('aplica as edições da prévia e protege a chave da linha', () => {
     const r = recipe(['sih_recorte_j86', 'deriv_taxa']);
     r.saida = { ...r.saida, colunas_excluidas: ['codmun6', 'ano', 'mes'], colunas_renomeadas: { aih_j86_empiema: 'empiema' } };

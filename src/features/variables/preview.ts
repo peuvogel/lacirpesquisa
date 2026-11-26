@@ -179,7 +179,9 @@ function originsFor(headers: readonly string[], vars: readonly VariableDefinitio
 function unitsFor(headers: readonly string[], vars: readonly VariableDefinition[], recipe: CollectionRecipe, index: CatalogIndex): string[] {
   const porColuna = new Map<string, string>();
   for (const v of vars) {
-    const u = unitToShow(v);
+    // O cabeçalho da prévia mostra o nome da coluna, não o rótulo: a unidade aparece mesmo quando o rótulo já a traz
+    // ("Altitude da sede (m)" vira a coluna altitude_sede_m, que sozinha não diz que é metro).
+    const u = unitToShow(v, '');
     if (!u) continue;
     for (const nome of [v.coluna, aggregateName(v), campo(v)]) if (!porColuna.has(nome)) porColuna.set(nome, u);
   }
