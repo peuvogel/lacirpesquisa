@@ -10,22 +10,22 @@ const manifest = {
   routes: [
     {
       path: '/',
-      documentTitle: 'Estatística — Bioestatística LACIR',
+      documentTitle: 'Estatística · Bioestatística LACIR',
       availability: 'active',
     },
     {
       path: '/meta-analise',
-      documentTitle: 'Meta-análise — Bioestatística LACIR',
+      documentTitle: 'Meta-análise · Bioestatística LACIR',
       availability: 'coming-soon',
     },
     {
       path: '/variaveis',
-      documentTitle: 'Variáveis — Bioestatística LACIR',
+      documentTitle: 'Variáveis · Bioestatística LACIR',
       availability: 'coming-soon',
     },
     {
       path: '/mapas',
-      documentTitle: 'Mapas — Bioestatística LACIR',
+      documentTitle: 'Mapas · Bioestatística LACIR',
       availability: 'coming-soon',
     },
   ],
@@ -35,7 +35,7 @@ const builtIndex = [
   '<!doctype html>',
   '<html lang="pt-BR">',
   '<head>',
-  '<title>Estatística — Bioestatística LACIR</title>',
+  '<title>Estatística · Bioestatística LACIR</title>',
   '<link rel="stylesheet" href="/lacirpesquisa/assets/index-abc.css">',
   '<script type="module" src="/lacirpesquisa/assets/index-def.js"></script>',
   '</head>',
@@ -91,9 +91,9 @@ describe('createPagesEntrypoints', () => {
     ]);
 
     const expectedEntries = [
-      ['meta-analise/index.html', 'Meta-análise — Bioestatística LACIR'],
-      ['variaveis/index.html', 'Variáveis — Bioestatística LACIR'],
-      ['mapas/index.html', 'Mapas — Bioestatística LACIR'],
+      ['meta-analise/index.html', 'Meta-análise · Bioestatística LACIR'],
+      ['variaveis/index.html', 'Variáveis · Bioestatística LACIR'],
+      ['mapas/index.html', 'Mapas · Bioestatística LACIR'],
     ];
 
     for (const [relativePath, documentTitle] of expectedEntries) {

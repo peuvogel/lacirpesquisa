@@ -116,10 +116,10 @@ describe('router', () => {
   });
 
   it.each([
-    ['/', 'Estatística — Bioestatística LACIR'],
-    ['/meta-analise', 'Meta-análise — Bioestatística LACIR'],
-    ['/variaveis', 'Variáveis — Bioestatística LACIR'],
-    ['/mapas', 'Mapas — Bioestatística LACIR'],
+    ['/', 'Estatística · Bioestatística LACIR'],
+    ['/meta-analise', 'Meta-análise · Bioestatística LACIR'],
+    ['/variaveis', 'Variáveis · Bioestatística LACIR'],
+    ['/mapas', 'Mapas · Bioestatística LACIR'],
   ])('sets the document title for %s', async (path, title) => {
     renderAt(path);
 

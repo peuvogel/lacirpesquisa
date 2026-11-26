@@ -27,10 +27,10 @@ const KNOWN_LABELS = new Set<ReleaseRoute['label']>(['Estatística', 'Meta-anál
 const KNOWN_AVAILABILITY = new Set<ReleaseAvailability>(['active', 'coming-soon']);
 
 const ROUTE_CONTRACTS = new Map<ReleaseRoute['path'], Omit<ReleaseRoute, 'path'>>([
-  ['/', { id: 'estatistica', label: 'Estatística', documentTitle: 'Estatística — Bioestatística LACIR', availability: 'active' }],
-  ['/meta-analise', { id: 'meta-analise', label: 'Meta-análise', documentTitle: 'Meta-análise — Bioestatística LACIR', availability: 'coming-soon' }],
-  ['/variaveis', { id: 'variaveis', label: 'Variáveis', documentTitle: 'Variáveis — Bioestatística LACIR', availability: 'active' }],
-  ['/mapas', { id: 'mapas', label: 'Mapas', documentTitle: 'Mapas — Bioestatística LACIR', availability: 'coming-soon' }],
+  ['/', { id: 'estatistica', label: 'Estatística', documentTitle: 'Estatística · Bioestatística LACIR', availability: 'active' }],
+  ['/meta-analise', { id: 'meta-analise', label: 'Meta-análise', documentTitle: 'Meta-análise · Bioestatística LACIR', availability: 'coming-soon' }],
+  ['/variaveis', { id: 'variaveis', label: 'Variáveis', documentTitle: 'Variáveis · Bioestatística LACIR', availability: 'active' }],
+  ['/mapas', { id: 'mapas', label: 'Mapas', documentTitle: 'Mapas · Bioestatística LACIR', availability: 'coming-soon' }],
 ]);
 
 function isValidRoute(value: unknown): value is ReleaseRoute {
@@ -48,7 +48,7 @@ function isValidRoute(value: unknown): value is ReleaseRoute {
     && typeof route.availability === 'string'
     && KNOWN_AVAILABILITY.has(route.availability as ReleaseAvailability)
     && typeof route.documentTitle === 'string'
-    && route.documentTitle === `${route.label} — Bioestatística LACIR`
+    && route.documentTitle === `${route.label} · Bioestatística LACIR`
     && contract !== undefined
     && route.id === contract.id
     && route.label === contract.label
