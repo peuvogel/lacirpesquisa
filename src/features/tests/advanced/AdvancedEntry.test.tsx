@@ -50,7 +50,8 @@ it('mantém uma entrada por família e abre GEE dentro da regressão logística'
   expect(screen.getByRole('heading', { name: 'Regressão Logística' })).toBeVisible();
   expect(within(sidebar).getByRole('button', { name: 'Regressão Logística' })).toHaveAttribute('aria-current', 'true');
   await user.click(within(screen.getByRole('radiogroup', { name: 'Tipo de cálculo' })).getByRole('radio', { name: 'Binária' }));
-  expect(document.querySelector('[data-active-advanced-test]')).not.toBeInTheDocument();
+  // A troca desmonta o painel avançado depois do clique; em máquina lenta (CI) isso passa de um quadro.
+  await waitFor(() => expect(document.querySelector('[data-active-advanced-test]')).not.toBeInTheDocument(), { timeout: 4000 });
 }, 15000);
 
 it('oferece painel na mesma aba Poisson e Fisher na mesma aba de contingência após carregar dados', async () => {

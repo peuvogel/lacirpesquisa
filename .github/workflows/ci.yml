@@ -28,5 +28,7 @@ jobs:
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           enable-cache: true
+      # A prévia é conferida contra o script Python com `uv --offline`; aquece o cache com a mesma versão.
+      - run: uv run --quiet --no-project --with openpyxl==3.1.5 python -c "import openpyxl"
       - run: npm ci
       - run: npm run gate
