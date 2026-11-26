@@ -11122,7 +11122,7 @@
    ],
    "fonte": "sisab",
    "tipo": "numerica",
-   "unidade": "unidades",
+   "unidade": "pessoas",
    "fonte_primaria": "Ministério da Saúde, SISAB/e-Gestor AB (SAPS)",
    "ferramenta_extracao": "API relatorioaps-prd.saude.gov.br (cobertura/aps e cobertura/ab)",
    "acesso": "http-api",
