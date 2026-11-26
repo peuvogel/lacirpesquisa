@@ -91,6 +91,8 @@ export interface DiseasePanelProps {
   onLoadPrivatePackages?: (file: File) => void;
   /** CID-10 completa e SIGTAP (carregados à parte; null enquanto carregam). */
   tables?: DatasusTables | null;
+  /** Busca do topo pediu "procurar na CID-10 completa": abre a caixa com o texto. */
+  pedidoCid?: { consulta: string; n: number } | null;
   /** Aba do mundo: linhas (país, continente, mundo) e estratos dos dados da OMS. */
   mundo: WorldOptions;
   onMundoChange: (mundo: WorldOptions) => void;
@@ -584,7 +586,7 @@ export function DiseasePanel(props: DiseasePanelProps) {
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         <TableBrowser titulo="CID-10 completa (todas as doenças)" icon={BookOpen} disabled={!tabelas} rotuloRaiz="Capítulos da CID-10"
           roots={tabelas?.cid.chapters ?? []} children={tabelas?.cid.children} all={tabelas?.cid.all ?? []}
-          selected={codigosTabela(CID_ITEM)} onToggle={(code) => toggleTabela(`${CID_ITEM}${code}`)} selectedLabels={nomesDe(CID_ITEM)}
+          selected={codigosTabela(CID_ITEM)} onToggle={(code) => toggleTabela(`${CID_ITEM}${code}`)} selectedLabels={nomesDe(CID_ITEM)} pedido={props.pedidoCid}
           placeholder="Buscar CID ou doença (ex.: I21, infarto, J86.0)"
           nota="Cada marca vira uma linha: um capítulo, um grupo, uma categoria (J86) ou uma subcategoria (J86.0). Internações (SIH), óbitos (SIM), óbitos no mundo (OMS) e, quando couber, Painel Oncologia e nascidos (SINASC)." />
         <TableBrowser titulo="Procedimentos do SUS (SIGTAP)" icon={Scissors} disabled={!tabelas} rotuloRaiz="Grupos do SIGTAP"

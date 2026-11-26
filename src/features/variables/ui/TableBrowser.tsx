@@ -55,11 +55,13 @@ export interface TableBrowserProps {
   abertos?: (node: TableNode) => boolean;
   /** Leva até um código (abre os níveis de cima, rola e pisca): usado quando ele é marcado pela busca do topo. */
   revelar?: { code: string; n: number } | null;
+  /** Texto que a busca já começa preenchida (ex.: vindo da busca do topo). */
+  consultaInicial?: string;
 }
 
 /** Árvore navegável (sem o popover): útil dentro de outras caixas. */
-export function TableBrowserPanel({ titulo, roots, children, all, selected, onToggle, nota, placeholder, rotuloRaiz, embutido = false, selectable, search, vazio = 'Nada encontrado', rotuloBusca, abertos, revelar = null, onLimpar }: TableBrowserProps) {
-  const [query, setQuery] = useState('');
+export function TableBrowserPanel({ titulo, roots, children, all, selected, onToggle, nota, placeholder, rotuloRaiz, embutido = false, selectable, search, vazio = 'Nada encontrado', rotuloBusca, abertos, revelar = null, onLimpar, consultaInicial = '' }: TableBrowserProps) {
+  const [query, setQuery] = useState(consultaInicial);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(abertos ? roots.filter(abertos).map(keyOf) : []));
   // Um galho já aberto continua montado (fechado com altura 0), senão o fechamento não teria o que animar.
   const [everExpanded, setEverExpanded] = useState<ReadonlySet<string>>(() => new Set(abertos ? roots.filter(abertos).map(keyOf) : []));
@@ -227,11 +229,16 @@ export function TableBrowserPanel({ titulo, roots, children, all, selected, onTo
 }
 
 /** O navegador dentro de um campo que abre uma caixa (mesmo gatilho dos outros filtros). */
-export function TableBrowser({ icon, selectedLabels, disabled, ...props }: TableBrowserProps & { icon: LucideIcon; selectedLabels: string[]; disabled?: boolean }) {
+export function TableBrowser({ icon, selectedLabels, disabled, pedido = null, ...props }: TableBrowserProps & {
+  icon: LucideIcon; selectedLabels: string[]; disabled?: boolean;
+  /** Pedido da busca do topo: abre a caixa com a busca já preenchida (cada `n` novo abre de novo). */
+  pedido?: { consulta: string; n: number } | null;
+}) {
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (pedido && !disabled) setOpen(true); }, [pedido, disabled]);
   return <AnchoredFilterPopover open={open && !disabled} onOpenChange={(o) => setOpen(o && !disabled)} ariaLabel={props.titulo} contentClassName="w-[min(600px,calc(100vw-1.5rem))]"
     trigger={<FilterTrigger label={props.titulo} placeholder={disabled ? `${props.titulo} (carregando…)` : props.titulo} selectedLabels={selectedLabels}
       open={open} icon={icon} compact />}>
-    <TableBrowserPanel {...props} />
+    <TableBrowserPanel key={pedido?.n ?? 0} {...props} consultaInicial={pedido?.consulta ?? ''} />
   </AnchoredFilterPopover>;
 }

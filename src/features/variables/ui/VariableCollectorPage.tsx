@@ -254,6 +254,12 @@ function Collector({ index: catalogIndex, model, onReset }: { index: CatalogInde
   // Busca do topo: tirar é na hora; cada variável adicionada é anunciada e o painel dela mostra a chegada (rola,
   // abre, marca à vista). A adição roda no meio da animação, então usa o estado mais recente (refs e setState funcional).
   const { contexto: chegadas, anunciar } = useOrquestradorDeChegadas();
+  // Busca do topo → CID-10 completa: rola até o campo das doenças e abre a caixa com o texto já buscado.
+  const [pedidoCid, setPedidoCid] = useState<{ consulta: string; n: number } | null>(null);
+  const buscarNaCid = async (consulta: string) => {
+    await rolarAte(document.querySelector('[data-campo="variaveis"]'));
+    setPedidoCid((anterior) => ({ consulta, n: (anterior?.n ?? 0) + 1 }));
+  };
   const recente = useRef({ stepIndex, diseaseOpts });
   recente.current = { stepIndex, diseaseOpts };
   function adicionarDaBusca(vid: string) {
@@ -307,8 +313,8 @@ function Collector({ index: catalogIndex, model, onReset }: { index: CatalogInde
   };
 
   return <ProvedorDeChegadas valor={chegadas}>
-    <PageHeader headerRef={headerRef} right={<><BuscaFlutuante flutuando={headerHidden}><VariableSearch index={index} selected={allSelected} onSelectedChange={changeFromSearch} locais={locaisDaBusca} /></BuscaFlutuante><ResetButton onConfirm={onReset} floating={headerHidden} /></>} />
-    <DiseasePanel index={stepIndex} tables={tables} blocos={blocos} onBlocosChange={setBlocos} outras={selected} onOutrasChange={changeSelection}
+    <PageHeader headerRef={headerRef} right={<><BuscaFlutuante flutuando={headerHidden}><VariableSearch index={index} selected={allSelected} onSelectedChange={changeFromSearch} locais={locaisDaBusca} onBuscarNaCid={buscarNaCid} /></BuscaFlutuante><ResetButton onConfirm={onReset} floating={headerHidden} /></>} />
+    <DiseasePanel index={stepIndex} tables={tables} pedidoCid={pedidoCid} blocos={blocos} onBlocosChange={setBlocos} outras={selected} onOutrasChange={changeSelection}
       todas={allSelected} onRemoveVariable={(vid) => aplicarSelecao(allSelected.filter((x) => x !== vid))}
       onAddVariables={(ids) => aplicarSelecao([...new Set([...allSelected, ...ids.filter((x) => catalogIndex.byId.has(x) || isSyntheticVariable(x))])])}
       groupColumns={groupColumns} autoAdded={new Set(autoAdded)}

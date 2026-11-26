@@ -9,7 +9,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, Check, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnchoredFilterPopover } from '@/components/ui/topicTree/filters/AnchoredFilterPopover';
 import { FILTER_CHIP_ACTIVE, FILTER_CHIP_BASE, FILTER_CHIP_IDLE, FILTER_PANEL_FONT } from '@/components/ui/topicTree/filters/filterChrome';
@@ -105,7 +105,11 @@ function FilterPanel({ index, filters, onChange }: { index: CatalogIndex; filter
   </div>;
 }
 
-export function VariableSearch({ index, selected, onSelectedChange, locais }: { index: CatalogIndex; selected: string[]; onSelectedChange: (ids: string[]) => void; locais?: SearchLocations }) {
+export function VariableSearch({ index, selected, onSelectedChange, locais, onBuscarNaCid }: {
+  index: CatalogIndex; selected: string[]; onSelectedChange: (ids: string[]) => void; locais?: SearchLocations;
+  /** O catálogo não tem cada código da CID-10 do Brasil (SIH, SIM): a última linha leva a busca para a CID-10 completa. */
+  onBuscarNaCid?: (consulta: string) => void;
+}) {
   const id = useId();
   const reduce = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -265,6 +269,13 @@ export function VariableSearch({ index, selected, onSelectedChange, locais }: { 
             Mostrar mais {(g.all.length - g.shown.length).toLocaleString('pt-BR')}
           </button>}
         </div>)}
+      {onBuscarNaCid && query.trim().length >= 3 && !nFiltros && <button type="button"
+        title="Abre a CID-10 completa com esta busca: internações (SIH) e óbitos (SIM) no Brasil, por capítulo, grupo ou código"
+        onClick={() => { const q = query.trim(); setAberto(false); inputRef.current?.blur(); onBuscarNaCid(q); }}
+        className="mt-1 flex w-full items-center gap-3 rounded-xl border-t border-white/[0.06] px-3 py-2.5 text-left outline-none transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.06]">
+        <BookOpen aria-hidden className="size-4 shrink-0 text-white/45" />
+        <span className="min-w-0 flex-1 truncate text-[13px] text-white/75">Procurar “{query.trim()}” na CID-10 completa</span>
+      </button>}
     </motion.div>}
   </AnimatePresence>;
 
