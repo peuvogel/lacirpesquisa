@@ -69,6 +69,9 @@ MIGRATIONS = [
 ]
 
 _IMAGE = "public.ecr.aws/supabase/postgres:17.6.1.147"
+# Mesma imagem no Docker Hub: o ECR Public recusa pulls anônimos quando a cota do IP acaba ("Data limit exceeded"),
+# o que acontece nos runners compartilhados do GitHub.
+_IMAGES = (_IMAGE, "supabase/postgres:17.6.1.147")
 
 
 # ---------------------------------------------------------------------------
@@ -631,23 +634,30 @@ def pg_url():
 
     porta = _porta_livre()
     nome = f"lacir-sih-upload-test-{porta}"
-    subprocess.run(
-        [
-            "docker",
-            "run",
-            "--rm",
-            "-d",
-            "--name",
-            nome,
-            "-e",
-            "POSTGRES_PASSWORD=postgres",
-            "-p",
-            f"{porta}:5432",
-            _IMAGE,
-        ],
-        check=True,
-        capture_output=True,
-    )
+    for i, imagem in enumerate(_IMAGES):
+        try:
+            subprocess.run(
+                [
+                    "docker",
+                    "run",
+                    "--rm",
+                    "-d",
+                    "--name",
+                    nome,
+                    "-e",
+                    "POSTGRES_PASSWORD=postgres",
+                    "-p",
+                    f"{porta}:5432",
+                    imagem,
+                ],
+                check=True,
+                capture_output=True,
+            )
+            break
+        except subprocess.CalledProcessError:
+            subprocess.run(["docker", "rm", "-f", nome], capture_output=True)
+            if i == len(_IMAGES) - 1:
+                raise
     url = f"postgresql://postgres:postgres@127.0.0.1:{porta}/postgres"
     try:
         _esperar_postgres_pronto(url)
