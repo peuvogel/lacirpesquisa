@@ -205,7 +205,9 @@ export function buildHeatmapColorRanges(
   values: readonly number[],
   stops: readonly string[],
   mode: HeatmapScaleMode = 'gradient',
-): Array<{ from: number; to: number; color: string }> {
+): Array<{ from: number; to: number; color: string; name: string }> {
+  // A legenda do Apex usa `name`; sem ele escreve "0.0123 - 0.0456" (ponto decimal e casas demais).
+  const num = (v: number) => v.toLocaleString('pt-BR', { maximumSignificantDigits: 3 });
   const finite = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
   const validStops = stops.filter(isValidHexColor);
   if (!finite.length || validStops.length === 0) return [];
@@ -213,7 +215,7 @@ export function buildHeatmapColorRanges(
   const min = Math.min(...finite);
   const max = Math.max(...finite);
   if (min === max) {
-    return [{ from: min, to: max, color: sampleGradientColor(validStops, 0.5, mode) }];
+    return [{ from: min, to: max, color: sampleGradientColor(validStops, 0.5, mode), name: num(min) }];
   }
 
   const steps = mode === 'gradient'
@@ -229,6 +231,7 @@ export function buildHeatmapColorRanges(
       from,
       to,
       color: sampleGradientColor(validStops, t, 'gradient'),
+      name: `${num(from)}–${num(i === steps - 1 ? max : to)}`,
     };
   });
 }

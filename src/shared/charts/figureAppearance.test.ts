@@ -45,6 +45,12 @@ describe('edição visual independente dos resultados', () => {
     expect(parsed.heatmapGradientStops).toEqual(['#bbf7d0', '#fde047', '#fb923c', '#ef4444', '#7f1d1d']);
     expect(isSerializableVisualPreferences({ [figurePreferenceKey(source)]: parsed })).toBe(true);
   });
+  it('a legenda do mapa de calor de p usa vírgula decimal', () => {
+    const options = apexOptions({ ...source, tipo_apexcharts: 'heatmap', heatmapPValues: true } as typeof source, 'p', 320, {});
+    const ranges = options.plotOptions?.heatmap?.colorScale?.ranges ?? [];
+    expect(ranges.map((r) => r.name)).toEqual(['p < 0,001', '0,001–0,01', '0,01–0,05', '≥ 0,05']);
+  });
+
   it('arredonda o limite do eixo para um número redondo', () => {
     expect([0.0123, 0.9, 1, 7.3, 28.06, 101, 1400, 0].map(niceCeil)).toEqual([0.015, 1, 1, 8, 30, 150, 1500, 0]);
   });

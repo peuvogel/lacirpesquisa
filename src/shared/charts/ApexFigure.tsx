@@ -33,6 +33,14 @@ async function renderer(kind: StatisticalFigure['tipo_apexcharts']) {
   return core.default;
 }
 
+/** Faixas de p do mapa de calor; o nome é o que a legenda mostra (sem ele o Apex escreve "0.001 - 0.01"). */
+const P_VALUE_RANGES = [
+  { from: 0, to: .001, color: '#0064b8', name: 'p < 0,001' },
+  { from: .001, to: .01, color: '#008ffb', name: '0,001–0,01' },
+  { from: .01, to: .05, color: '#83c9ff', name: '0,01–0,05' },
+  { from: .05, to: 1, color: '#edf2f8', name: '≥ 0,05' },
+];
+
 /** Menor número "redondo" (1, 1,5, 2, 2,5, 3, 4, 5, 6, 8 × 10ⁿ) que não fica abaixo de `value`: limites do eixo sem 28,06. */
 export function niceCeil(value: number): number {
   if (!(value > 0) || !Number.isFinite(value)) return value;
@@ -141,7 +149,7 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
         ...(customHeatmapRanges?.length
           ? { colorScale: { ranges: customHeatmapRanges } }
           : figure.heatmapPValues
-            ? { colorScale: { ranges: [{ from: 0, to: .001, color: '#0064b8' }, { from: .001, to: .01, color: '#008ffb' }, { from: .01, to: .05, color: '#83c9ff' }, { from: .05, to: 1, color: '#edf2f8' }] } }
+            ? { colorScale: { ranges: P_VALUE_RANGES } }
             : {}) },
     },
     xaxis: {
