@@ -49,8 +49,10 @@ it('mantém uma entrada por família e abre GEE dentro da regressão logística'
   await waitFor(() => expect(document.querySelector('[data-active-advanced-test]')).toHaveAttribute('data-active-advanced-test', 'advanced-gee'), { timeout: 4000 });
   expect(screen.getByRole('heading', { name: 'Regressão Logística' })).toBeVisible();
   expect(within(sidebar).getByRole('button', { name: 'Regressão Logística' })).toHaveAttribute('aria-current', 'true');
-  await user.click(within(screen.getByRole('radiogroup', { name: 'Tipo de cálculo' })).getByRole('radio', { name: 'Binária' }));
-  // A troca desmonta o painel avançado depois do clique; em máquina lenta (CI) isso passa de um quadro.
+  // "Tipo de cálculo" fica desabilitado enquanto o GEE carrega; em máquina lenta (CI) o clique cairia nesse intervalo.
+  const binaria = within(screen.getByRole('radiogroup', { name: 'Tipo de cálculo' })).getByRole('radio', { name: 'Binária' });
+  await waitFor(() => expect(binaria).toBeEnabled(), { timeout: 4000 });
+  await user.click(binaria);
   await waitFor(() => expect(document.querySelector('[data-active-advanced-test]')).not.toBeInTheDocument(), { timeout: 4000 });
 }, 15000);
 
