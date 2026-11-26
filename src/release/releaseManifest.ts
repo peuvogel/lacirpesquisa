@@ -29,7 +29,7 @@ const KNOWN_AVAILABILITY = new Set<ReleaseAvailability>(['active', 'coming-soon'
 const ROUTE_CONTRACTS = new Map<ReleaseRoute['path'], Omit<ReleaseRoute, 'path'>>([
   ['/', { id: 'estatistica', label: 'Estatística', documentTitle: 'Estatística — Bioestatística LACIR', availability: 'active' }],
   ['/meta-analise', { id: 'meta-analise', label: 'Meta-análise', documentTitle: 'Meta-análise — Bioestatística LACIR', availability: 'coming-soon' }],
-  ['/variaveis', { id: 'variaveis', label: 'Variáveis', documentTitle: 'Variáveis — Bioestatística LACIR', availability: 'coming-soon' }],
+  ['/variaveis', { id: 'variaveis', label: 'Variáveis', documentTitle: 'Variáveis — Bioestatística LACIR', availability: 'active' }],
   ['/mapas', { id: 'mapas', label: 'Mapas', documentTitle: 'Mapas — Bioestatística LACIR', availability: 'coming-soon' }],
 ]);
 
@@ -66,7 +66,7 @@ function assertManifest(value: unknown): asserts value is ReleaseManifest {
     || candidate.offlineBudgetBytes !== 2_621_440
     || !Array.isArray(candidate.routes)
     || candidate.routes.length !== 4
-    || candidate.routes.filter((route) => route.availability === 'active').length !== 1
+    || !candidate.routes.some((route) => route.path === '/' && route.availability === 'active')
     || candidate.routes.some((route) => !isValidRoute(route))
     || new Set(candidate.routes.map((route) => route.id)).size !== candidate.routes.length
     || new Set(candidate.routes.map((route) => route.path)).size !== candidate.routes.length

@@ -45,3 +45,10 @@ pipeline/sih/cache/
 pipeline/sih/reports/*.log
 pipeline/sih/.pytest_cache/
 pipeline/sih/**/__pycache__/
+
+# Artefatos locais (build offline e página salva)
+dist-offline/
+Site LACIR.html
+
+__pycache__/
+*.pyc

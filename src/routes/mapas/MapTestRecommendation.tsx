@@ -6,6 +6,7 @@ import type { EligibleTestsSectionProps } from '@/routes/variaveis/EligibleTests
 import type { DataProfileViewModel, EligibleTestViewModel } from '@/routes/variaveis/guidedViewModels';
 import type { ComparisonAxis } from './mapQuestionDraft';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 export interface MapTestRecommendationProps extends EligibleTestsSectionProps {
   comparisonAxis: ComparisonAxis;
   goal: ResearchGoal;
@@ -190,7 +191,7 @@ export function MapTestRecommendation({
         <div className="grid gap-3 rounded-2xl border border-border bg-elevated/40 p-4 sm:grid-cols-2">
           <label className="font-sans text-xs font-semibold text-text">
             Variável de desfecho
-            <select
+            <SelectMenu
               aria-label="Variável de desfecho"
               value={roleAssignments.outcome ?? ''}
               onChange={(event) => onRoleAssignmentsChange({ ...roleAssignments, outcome: event.target.value })}
@@ -198,11 +199,11 @@ export function MapTestRecommendation({
             >
               <option value="">Escolha…</option>
               {roleOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
+            </SelectMenu>
           </label>
           <label className="font-sans text-xs font-semibold text-text">
             Variável preditora
-            <select
+            <SelectMenu
               aria-label="Variável preditora"
               value={roleAssignments.predictor ?? ''}
               onChange={(event) => onRoleAssignmentsChange({ ...roleAssignments, predictor: event.target.value })}
@@ -210,7 +211,7 @@ export function MapTestRecommendation({
             >
               <option value="">Escolha…</option>
               {roleOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
+            </SelectMenu>
           </label>
           <p className="font-sans text-xs text-text-muted sm:col-span-2">
             Esses papéis só liberam relações quando o motor encontra pares completos e independentes.

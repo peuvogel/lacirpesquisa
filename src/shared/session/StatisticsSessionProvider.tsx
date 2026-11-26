@@ -56,6 +56,7 @@ export interface StatisticsSessionApi extends StatisticsSessionState {
     settings?: Record<string, unknown>;
   }): void;
   clearSession(): void;
+  discardAnalysisData(): void;
 }
 
 export interface StatisticsSessionProviderProps {
@@ -158,6 +159,19 @@ export function StatisticsSessionProvider({
   const setDataset = useCallback((nextDataset: SessionDataset | null) => {
     markMutationBeforeRestore();
     setDatasetState(normalizeSessionDataset(nextDataset));
+  }, [markMutationBeforeRestore]);
+
+  const discardAnalysisData = useCallback(() => {
+    markMutationBeforeRestore();
+    // Supersede queued large snapshots and release the last persisted references.
+    persistenceGenerationRef.current += 1;
+    lastPersistedDatasetRef.current = NEVER_PERSISTED;
+    lastPersistedTestSlotsRef.current = NEVER_PERSISTED;
+    datasetRef.current = null;
+    testSlotsRef.current = {};
+    setDatasetState(null);
+    setTestSlots({});
+    setDatasusSession(null);
   }, [markMutationBeforeRestore]);
 
   const switchTest = useCallback((fromTestId: string, toTestId: string) => {
@@ -471,6 +485,7 @@ export function StatisticsSessionProvider({
     switchTest,
     setTestSlotMeta,
     clearSession,
+    discardAnalysisData,
   }), [
     dataset,
     datasusSession,
@@ -487,6 +502,7 @@ export function StatisticsSessionProvider({
     switchTest,
     setTestSlotMeta,
     clearSession,
+    discardAnalysisData,
   ]);
 
   return (
@@ -494,6 +510,10 @@ export function StatisticsSessionProvider({
       {children}
     </StatisticsSessionContext.Provider>
   );
+}
+
+export function useOptionalStatisticsSession(): StatisticsSessionApi | null {
+  return useContext(StatisticsSessionContext);
 }
 
 export function useStatisticsSession(): StatisticsSessionApi {

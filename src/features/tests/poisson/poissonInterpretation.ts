@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import { OVERDISPERSION_THRESHOLD, type PoissonEngineOutput } from './poissonEngine';
 
 export function buildPoissonInterpretation(
@@ -16,7 +16,7 @@ export function buildPoissonInterpretation(
 
   const bullets = [
     slope
-      ? `Coeficiente de ${slope.term}: β = ${fmtNumber(slope.beta, 3)}, p = ${fmtP(slope.p)} (efeito log-linear na contagem).`
+      ? `Coeficiente de ${slope.term}: β = ${fmtNumber(slope.beta, 3)}, p ${fmtPEq(slope.p)} (efeito log-linear na contagem).`
       : 'Modelo com intercepto apenas.',
     `Desvio residual = ${fmtNumber(result.deviance, 3)}, gl = ${result.dfResid}.`,
     `Superdispersão (χ²/gl) = ${fmtNumber(result.overdispersionRatio, 3)}.`,

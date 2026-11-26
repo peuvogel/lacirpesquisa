@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { useState } from 'react';
@@ -10,8 +10,16 @@ import {
   setTableRoleBinding,
   type TableDocument,
 } from '@/shared/data-input/tableDocument';
+import { chooseOption, expectSelectValue, readOptions, selectedValue } from '@/test/selectMenu';
+import { TABULAR_OPTIONS as logisticaOptions } from '@/features/tests/logistica/logisticaConfig';
 import { RoleBindingPanel } from './RoleBindingPanel';
 import { roleExample, roleHelp, roleLabel } from './roleHelp';
+
+const tStudentOptions = {
+  aliases: { grupo_a: ['grupo_a'], grupo_b: ['grupo_b'] },
+  requiredKeys: ['grupo_a', 'grupo_b'],
+  numericKeys: ['grupo_a', 'grupo_b'],
+};
 
 const poissonOptions = {
   aliases: { contagem: ['casos'], preditor: ['ano'], offset_exposure: ['populacao'] },
@@ -135,6 +143,26 @@ describe('RoleBindingPanel', () => {
     expect(document.getElementById(errorId!)).toHaveTextContent(/valores incompatíveis/i);
   });
 
+  it('does not mark valid missing observations as incompatible', () => {
+    const table = createTableDocument(
+      ['grupo_a', 'grupo_b'],
+      [['1', '2'], ['', '3'], ['3', '4']],
+      'colado',
+      () => 'doc-valid-missing',
+    );
+    render(
+      <RoleBindingPanel
+        document={table}
+        testId="t-student"
+        tabularOptions={tStudentOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText('Vincular Grupo A')).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Vincular Grupo B')).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('labels each selector with the friendly role name', () => {
     renderPanel();
 
@@ -193,14 +221,72 @@ describe('RoleBindingPanel', () => {
     // Nada escolhido à mão ainda: não há padrão a restaurar.
     expect(restore).toBeDisabled();
 
-    const suggested = (screen.getByLabelText('Vincular Contagem') as HTMLSelectElement).value;
-    await user.selectOptions(screen.getByLabelText('Vincular Contagem'), 'doc-roles-col-2');
-    expect(screen.getByLabelText('Vincular Contagem')).toHaveValue('doc-roles-col-2');
+    const suggested = selectedValue(screen.getByLabelText('Vincular Contagem'));
+    await chooseOption(user, screen.getByLabelText('Vincular Contagem'), 'doc-roles-col-2');
+    expectSelectValue(screen.getByLabelText('Vincular Contagem'), 'doc-roles-col-2');
     expect(restore).toBeEnabled();
 
     await user.click(restore);
     // De volta à sugestão automática — e não à ausência de escolha.
-    expect(screen.getByLabelText('Vincular Contagem')).toHaveValue(suggested);
+    expectSelectValue(screen.getByLabelText('Vincular Contagem'), suggested);
     expect(restore).toBeDisabled();
+  });
+  it('bloqueia no desfecho binário as colunas importadas que não são binárias', async () => {
+    const user = userEvent.setup();
+    const table = createTableDocument(
+      ['desfecho', 'obito', 'idade'],
+      [['Norte', '1', '70'], ['Sul', '0', '40'], ['Nordeste', '1', '65'], ['Sudeste', '0', '52']],
+      'colado',
+      () => 'doc-binary',
+    );
+    render(
+      <RoleBindingPanel
+        document={table}
+        testId="logistica"
+        tabularOptions={logisticaOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+
+    // "desfecho" casa pelo nome, mas tem quatro regiões: não é sugerido. A única
+    // coluna 0/1 livre ("obito") assume o papel.
+    const control = screen.getByLabelText('Vincular Desfecho binário');
+    expectSelectValue(control, 'doc-binary-col-2');
+    expect(control).not.toHaveAttribute('aria-invalid', 'true');
+
+    const options = await readOptions(user, control);
+    expect(options.find(({ value }) => value === 'doc-binary-col-1')).toEqual(expect.objectContaining({
+      disabled: true,
+      label: expect.stringMatching(/desfecho · coluna 1 — mais de dois valores/),
+    }));
+    expect(options.find(({ value }) => value === 'doc-binary-col-3')).toEqual(expect.objectContaining({
+      disabled: true,
+      label: expect.stringMatching(/mais de dois valores/),
+    }));
+    expect(options.find(({ value }) => value === 'doc-binary-col-2')?.disabled).toBe(false);
+    const quickPick = screen.getByRole('listbox', { name: 'Escolha rápida de Desfecho binário' });
+    expect(within(quickPick).getByRole('option', { name: /^desfecho/ })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('explica o erro quando um vínculo antigo aponta para coluna não binária', () => {
+    const initial = createTableDocument(
+      ['regiao', 'idade'],
+      [['Norte', '70'], ['Sul', '40'], ['Nordeste', '65']],
+      'colado',
+      () => 'doc-old-binding',
+    );
+    const table = setTableRoleBinding(initial, 'logistica', 'desfecho_binario', initial.columns[0]!.id);
+    render(
+      <RoleBindingPanel
+        document={table}
+        testId="logistica"
+        tabularOptions={logisticaOptions}
+        onDocumentChange={vi.fn()}
+      />,
+    );
+    const control = screen.getByLabelText('Vincular Desfecho binário');
+    expect(control).toHaveAttribute('aria-invalid', 'true');
+    expect(document.getElementById(control.getAttribute('aria-describedby')!))
+      .toHaveTextContent(/não serve: mais de dois valores.*0\/1 ou dois rótulos/);
   });
 });

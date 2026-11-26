@@ -1,0 +1,177 @@
+/* ─── Superfícies do filtro: caixa que abre e brilho do rótulo ───────────────
+   Duas coisas, as duas de pintura (nada de camada temporária da GPU sobre o
+   painel — ver a regra do "desloca e volta" no filtro):
+
+   1. A caixa dos dropdowns nasce com um leve crescimento a partir da borda do
+      gatilho. Pode animar opacity/transform à vontade: o popover vive num
+      portal no fim do <body> (z-[140]), acima de tudo — não há nada pintado
+      DEPOIS dele para o Chrome promover junto.
+   (A varredura de luz do rótulo no hover mora em ../../styles/glare-text.css,
+   compartilhada com o botão "Próxima" da questão.) */
+
+/* ── 1. A caixa surgindo ── */
+[data-anchored-popover] {
+    transform-origin: var(--radix-popover-content-transform-origin, top center);
+}
+
+[data-anchored-popover][data-state='open'] {
+    animation: mn-popover-in 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-anchored-popover][data-state='closed'] {
+    animation: mn-popover-out 130ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes mn-popover-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.965);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mn-popover-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-anchored-popover][data-state='open'],
+    [data-anchored-popover][data-state='closed'] {
+        animation: none;
+    }
+}
+
+/* ─── Tópico marcado pela busca ──────────────────────────────────────────────
+   A barra é só de palavras-chave: escolher um tópico ali marca o tópico DE
+   VERDADE, e o gatilho pisca para mostrar onde ele caiu. Só borda e halo
+   (pintura) — nada de opacity/transform, que abririam camada da GPU. */
+[data-just-marked='true'] {
+    animation: mn-topic-marked 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mn-topic-marked {
+    0% {
+        border-color: rgba(167, 139, 250, 0.75);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+    55% {
+        border-color: rgba(167, 139, 250, 0.45);
+        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-just-marked='true'] {
+        animation: none;
+    }
+}
+
+/* ─── O tópico entrando no gatilho ───────────────────────────────────────────
+   Uma janela de uma linha com duas camadas que deslizam juntas: a caixinha do
+   tópico (com o nome) desce e sai pela borda de BAIXO no mesmo instante em que
+   a pílula desce da borda de CIMA para o centro. Entre uma coisa e outra a
+   marca é desenhada, com tempo para ser vista.
+
+   Aqui o movimento É o pedido, então translate é o caminho — e vive dentro de
+   uma janela de 24px, sem mexer no layout do painel. */
+.mn-trigger-swap {
+    position: relative;
+    display: block;
+    min-width: 0;
+    flex: 1 1 auto;
+    height: 24px;
+    overflow: hidden;
+}
+
+/* O deslize é por `top`, NÃO por transform: transform animado vira camada
+   temporária da GPU e o Chrome promove junto o que é pintado depois — as
+   pílulas de Status/Dificuldade/Formato pulavam a cada marcação. `top` é
+   layout, e aqui ele mexe só nestas duas camadas dentro de uma janela de 24px
+   (nada reflui fora dela, as duas são absolutas). */
+.mn-trigger-swap__mark,
+.mn-trigger-swap__pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    transition: top 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Entrada: a caixinha desce de cima até o centro. */
+.mn-trigger-swap__mark {
+    top: -120%;
+}
+
+.mn-trigger-swap[data-phase='in'] .mn-trigger-swap__mark,
+.mn-trigger-swap[data-phase='checked'] .mn-trigger-swap__mark {
+    top: 0;
+}
+
+/* Saída: ela segue descendo para fora enquanto a pílula ocupa o lugar. */
+.mn-trigger-swap[data-phase='out'] .mn-trigger-swap__mark {
+    top: 120%;
+}
+
+.mn-trigger-swap__pill {
+    top: -120%;
+}
+
+.mn-trigger-swap[data-phase='out'] .mn-trigger-swap__pill {
+    top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-trigger-swap__mark,
+    .mn-trigger-swap__pill {
+        transition: none;
+    }
+}
+
+/* A pílula dentro do gatilho responde ao ponteiro: contorno e texto acendem —
+   só cor, no mesmo tempo do resto do painel. */
+.mn-trigger-pill {
+    transition:
+        border-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+        color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mn-trigger-pill:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #fff;
+}
+
+/* ─── "Registro de sessão" no fim da linha dos modos ─────────────────────────
+   Ele não pode empurrar a linha para duas: quando o painel fica estreito
+   demais para caixas + modos + o texto, o texto recolhe e fica só o ícone (o
+   nome acessível e o title continuam no botão). O limite é a largura que a
+   linha precisa com o texto, medida no Chrome: 1102px de conteúdo (a query
+   olha a caixa de conteúdo, sem o padding). Com a janela de 1440px e a barra
+   lateral aberta sobram 1110 — o texto aparece. */
+.mn-modes-row {
+    container-type: inline-size;
+}
+
+@container (max-width: 1104px) {
+    .mn-session-log__label {
+        display: none;
+    }
+}

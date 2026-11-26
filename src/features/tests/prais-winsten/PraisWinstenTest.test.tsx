@@ -91,8 +91,7 @@ describe('PraisWinstenTest', () => {
     expect(within(results).getAllByText(/2021\.1 a 2026\.2/i).length).toBeGreaterThan(0);
   });
 
-  it('names the missing semester when a temporal gap blocks analysis', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it('names the missing semester immediately and blocks run when a temporal gap exists', async () => {
     renderPraisWinsten();
     fireEvent.change(
       screen.getByLabelText('Cole aqui os dados copiados do DataSUS/TABNET'),
@@ -100,8 +99,8 @@ describe('PraisWinstenTest', () => {
     );
     await vi.advanceTimersByTimeAsync(200);
 
-    await user.click(await screen.findByRole('button', { name: 'Analisar dados' }));
-
+    const analyzeButton = await screen.findByRole('button', { name: 'Analisar dados' });
+    expect(analyzeButton).toBeDisabled();
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Período ausente: 2023.2. Linhas: 5, 6.');
     expect(screen.queryByRole('region', { name: 'Resultados' })).not.toBeInTheDocument();
@@ -252,8 +251,8 @@ describe('PraisWinstenTest', () => {
 
     expect(screen.queryByText('Observações sobre a série temporal')).not.toBeInTheDocument();
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Baixar/i }).length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Exportar/i }).length).toBeGreaterThanOrEqual(1);
 
     const prose = screen.getAllByText(/Analisou-se a tendência temporal|Resultado principal/i);
     expect(prose.length).toBeGreaterThan(0);

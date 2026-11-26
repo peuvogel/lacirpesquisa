@@ -86,7 +86,7 @@ describe('ResultsPanel', () => {
     expect(screen.getByText('Primeiro parágrafo.')).toBeInTheDocument();
     expect(screen.getByText('Segundo parágrafo.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Baixar gráfico (PNG)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copiar tudo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copiar para IA' })).toBeInTheDocument();
   });
 
   it('honors exportFilename when the PNG button is clicked', async () => {
@@ -171,7 +171,7 @@ describe('ResultsPanel', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Copiar tudo' }));
+    await user.click(screen.getByRole('button', { name: 'Copiar para IA' }));
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Interpretação'));
@@ -195,7 +195,7 @@ describe('ResultsPanel', () => {
       />,
     );
 
-    const button = screen.getByRole('button', { name: 'Copiar tudo' });
+    const button = screen.getByRole('button', { name: 'Copiar para IA' });
     await user.click(button);
 
     await waitFor(() => {
@@ -227,7 +227,7 @@ describe('ResultsPanel', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Copiar tudo' }));
+    await user.click(screen.getByRole('button', { name: 'Copiar para IA' }));
     await screen.findByRole('status');
 
     unmount();

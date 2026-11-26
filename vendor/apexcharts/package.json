@@ -1,0 +1,49 @@
+{
+  "name": "apexcharts",
+  "version": "8.8.2",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apexcharts/apexcharts.js.git"
+  },
+  "type": "module",
+  "module": "dist/apexcharts.esm.js",
+  "main": "dist/apexcharts.esm.js",
+  "types": "types/apexcharts.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/apexcharts.esm.js"
+    },
+    "./features/dumbbell": "./dist/features/dumbbell.esm.js",
+    "./core": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/core.esm.js"
+    },
+    "./line": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/line.esm.js"
+    },
+    "./bar": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/bar.esm.js"
+    },
+    "./boxPlot": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/boxPlot.esm.js"
+    },
+    "./heatmap": {
+      "types": "./types/apexcharts.d.ts",
+      "default": "./dist/heatmap.esm.js"
+    },
+    "./features/annotations": "./dist/features/annotations.esm.js",
+    "./features/legend": "./dist/features/legend.esm.js"
+  },
+  "dependencies": {
+    "apex-commons": "^0.11.0"
+  },
+  "sideEffects": [
+    "./dist/*.esm.js",
+    "./dist/features/*.esm.js"
+  ]
+}

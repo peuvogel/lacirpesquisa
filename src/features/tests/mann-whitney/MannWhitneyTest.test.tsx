@@ -4,6 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SessionProvider, useSession } from '@/shared/session/SessionProvider';
 import { runToResultados } from '@/test/flowHelpers';
+import { readOptions, selectedValue } from '@/test/selectMenu';
 import { exampleText as tStudentExampleText } from '@/features/tests/t-student/tStudentConfig';
 import { MannWhitneyTest } from './MannWhitneyTest';
 import * as mannWhitneyInterpretation from './mannWhitneyInterpretation';
@@ -64,9 +65,9 @@ describe('MannWhitneyTest', () => {
     expect(screen.getByText('Estatística U')).toBeInTheDocument();
     expect(screen.getByText('Efeito por postos')).toBeInTheDocument();
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByText('Tipos de gráfico')).toBeInTheDocument();
-    expect(document.getElementById('chart-type-rank-dot')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Exportar Boxplot do desfecho' })).toBeInTheDocument();
+    expect(screen.queryByText('Outras visualizações e personalização')).not.toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
   });
 
   it('describes distributions/ranks and never automatically claims a median test', async () => {
@@ -86,7 +87,7 @@ describe('MannWhitneyTest', () => {
     expect(document.body.textContent).not.toMatch(/teste (das?|de) medianas/i);
   });
 
-  it('lists all three long-format groups and blocks analysis instead of dropping one', async () => {
+  it('does not let a three-group column fill the two-group role and blocks analysis', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(
       <SessionProvider>
@@ -98,7 +99,14 @@ describe('MannWhitneyTest', () => {
     await user.type(screen.getByRole('textbox', { name: /Cole aqui os dados/i }), text);
     await act(async () => vi.advanceTimersByTimeAsync(300));
 
-    expect(await screen.findByText(/Foram encontrados 3 grupos \(A, B, C\)/i)).toBeInTheDocument();
+    // A coluna de três grupos não é sugerida nem pode ser escolhida para "Grupo".
+    const groupControl = await screen.findByLabelText('Vincular Grupo');
+    expect(selectedValue(groupControl)).toBe('');
+    const options = await readOptions(user, groupControl);
+    expect(options.find(({ label }) => label.startsWith('grupo'))).toEqual(expect.objectContaining({
+      disabled: true,
+      label: expect.stringMatching(/mais de dois valores/),
+    }));
     expect(screen.getByRole('button', { name: 'Analisar dados' })).toBeDisabled();
   });
 

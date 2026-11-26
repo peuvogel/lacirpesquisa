@@ -3,12 +3,69 @@ import type { ChartProps } from './useChartCustomizer';
 import { CHART_FONT_FAMILY, mergeChartOptions } from './chartTheme';
 import { applyChartCapabilities, type ChartCapability } from './chartCapabilities';
 
+export type ChartSortOrder = 'original' | 'desc' | 'asc' | 'alpha_asc' | 'alpha_desc';
+
+export const SORT_ORDER_OPTIONS: ReadonlyArray<{
+  value: ChartSortOrder;
+  label: string;
+  shortLabel: string;
+}> = [
+  { value: 'original', label: 'Ordem original', shortLabel: 'Original' },
+  { value: 'desc', label: 'Maior → menor', shortLabel: 'Maior → menor' },
+  { value: 'asc', label: 'Menor → maior', shortLabel: 'Menor → maior' },
+  { value: 'alpha_asc', label: 'Alfabética (A → Z)', shortLabel: 'A → Z' },
+  { value: 'alpha_desc', label: 'Alfabética (Z → A)', shortLabel: 'Z → A' },
+];
+
+export const VALID_SORT_ORDERS = new Set<ChartSortOrder>(
+  SORT_ORDER_OPTIONS.map((option) => option.value),
+);
+
+export function compareNullableNumbers(
+  a: number | null,
+  b: number | null,
+  ascending: boolean,
+): number {
+  const aValid = a !== null && Number.isFinite(a);
+  const bValid = b !== null && Number.isFinite(b);
+  if (!aValid && !bValid) return 0;
+  if (!aValid) return 1;
+  if (!bValid) return -1;
+  return ascending ? a - b : b - a;
+}
+
+export function isSortableChart(chart: ChartProps): boolean {
+  if (chart.type !== 'bar') return false;
+  const labels = chart.data.labels ?? [];
+  if (labels.length < 2) return false;
+  if (/histogram|res[ií]duo|\blag\b|defasagem|per[ií]odo|evolu/i.test(chart.ariaLabel)) {
+    return false;
+  }
+  const datasets = chart.data.datasets ?? [];
+  if (!datasets.length) return false;
+  return datasets.some(
+    (dataset) =>
+      Array.isArray(dataset.data)
+      && dataset.data.length === labels.length
+      && dataset.data.some((value) => typeof value === 'number' && Number.isFinite(value)),
+  );
+}
+
+export function isAxisFlippableChart(chart: ChartProps): boolean {
+  return chart.type === 'bar' && (chart.data.labels?.length ?? 0) >= 1;
+}
+
 export interface ChartStyleOverrides {
   /** Serializable responsive container height, not a Chart.js engine option. */
   height?: number;
   title?: string;
+  subtitle?: string;
   categoryLabels?: string[];
   datasetLabels?: string[];
+  hiddenCategories?: string[];
+  hiddenSeries?: string[];
+  sortOrder?: ChartSortOrder;
+  flipAxes?: boolean;
   colors?: string[];
   barThickness?: number;
   categoryPercentage?: number;
@@ -167,6 +224,75 @@ function hideDatasetsByToggle(data: ChartData, toggles: Record<string, boolean>)
   };
 }
 
+function resolveActiveCategoryIndexes(
+  chart: ChartProps,
+  originalLabels: string[],
+  displayLabels: unknown[] | undefined,
+  hiddenCategories: Set<string>,
+  hiddenSeries: Set<string>,
+  sortOrder?: ChartSortOrder,
+): number[] | null {
+  const hasFilter = originalLabels.length > 0 && hiddenCategories.size > 0;
+  const shouldSort = Boolean(sortOrder && sortOrder !== 'original' && isSortableChart(chart));
+  if (!hasFilter && !shouldSort) return null;
+
+  const baseIndexes = originalLabels
+    .map((label, index) => (hiddenCategories.has(label) ? -1 : index))
+    .filter((index) => index >= 0);
+
+  if (!shouldSort || !sortOrder || sortOrder === 'original' || baseIndexes.length < 2) {
+    return baseIndexes;
+  }
+
+  if (sortOrder === 'alpha_asc' || sortOrder === 'alpha_desc') {
+    const sign = sortOrder === 'alpha_asc' ? 1 : -1;
+    return [...baseIndexes].sort((leftIdx, rightIdx) => {
+      const leftLabel = String(displayLabels?.[leftIdx] ?? originalLabels[leftIdx] ?? '');
+      const rightLabel = String(displayLabels?.[rightIdx] ?? originalLabels[rightIdx] ?? '');
+      return sign * leftLabel.localeCompare(rightLabel, 'pt-BR', { numeric: true });
+    });
+  }
+
+  const visibleDatasets = (chart.data.datasets ?? []).filter((dataset, datasetIndex) => {
+    const label = String(dataset.label ?? `Série ${datasetIndex + 1}`);
+    return !hiddenSeries.has(label)
+      && Array.isArray(dataset.data)
+      && dataset.data.length === originalLabels.length;
+  });
+
+  if (visibleDatasets.length === 0) return baseIndexes;
+
+  const sumForIndex = (index: number): number | null => {
+    let total = 0;
+    let found = false;
+    for (const dataset of visibleDatasets) {
+      const value = (dataset.data as unknown[])[index];
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        total += value;
+        found = true;
+      }
+    }
+    return found ? total : null;
+  };
+
+  const totals = baseIndexes.map(sumForIndex).filter((value): value is number => value !== null);
+  const allTotalsTied =
+    totals.length >= 2 && Math.max(...totals) - Math.min(...totals) <= 1e-4;
+
+  const metricForIndex = (index: number): number | null => {
+    if (allTotalsTied) {
+      const primary = (visibleDatasets[0]?.data as unknown[] | undefined)?.[index];
+      return typeof primary === 'number' && Number.isFinite(primary) ? primary : null;
+    }
+    return sumForIndex(index);
+  };
+
+  const ascending = sortOrder === 'asc';
+  return [...baseIndexes].sort((leftIdx, rightIdx) =>
+    compareNullableNumbers(metricForIndex(leftIdx), metricForIndex(rightIdx), ascending),
+  );
+}
+
 /** Apply user style overrides on top of a built chart (data + options). */
 export function applyChartOverrides(
   chart: ChartProps,
@@ -175,14 +301,33 @@ export function applyChartOverrides(
 ): ChartProps {
   if (!overrides) return chart;
 
+  const originalLabels = (chart.data.labels ?? []).map(String);
+  const renamedLabels = overrides.categoryLabels
+    ? overrides.categoryLabels
+    : chart.data.labels
+      ? [...chart.data.labels]
+      : chart.data.labels;
+  const hiddenCategories = new Set(overrides.hiddenCategories ?? []);
+  const hiddenSeries = new Set(overrides.hiddenSeries ?? []);
+
+  const keptIndexes = resolveActiveCategoryIndexes(
+    chart,
+    originalLabels,
+    renamedLabels as unknown[] | undefined,
+    hiddenCategories,
+    hiddenSeries,
+    overrides.sortOrder,
+  );
+
+  const finalLabels = keptIndexes && renamedLabels
+    ? keptIndexes.map((idx) => renamedLabels[idx])
+    : renamedLabels;
+
   let data: ChartData = {
     ...chart.data,
-    labels: overrides.categoryLabels
-      ? overrides.categoryLabels
-      : chart.data.labels
-        ? [...chart.data.labels]
-        : chart.data.labels,
+    labels: finalLabels,
     datasets: (chart.data.datasets ?? []).map((dataset, datasetIndex) => {
+      const originalSeriesLabel = String(dataset.label ?? `Série ${datasetIndex + 1}`);
       const next = { ...dataset } as ChartDataset & {
         maxBarThickness?: number;
         categoryPercentage?: number;
@@ -190,20 +335,36 @@ export function applyChartOverrides(
       if (overrides.datasetLabels?.[datasetIndex] != null) {
         next.label = overrides.datasetLabels[datasetIndex];
       }
+      if (hiddenSeries.has(originalSeriesLabel)) {
+        next.hidden = true;
+      }
+
+      if (keptIndexes && Array.isArray(next.data) && next.data.length === originalLabels.length) {
+        next.data = keptIndexes.map((idx) => next.data[idx]);
+      }
 
       const colors = overrides.colors;
       if (colors && colors.length > 0) {
         const bg = next.backgroundColor;
         const bgArr = asColorArray(bg);
         if (bgArr && bgArr.length > 1) {
-          next.backgroundColor = colors.slice(0, Math.max(bgArr.length, colors.length));
-          next.borderColor = colors.slice(0, Math.max(bgArr.length, colors.length));
+          const fullColors = colors.slice(0, Math.max(bgArr.length, colors.length));
+          const sliced = keptIndexes ? keptIndexes.map((idx) => fullColors[idx] ?? fullColors[0]) : fullColors;
+          next.backgroundColor = sliced;
+          next.borderColor = sliced;
         } else if (colors[datasetIndex] != null) {
           next.backgroundColor = colors[datasetIndex];
           next.borderColor = colors[datasetIndex];
         } else if (colors[0] != null && datasetIndex === 0) {
           next.backgroundColor = colors[0];
           next.borderColor = colors[0];
+        }
+      } else if (keptIndexes && Array.isArray(next.backgroundColor) && next.backgroundColor.length === originalLabels.length) {
+        const bgArr = next.backgroundColor as string[];
+        next.backgroundColor = keptIndexes.map((idx) => bgArr[idx]);
+        if (Array.isArray(next.borderColor) && next.borderColor.length === originalLabels.length) {
+          const bdArr = next.borderColor as string[];
+          next.borderColor = keptIndexes.map((idx) => bdArr[idx]);
         }
       }
 
@@ -222,9 +383,16 @@ export function applyChartOverrides(
 
   let options: ChartOptions = chart.options ?? {};
 
-  if (overrides.title != null) {
-    const wrapped = wrapChartTitle(overrides.title);
-    const lineCount = Array.isArray(wrapped) ? wrapped.length : wrapped ? 1 : 0;
+  const effectiveTitle = overrides.title ?? (
+    overrides.subtitle ? extractEditableFields(chart).title : undefined
+  );
+  if (effectiveTitle != null) {
+    const titleLines = wrapChartTitle(effectiveTitle);
+    const lines = Array.isArray(titleLines) ? [...titleLines] : titleLines ? [titleLines] : [];
+    if (overrides.subtitle?.trim()) {
+      lines.push(overrides.subtitle.trim());
+    }
+    const lineCount = lines.length;
     const extraTop = lineCount > 1 ? 10 + (lineCount - 1) * 12 : 6;
     options = mergeChartOptions(options, {
       layout: {
@@ -238,8 +406,8 @@ export function applyChartOverrides(
       },
       plugins: {
         title: {
-          display: overrides.title.trim().length > 0,
-          text: wrapped,
+          display: lines.length > 0,
+          text: lines.length <= 1 ? (lines[0] ?? '') : lines,
           color: '#1E293B',
           font: { size: 13, weight: 'bold', family: CHART_FONT_FAMILY },
           padding: { top: 4, bottom: 10 },
@@ -277,6 +445,20 @@ export function applyChartOverrides(
           : {}),
       },
     });
+  }
+
+  if (overrides.flipAxes && isAxisFlippableChart(chart)) {
+    const currentIndexAxis = (options as { indexAxis?: 'x' | 'y' }).indexAxis ?? 'x';
+    const nextIndexAxis: 'x' | 'y' = currentIndexAxis === 'y' ? 'x' : 'y';
+    const currentScales = (options.scales ?? {}) as { x?: Record<string, unknown>; y?: Record<string, unknown> };
+    options = {
+      ...options,
+      indexAxis: nextIndexAxis,
+      scales: {
+        ...(currentScales.y ? { x: currentScales.y } : {}),
+        ...(currentScales.x ? { y: currentScales.x } : {}),
+      } as ChartOptions['scales'],
+    };
   }
 
   if (overrides.annotationToggles && capabilities.length === 0) {

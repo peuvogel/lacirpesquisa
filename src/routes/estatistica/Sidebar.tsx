@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TEST_REGISTRY, type TestRegistryEntry } from '@/features/tests/registry';
 import { SidebarTestLink } from './SidebarTestLink';
+import { existingTestFamily } from '@/features/tests/advanced/families';
+import {
+  ADVANCED_TESTS,
+  advancedTestIds,
+  SIDEBAR_GROUPS,
+  type AdvancedTestId,
+} from '@/features/tests/advanced/registry';
 
 const NARROW_MEDIA_QUERY = '(max-width: 980px)';
 
@@ -11,9 +18,10 @@ function isNarrowViewport(): boolean {
   return window.matchMedia(NARROW_MEDIA_QUERY).matches;
 }
 
-/** Groups registry entries by `.group`, preserving first-appearance order. */
+/** Groups registry entries by `.group`, preserving canonical sidebar category order. */
 export function groupTestsByGroup(entries: readonly TestRegistryEntry[]): Array<[string, TestRegistryEntry[]]> {
   const groups = new Map<string, TestRegistryEntry[]>();
+  for (const name of SIDEBAR_GROUPS) groups.set(name, []);
   for (const entry of entries) {
     const bucket = groups.get(entry.group);
     if (bucket) {
@@ -22,20 +30,76 @@ export function groupTestsByGroup(entries: readonly TestRegistryEntry[]): Array<
       groups.set(entry.group, [entry]);
     }
   }
-  return Array.from(groups.entries());
+  return Array.from(groups.entries()).filter(([, list]) => list.length > 0);
+}
+
+interface SidebarNavItem {
+  key: string;
+  entry: TestRegistryEntry;
+  active: boolean;
+  icon?: LucideIcon;
+  onSelect: (id: string) => void;
+}
+
+function buildSidebarSections(
+  activeTestId: string | null,
+  onSelectTest: (id: string) => void,
+  advanced?: SidebarProps['advanced'],
+): Array<[string, SidebarNavItem[]]> {
+  const buckets = new Map<string, SidebarNavItem[]>();
+  for (const name of SIDEBAR_GROUPS) buckets.set(name, []);
+
+  const pushItem = (groupName: string, item: SidebarNavItem) => {
+    const bucket = buckets.get(groupName);
+    if (bucket) bucket.push(item);
+    else buckets.set(groupName, [item]);
+  };
+
+  for (const entry of TEST_REGISTRY) {
+    pushItem(entry.group, {
+      key: entry.id,
+      entry,
+      active: entry.id === activeTestId,
+      onSelect: onSelectTest,
+    });
+  }
+
+  if (advanced) {
+    for (const id of advancedTestIds) {
+      if (existingTestFamily(id)) continue;
+      const test = ADVANCED_TESTS[id];
+      pushItem(test.group, {
+        key: id,
+        entry: {
+          id,
+          title: test.title,
+          subtitle: test.detail,
+          group: test.group,
+          status: 'available',
+          phase: 3,
+        },
+        icon: test.icon,
+        active: id === advanced.activeId,
+        onSelect: () => advanced.onSelect(id),
+      });
+    }
+  }
+
+  return Array.from(buckets.entries()).filter(([, items]) => items.length > 0);
 }
 
 export interface SidebarProps {
   activeTestId: string | null;
   onSelectTest: (id: string) => void;
   onOpenQualTeste: () => void;
+  advanced?: { activeId?: AdvancedTestId; onSelect: (id: AdvancedTestId) => void };
 }
 
 /**
- * Glassmorphic Dark Sidebar — category + test name with smooth collapse,
- * left vertical active indicator bar, and LACIR Teal design tokens.
+ * Glassmorphic Dark Sidebar — distributes all statistical models and specialized
+ * methods directly into semantic epidemiological categories without a generic bucket.
  */
-export function Sidebar({ activeTestId, onSelectTest, onOpenQualTeste }: SidebarProps) {
+export function Sidebar({ activeTestId, onSelectTest, advanced }: SidebarProps) {
   const [expanded, setExpanded] = useState(() => !isNarrowViewport());
 
   useEffect(() => {
@@ -48,7 +112,7 @@ export function Sidebar({ activeTestId, onSelectTest, onOpenQualTeste }: Sidebar
     return () => mediaQueryList.removeEventListener('change', handleChange);
   }, []);
 
-  const groups = groupTestsByGroup(TEST_REGISTRY);
+  const sections = buildSidebarSections(activeTestId, onSelectTest, advanced);
 
   return (
     <aside
@@ -77,25 +141,27 @@ export function Sidebar({ activeTestId, onSelectTest, onOpenQualTeste }: Sidebar
           expanded ? 'px-3' : 'px-2',
         )}
       >
-        {groups.map(([groupName, entries], gi) => (
-          <div key={groupName} className="mb-2">
-            {/* Group Label */}
-            {expanded ? (
-              <p className="mb-1 mt-2 px-2 text-[9px] font-bold uppercase tracking-[0.15em] text-white/40 truncate">
-                {groupName}
-              </p>
-            ) : gi > 0 ? (
-              <div className="mx-1 my-2 h-px bg-white/10" />
-            ) : null}
+        {sections.map(([groupName, items], gi) => (
+          <section key={groupName} aria-label={groupName} className="mb-2">
+            <h2
+              className={
+                expanded
+                  ? 'mb-1 mt-2 px-2 text-[9px] font-bold uppercase tracking-[0.15em] text-white/40 truncate'
+                  : 'sr-only'
+              }
+            >
+              {groupName}
+            </h2>
+            {!expanded && gi > 0 ? <div className="mx-1 my-2 h-px bg-white/10" /> : null}
 
-            {/* Test Links */}
             <ul className="flex flex-col gap-0.5">
-              {entries.map((entry) => (
-                <li key={entry.id} className="overflow-hidden">
+              {items.map((item) => (
+                <li key={item.key} className="overflow-hidden">
                   <SidebarTestLink
-                    entry={entry}
-                    active={entry.id === activeTestId}
-                    onSelect={onSelectTest}
+                    entry={item.entry}
+                    icon={item.icon}
+                    active={item.active}
+                    onSelect={item.onSelect}
                     showSubtitle={false}
                     dense
                     collapsed={!expanded}
@@ -103,7 +169,7 @@ export function Sidebar({ activeTestId, onSelectTest, onOpenQualTeste }: Sidebar
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
       </nav>
 

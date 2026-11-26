@@ -11,6 +11,7 @@ import { RoleBindingPanel } from '@/features/tests/shared/RoleBindingPanel';
 import { expectColumnType, selectColumnType } from '@/test/columnTypeWheel';
 import { setColumnEnabled, setRowEnabled } from '@/test/columnToggle';
 
+import { chooseOption, readOptions } from '@/test/selectMenu';
 const headers = ['Município', 'Taxa'];
 const bodyRows = Array.from({ length: 10 }, (_, index) => [`Cidade ${index + 1}`, String(index + 1)]);
 
@@ -124,10 +125,10 @@ describe('ColumnPreviewTable', () => {
     }
 
     render(<Harness />);
-    expect(screen.getAllByRole('option', { name: 'Valor · coluna 1' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('option', { name: 'Valor · coluna 2' }).length).toBeGreaterThan(0);
+    const xOptions = (await readOptions(user, screen.getByLabelText('Vincular Variável X'))).map(({ label }) => label);
+    expect(xOptions).toEqual(expect.arrayContaining(['Valor · coluna 1', 'Valor · coluna 2']));
 
-    await user.selectOptions(screen.getByLabelText('Vincular Variável X'), 'doc-1-col-2');
+    await chooseOption(user, screen.getByLabelText('Vincular Variável X'), 'doc-1-col-2');
     expect(screen.getByLabelText('Vincular Variável X')).toHaveValue('doc-1-col-2');
     expect(screen.getByLabelText('Vincular Variável Y')).toHaveValue('');
     expect(screen.getByText(/Vincule todos os papéis obrigatórios/i)).toBeInTheDocument();
@@ -174,7 +175,7 @@ describe('ColumnPreviewTable', () => {
     render(<Harness />);
     expect(screen.getByLabelText('Vincular Grupo B')).toHaveValue('doc-1-col-2');
 
-    await user.selectOptions(screen.getByLabelText('Vincular Grupo B'), '');
+    await chooseOption(user, screen.getByLabelText('Vincular Grupo B'), '');
 
     expect(screen.getByLabelText('Vincular Grupo B')).toHaveValue('');
     expect(screen.getByText(/Vincule todos os papéis obrigatórios/i)).toBeInTheDocument();
@@ -279,8 +280,9 @@ describe('ColumnPreviewTable', () => {
 
     render(<Harness />);
     expect(screen.getByRole('region', { name: 'Validade das linhas' })).toHaveTextContent(
-      '1 válidas · 0 incompletas · 1 inválidas',
+      '1 linha válida · 0 incompletas · 1 inválida',
     );
+    expect(screen.getByText(/Mostrando 2 de 2 linhas · 2 colunas/)).toBeInTheDocument();
   });
 
   it('keeps explicit temporal type and role choices over automatic suggestions', async () => {
@@ -313,7 +315,7 @@ describe('ColumnPreviewTable', () => {
 
     render(<Harness />);
     await selectColumnType(user, 'Semestre', 'categorica');
-    await user.selectOptions(screen.getByLabelText('Vincular Tempo'), 'doc-time-col-2');
+    await chooseOption(user, screen.getByLabelText('Vincular Tempo'), 'doc-time-col-2');
 
     expectColumnType('Semestre', 'categorica');
     expect(screen.getByLabelText('Vincular Tempo')).toHaveValue('doc-time-col-2');
@@ -449,8 +451,14 @@ describe('ColumnPreviewTable', () => {
     render(<Harness />);
     expect(screen.getAllByRole('row')).toHaveLength(3); // cabeçalho + 2 linhas
 
+    expect(screen.getByRole('button', { name: 'Adicionar linha' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Adicionar coluna' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Destravar adição de linhas e colunas' }));
     await user.click(screen.getByRole('button', { name: 'Adicionar linha' }));
     expect(screen.getAllByRole('row')).toHaveLength(4);
+    await user.click(screen.getByRole('button', { name: 'Travar adição de linhas e colunas' }));
+    expect(screen.getByRole('button', { name: 'Adicionar linha' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Adicionar coluna' })).toBeDisabled();
 
     await unlockDeletion(user);
 
@@ -569,6 +577,8 @@ describe('ColumnPreviewTable', () => {
     render(<Harness />);
     expect(screen.getAllByRole('columnheader')).toHaveLength(2);
 
+    expect(screen.getByRole('button', { name: 'Adicionar coluna' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Destravar adição de linhas e colunas' }));
     await user.click(screen.getByRole('button', { name: 'Adicionar coluna' }));
     expect(screen.getAllByRole('columnheader')).toHaveLength(3);
 

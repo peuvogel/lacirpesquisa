@@ -1,6 +1,6 @@
 import type { AssumptionNudge } from '@/features/tests/shared/assumptionNudges';
 import { RARE_EVENTS_THRESHOLD, SEPARATION_BETA_THRESHOLD } from './logisticaConfig';
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import {
   fitLogistic,
@@ -10,7 +10,7 @@ import {
 } from '@/shared/stats/glmEngine';
 import { statsEngine } from '@/shared/stats/statsEngine';
 
-export const MAX_OBS = 10_000;
+export const MAX_OBS = 150_000;
 export const MIN_EVENTS_PER_CLASS = 1;
 
 export interface LogisticaBuiltDataset {
@@ -287,8 +287,8 @@ function formatOrSummary(result: LogisticFitResult, coefficients: GlmCoefficient
     .map((coef) => {
       const or = findOddsRatio(result, coef.term);
       return or
-        ? `${coef.term}: OR = ${fmtNumber(or.or, 3)}, p = ${fmtP(coef.p)}`
-        : `${coef.term}: p = ${fmtP(coef.p)}`;
+        ? `${coef.term}: OR = ${fmtNumber(or.or, 3)}, p ${fmtPEq(coef.p)}`
+        : `${coef.term}: p ${fmtPEq(coef.p)}`;
     })
     .join(' · ');
 }
@@ -307,7 +307,7 @@ export function buildMetrics(result: LogisticFitResult, dataset: LogisticaBuiltD
       helpKey: 'odds-ratio',
       value: slopeOr ? fmtNumber(slopeOr.or, 3) : formatOrSummary(result, result.coefficients),
       hint: slopeOr
-        ? `IC95%: ${fmtNumber(slopeOr.ci95[0], 3)} a ${fmtNumber(slopeOr.ci95[1], 3)} · p = ${fmtP(slope!.p)}`
+        ? `IC95%: ${fmtNumber(slopeOr.ci95[0], 3)} a ${fmtNumber(slopeOr.ci95[1], 3)} · p ${fmtPEq(slope!.p)}`
         : formatOrSummary(result, result.coefficients),
     },
     {

@@ -5,6 +5,11 @@ import { fmtNumber } from '@/shared/format';
 export interface AxisLabels {
   x?: string;
   y?: string;
+  observed?: string;
+  fitted?: string;
+  ticks?: (value: number) => string;
+  interventions?: Array<{ period: number; label: string }>;
+  maxSpan?: number;
 }
 
 /** Port of renderTimeseriesChart — observed + fitted Prais line. */
@@ -24,7 +29,7 @@ export function buildTimeseriesChartData(
   const datasets: ChartData['datasets'] = [
     {
       lacirId: 'observed',
-      label: axisLabels.y || 'Observado',
+      label: axisLabels.observed ?? (axisLabels.y || 'Observado'),
       data: observed.map((y, index) => ({ x: numericTime[index], y, pointLabel: labels[index] })),
       borderColor: COLORS.blue,
       backgroundColor: 'rgba(37, 99, 235, 0.08)',
@@ -33,6 +38,7 @@ export function buildTimeseriesChartData(
       pointHoverRadius: 6,
       fill: true,
       tension: 0.15,
+      spanGaps: axisLabels.maxSpan,
       order: 1,
     },
   ];
@@ -40,7 +46,7 @@ export function buildTimeseriesChartData(
   if (fitted) {
     datasets.unshift({
       lacirId: 'fitted',
-      label: 'Tendência ajustada (Prais-Winsten)',
+      label: axisLabels.fitted ?? 'Tendência ajustada (Prais-Winsten)',
       data: fitted.map((y, index) => ({ x: numericTime[index], y, pointLabel: labels[index] })),
       borderColor: COLORS.primary,
       backgroundColor: 'transparent',
@@ -49,6 +55,7 @@ export function buildTimeseriesChartData(
       pointRadius: 0,
       fill: false,
       tension: 0,
+      spanGaps: axisLabels.maxSpan,
       order: 0,
     });
   }
@@ -61,6 +68,12 @@ export function buildTimeseriesChartData(
 
   const options = mergeChartOptions(BASE_OPTS, {
     plugins: {
+      ...(axisLabels.interventions?.length ? { annotation: {
+        annotations: axisLabels.interventions.map(({ period, label }) => ({
+          type: 'line' as const, xMin: period, xMax: period, borderColor: COLORS.label, borderWidth: 1,
+          borderDash: [4, 4], label: { display: true, content: label, position: 'start' as const },
+        })),
+      } } : {}),
       tooltip: {
         mode: 'index',
         intersect: false,
@@ -81,7 +94,7 @@ export function buildTimeseriesChartData(
           font: { size: 12 },
         },
         ticks: {
-          callback: (value) => labelByTime.get(Number(value)) ?? String(value),
+          callback: (value) => labelByTime.get(Number(value)) ?? axisLabels.ticks?.(Number(value)) ?? String(value),
         },
       },
       y: {

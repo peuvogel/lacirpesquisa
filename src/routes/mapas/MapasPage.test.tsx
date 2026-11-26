@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { SessionProvider, useSession } from '@/shared/session/SessionProvider';
 import { MapasPage } from './MapasPage';
+import userEvent from '@testing-library/user-event';
+import { chooseOption } from '@/test/selectMenu';
 
 function renderMapasPage(
   initialEntries: Array<string | { pathname: string; state?: unknown }> = ['/mapas'],
@@ -135,6 +137,7 @@ describe('MapasPage — grupos explícitos', () => {
   });
 
   it('avisa quando lugar e período mudam juntos, mas preserva a descrição', async () => {
+    const user = userEvent.setup();
     renderMapasPage();
     createBahiaGroup();
     chooseEmboliaAndRate();
@@ -145,9 +148,7 @@ describe('MapasPage — grupos explícitos', () => {
     chooseEmboliaAndRate();
 
     await screen.findByText('Grupos independentes por lugar');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Ano final' }), {
-      target: { value: '2024' },
-    });
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Ano final' }), '2024');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Comparação confundida');
     expect(screen.getByRole('button', { name: 'Abrir análise descritiva' })).toBeEnabled();

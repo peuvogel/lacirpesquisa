@@ -1,5 +1,5 @@
 {
-  "source": "textbook — Logistic GLM Wald OR",
+  "source": "R 4.5.3 stats::glm",
   "inputFixture": "logistica-exemplo.txt",
   "displayPrecision": {
     "p": "fmtP",
@@ -78,9 +78,14 @@
     }
   },
   "expected": {
-    "interceptOr": 39.43789090276655,
-    "idadeOr": 0.178532337035948,
-    "idadeP": 0.10117928414290489,
-    "converged": true
+    "interceptOr": 39.437890902766441,
+    "idadeOr": 0.17853233703594837,
+    "idadeP": 0.10117928246598649,
+    "converged": true,
+    "coefficients": [
+      [3.6747270522083517, 2.3114102430385088, 1.5898203545977492, 0.11187530440753969],
+      [-1.7229855343046532, 1.0511372929004914, -1.6391631673064082, 0.10117928246598649]
+    ],
+    "deviance": 12.30416228521506
   }
 }

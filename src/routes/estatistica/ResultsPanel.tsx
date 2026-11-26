@@ -5,7 +5,9 @@ import { ChartCanvas, type ChartCanvasType } from '@/shared/charts/ChartCanvas';
 import { useChartExport } from '@/shared/charts/useChartExport';
 import { RevealOnScroll } from '@/shared/flow/RevealOnScroll';
 import { CopyResultsButton } from './CopyResultsButton';
+import { GeneralResultsCopyBox } from './GeneralResultsCopyBox';
 import { InterpretationText } from './InterpretationText';
+import { formatAiReport, formatResultReport } from './resultReport';
 import { ResultMetricCard, type ResultMetric } from './ResultMetricCard';
 export type { ResultMetric } from './ResultMetricCard';
 
@@ -25,6 +27,7 @@ export interface ResultsPanelProps {
   exportFilename?: string;
   actions?: ReactNode;
   headingLevel?: 2 | 3 | 4;
+  auditDetails?: unknown;
 }
 
 /**
@@ -41,6 +44,7 @@ export function ResultsPanel({
   exportFilename = 'grafico-lacirstat.png',
   actions,
   headingLevel = 2,
+  auditDetails,
 }: ResultsPanelProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const exportChart = useChartExport(canvasRef);
@@ -63,10 +67,18 @@ export function ResultsPanel({
 
       {/* Mesmo ritmo do painel com personalização: um bloco por vez, conforme
           a rolagem chega. Nada é desmontado — só a opacidade muda. */}
-      <RevealOnScroll className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {metrics.map((metric) => (
-          <ResultMetricCard key={metric.label} metric={metric} />
-        ))}
+      <RevealOnScroll>
+        <GeneralResultsCopyBox
+          title={displayTitle}
+          metrics={metrics}
+          copyText={formatResultReport(title, metrics, interpretation)}
+        >
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            {metrics.map((metric) => (
+              <ResultMetricCard key={metric.label} metric={metric} />
+            ))}
+          </div>
+        </GeneralResultsCopyBox>
       </RevealOnScroll>
 
       <RevealOnScroll className={additionalCharts.length > 0 ? 'grid gap-4 md:grid-cols-2' : undefined}>
@@ -113,7 +125,8 @@ export function ResultsPanel({
           Baixar gráfico (PNG)
         </Button>
         {actions}
-        <CopyResultsButton title={title} metrics={metrics} interpretation={interpretation} />
+        <CopyResultsButton title={title} metrics={metrics} interpretation={interpretation} label="Copiar para IA"
+          aiReport={() => formatAiReport(formatResultReport(title, metrics, interpretation), { resultados: auditDetails, metrics, chart, additionalCharts, interpretation })} />
       </RevealOnScroll>
     </div>
   );

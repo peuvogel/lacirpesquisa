@@ -91,6 +91,10 @@ export interface TabularInputOptions {
   requiredKeys?: string[];
   numericKeys?: string[];
   temporalKeys?: string[];
+  /** Papéis de desfecho binário: 0/1 ou exatamente dois rótulos. */
+  binaryKeys?: string[];
+  /** Papéis que exigem exatamente dois grupos distintos. */
+  twoGroupKeys?: string[];
   expectedFormatLabel?: string;
   positionFallback?: PositionFallbackOptions | null;
 }

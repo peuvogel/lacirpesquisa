@@ -1,9 +1,9 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type MouseEventHandler, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface ChartOverlayIconButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick'> {
-  onClick: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   label: string;
   className?: string;
   children: ReactNode;

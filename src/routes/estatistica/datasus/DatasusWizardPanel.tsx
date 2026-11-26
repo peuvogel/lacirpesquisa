@@ -13,6 +13,7 @@ import { DatasusMappingTable } from './DatasusMappingTable';
 import { DatasusNormalizedPreview } from './DatasusNormalizedPreview';
 import { DatasusSourceCards } from './DatasusSourceCards';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 const TITLE = 'Camada Universal DATASUS';
 const DESCRIPTION =
   'Importe, revise, corrija e confirme uma base padronizada antes de enviar os dados ao teste.';
@@ -182,7 +183,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
               <label htmlFor="datasus-header-select" className="text-sm font-bold">
                 Linha do cabeçalho real
               </label>
-              <select
+              <SelectMenu
                 id="datasus-header-select"
                 value={parsed?.headerRowIndex ?? 0}
                 onChange={(event) => wizard.setHeaderRow(activeSource.id, Number(event.target.value))}
@@ -193,7 +194,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
                     Linha {option.rowIndex + 1} - {option.preview.slice(0, 80)}
                   </option>
                 ))}
-              </select>
+              </SelectMenu>
             </div>
             <div>
               <span className="text-sm font-bold">Diagnóstico automático</span>
@@ -235,7 +236,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
               <label htmlFor="datasus-format-select" className="text-sm font-bold">
                 Formato
               </label>
-              <select
+              <SelectMenu
                 id="datasus-format-select"
                 value={activeSource.mapping?.formatType ?? 'wide'}
                 onChange={(event) => wizard.setFormat(activeSource.id, event.target.value)}
@@ -244,7 +245,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
                 <option value="wide">wide</option>
                 <option value="long">long</option>
                 <option value="hybrid">Não tenho certeza / híbrida</option>
-              </select>
+              </SelectMenu>
               <p className="mt-1 text-xs text-muted-foreground">
                 O formato orienta como categorias, tempo e medidas são interpretados na normalização.
               </p>
@@ -304,7 +305,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
                   <label className="sr-only" htmlFor={`type-${activeSource.id}-${column.index}`}>
                     Tipo da coluna {column.header}
                   </label>
-                  <select
+                  <SelectMenu
                     id={`type-${activeSource.id}-${column.index}`}
                     aria-label={`Tipo da coluna ${column.header}`}
                     value={column.variableType}
@@ -318,7 +319,7 @@ export function DatasusWizardPanel({ onSessionChange }: DatasusWizardPanelProps)
                         {option.label}
                       </option>
                     ))}
-                  </select>
+                  </SelectMenu>
                 </div>
               ))}
           </div>

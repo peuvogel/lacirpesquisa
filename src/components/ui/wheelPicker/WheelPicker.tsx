@@ -10,10 +10,20 @@ export interface WheelOption {
   className?: string;
 }
 
+function readInlineCustomProperty(element: HTMLElement, name: string): string {
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+    const value = current.style.getPropertyValue(name).trim();
+    if (value) return value;
+  }
+  return '';
+}
+
 export interface WheelPickerProps {
   options: WheelOption[];
   value: string;
   onChange: (value: string) => void;
+  /** A user can explicitly confirm an automatically detected current value. */
+  confirmOnSelect?: boolean;
   ariaLabel: string;
   label?: string;
   width?: number;
@@ -28,6 +38,7 @@ export default function WheelPicker({
   options,
   value,
   onChange,
+  confirmOnSelect = false,
   ariaLabel,
   label,
   width = 104,
@@ -83,7 +94,13 @@ export default function WheelPicker({
   const geometry = useCallback(() => {
     const root = rootRef.current;
     if (!root) return;
-    const faceH = parseFloat(getComputedStyle(root).getPropertyValue('--face-h')) || 34;
+    // When no stylesheets are attached (e.g. unit DOM tests without CSS),
+    // getComputedStyle on an unset custom property walks ancestors in O(2^depth)
+    // in jsdom and only returns inline declarations anyway.
+    const rawFaceH = root.ownerDocument.styleSheets.length > 0
+      ? getComputedStyle(root).getPropertyValue('--face-h')
+      : readInlineCustomProperty(root, '--face-h');
+    const faceH = parseFloat(rawFaceH) || 34;
     const slots = Math.max(total, WHEEL_SLOTS);
     const radius = faceH / (2 * Math.tan(Math.PI / slots));
     root.style.setProperty('--radius', `${radius}px`);
@@ -103,10 +120,14 @@ export default function WheelPicker({
   const readGeometry = useCallback((): WheelGeometry | null => {
     const root = rootRef.current;
     if (!root) return null;
-    const styles = getComputedStyle(root);
-    const radius = parseFloat(styles.getPropertyValue('--radius'));
-    const stepDeg = parseFloat(styles.getPropertyValue('--step'));
-    const perspective = parseFloat(styles.perspective);
+    const styles = root.ownerDocument.styleSheets.length > 0 ? getComputedStyle(root) : null;
+    const radius = parseFloat(
+      styles ? styles.getPropertyValue('--radius') : root.style.getPropertyValue('--radius'),
+    );
+    const stepDeg = parseFloat(
+      styles ? styles.getPropertyValue('--step') : root.style.getPropertyValue('--step'),
+    );
+    const perspective = parseFloat(styles ? styles.perspective : root.style.perspective);
     if (!radius || !stepDeg || !perspective) return null;
     return { radius, stepDeg, perspective };
   }, []);
@@ -257,10 +278,10 @@ export default function WheelPicker({
 
       pointerHitRef.current = true;
       beginInteract();
-      if (options[target].value !== value) onChange(options[target].value);
+      if (options[target].value !== value || confirmOnSelect) onChange(options[target].value);
       scrollToIndex(target, true);
     },
-    [beginInteract, disabled, onChange, options, readGeometry, scrollToIndex, value]
+    [beginInteract, disabled, onChange, options, readGeometry, scrollToIndex, value, confirmOnSelect]
   );
 
   return (
@@ -306,7 +327,7 @@ export default function WheelPicker({
               onClick={(e) => {
                 if (pointerHitRef.current) return;
                 e.stopPropagation();
-                if (option.value !== value) onChange(option.value);
+                if (option.value !== value || confirmOnSelect) onChange(option.value);
                 scrollToIndex(i, true);
               }}
             >

@@ -38,7 +38,7 @@ vi.mock('chart.js', () => ({
 }));
 
 const IMBALANCED_PASTE = `desfecho_binario;dose
-${Array.from({ length: 96 }, () => '0;1').join('\n')}
+${Array.from({ length: 96 }, (_, i) => `0;${1 + i % 3}`).join('\n')}
 1;2
 1;3
 1;4
@@ -75,7 +75,7 @@ describe('LogisticaTest', () => {
     await runToResultados(user);
 
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
     await user.click(screen.getByTestId('assumption-nudge-info'));
     expect(await screen.findByText('Pressupostos')).toBeInTheDocument();
     expect(screen.getByText(/OR \(dose\)/i)).toBeInTheDocument();

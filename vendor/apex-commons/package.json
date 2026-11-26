@@ -1,0 +1,14 @@
+{
+  "name": "apex-commons",
+  "version": "0.11.0",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apexcharts/projects",
+    "directory": "libs/commons"
+  },
+  "type": "module",
+  "module": "apex-commons.es.min.js",
+  "main": "apex-commons.es.min.js",
+  "types": "index.d.ts"
+}

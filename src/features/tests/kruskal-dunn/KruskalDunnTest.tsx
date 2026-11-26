@@ -1,3 +1,5 @@
+import { PValue } from '@/features/tests/shared/significance';
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { AssumptionNudgeInfo } from '@/features/tests/shared/AssumptionNudgeInfo';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
@@ -6,10 +8,12 @@ import { deriveRecognizedColumnsFromTabular } from '@/shared/data-input/recogniz
 import { useAnalysisTable } from '@/shared/data-input/useAnalysisTable';
 import { FlowSteps, type FlowStep } from '@/shared/flow/FlowSteps';
 import { fmtNumber, fmtP } from '@/shared/format';
+import { TableExportActions } from '@/shared/tables/TableExportActions';
 import { useStatisticsSession } from '@/shared/session/StatisticsSessionProvider';
 import type { PairwiseRow } from '@/shared/stats/statsEngine';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
 import { TabularInputPanel } from '@/routes/estatistica/TabularInputPanel';
+import { AnalysisResultBoundary } from '@/routes/estatistica/AnalysisErrorBoundary';
 import {
   KruskalConfigPanel,
   KruskalValidationAlert,
@@ -79,26 +83,42 @@ function PairwiseResultsTable({ rows }: { rows: PairwiseRow[] }) {
     );
   }
 
+  const exportTable = {
+    title: 'Comparações par a par · Dunn (Holm)',
+    filename: 'lacir-dunn-holm',
+    headers: ['Contraste', 'Estatística (z)', 'p ajustado'],
+    rows: rows.map((row) => [
+      row.contrast,
+      fmtNumber(row.statistic, 3),
+      fmtP(row.pAdj),
+    ]),
+  };
+
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full border-collapse font-mono text-sm">
-        <thead>
-          <tr className="border-b border-border bg-muted/40">
-            <th className="px-3 py-2 text-left font-bold text-foreground">Contraste</th>
-            <th className="px-3 py-2 text-left font-bold text-foreground">Estatística (z)</th>
-            <th className="px-3 py-2 text-left font-bold text-foreground">p ajustado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.contrast} className="border-b border-border/60">
-              <td className="px-3 py-2 text-foreground">{row.contrast}</td>
-              <td className="px-3 py-2 text-foreground">{fmtNumber(row.statistic, 3)}</td>
-              <td className="px-3 py-2 text-foreground">{fmtP(row.pAdj)}</td>
+    <div className="space-y-1.5">
+      <div className="flex justify-end">
+        <TableExportActions table={exportTable} />
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full border-collapse font-mono text-sm">
+          <thead>
+            <tr className="border-b border-border bg-muted/40">
+              <th className="px-3 py-2 text-left font-bold text-foreground">Contraste</th>
+              <th className="px-3 py-2 text-left font-bold text-foreground">Estatística (z)</th>
+              <th className="px-3 py-2 text-left font-bold text-foreground">p ajustado</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.contrast} className="border-b border-border/60">
+                <td className="px-3 py-2 text-foreground">{row.contrast}</td>
+                <td className="px-3 py-2 text-foreground">{fmtNumber(row.statistic, 3)}</td>
+                <td className="px-3 py-2 text-foreground"><PValue value={row.pAdj} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -193,13 +213,13 @@ export function KruskalDunnTest({
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(
@@ -211,65 +231,61 @@ export function KruskalDunnTest({
     [loadedInput, confirmedDataset],
   );
 
-  const resultsContent = useMemo(() => {
+  function renderResults() {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const alphaNumber = alpha;
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-    });
-    const validationErrors = validateDataset(dataset);
-    if (validationErrors.length) {
-      return <KruskalValidationAlert message={validationErrors[0]} />;
-    }
+    return <BasicAnalysisRunner testId="kruskal-dunn" input={confirmedDataset} options={{}} alpha={alpha}>
+      {({ dataset, result, engineOutput }) => {
+        const alphaNumber = alpha;
+        const metrics = buildMetrics(result, dataset);
+        const interpretation = buildKruskalInterpretation(
+          result,
+          alphaNumber,
+          dataset.headers,
+          dataset.groupOrder.length,
+        );
+        const chartPresets = buildKruskalChartPresetsForOutput(engineOutput);
 
-    const result = runAnalysis(dataset);
-    const engineOutput = toEngineOutput(dataset, result);
-    const metrics = buildMetrics(result, dataset);
-    const interpretation = buildKruskalInterpretation(
-      result,
-      alphaNumber,
-      dataset.headers,
-      dataset.groupOrder.length,
-    );
-    const chartPresets = buildKruskalChartPresetsForOutput(engineOutput);
-
-    return (
-      <div className="space-y-6">
-        <section className="space-y-3" aria-labelledby="kruskal-pairwise-heading">
-          {/* Os pressupostos moram no "i" do cabeçalho: como tarja, eles
-              empurravam a tabela par a par para fora da tela. */}
-          <div className="flex items-center gap-2">
-            <h2 id="kruskal-pairwise-heading" className="text-lg font-bold text-foreground">
-              Comparações par a par
-            </h2>
-            <AssumptionNudgeInfo
-              nudges={engineOutput.nudges}
-              onNavigateTest={handleCrossTestHandoff}
+        return (
+          <div className="space-y-6">
+            <ResultsPanelWithCustomizer
+              title="Resultados"
+              metrics={metrics}
+              alpha={alpha}
+            engineOutput={engineOutput}
+              presets={chartPresets}
+              defaultPresetId={getDefaultKruskalChartPreset()}
+              preferenceScopeId="kruskal-dunn"
+              annotations={KRUSKAL_CHART_ANNOTATIONS}
+              interpretation={interpretation}
+              exportFilename="kruskal-dunn-lacirstat.png"
+              actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+              // Comparações par a par logo depois dos resultados gerais (antes ficavam acima de tudo).
+              afterMetrics={
+                <section className="space-y-3" aria-labelledby="kruskal-pairwise-heading">
+                  {/* Os pressupostos moram no "i" do cabeçalho: como tarja, eles
+                      empurravam a tabela par a par para fora da tela. */}
+                  <div className="flex items-center gap-2">
+                    <h2 id="kruskal-pairwise-heading" className="text-[15px] font-semibold text-white">
+                      Comparações par a par
+                    </h2>
+                    <AssumptionNudgeInfo
+                      nudges={engineOutput.nudges}
+                      onNavigateTest={handleCrossTestHandoff}
+                    />
+                  </div>
+                  <p className="text-[12px] text-white/45">
+                    Pós-hoc Dunn (Holm), ordenado por p ajustado crescente.
+                  </p>
+                  <PairwiseResultsTable rows={engineOutput.pairwise} />
+                </section>
+              }
             />
           </div>
-          <p className="text-sm text-muted-foreground">
-            Pós-hoc Dunn (Holm), ordenado por p ajustado crescente.
-          </p>
-          <PairwiseResultsTable rows={engineOutput.pairwise} />
-        </section>
-        <ResultsPanelWithCustomizer
-          title="Resultados"
-          metrics={metrics}
-          engineOutput={engineOutput}
-          presets={chartPresets}
-          defaultPresetId={getDefaultKruskalChartPreset()}
-          preferenceScopeId="kruskal-dunn"
-          annotations={KRUSKAL_CHART_ANNOTATIONS}
-          interpretation={interpretation}
-          exportFilename="kruskal-dunn-lacirstat.png"
-          actions={<ClearDataButton onCleared={handleClearData} />}
-        />
-      </div>
-    );
-  }, [confirmedDataset, loadedInput, alpha]);
+        );
+      }}
+    </BasicAnalysisRunner>;
+  }
 
   return (
     <FlowSteps
@@ -281,7 +297,7 @@ export function KruskalDunnTest({
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -293,6 +309,7 @@ export function KruskalDunnTest({
       configurar={
         loadedInput ? (
           <KruskalConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             alpha={alpha}
             onAlphaChange={setAlpha}
@@ -309,11 +326,14 @@ export function KruskalDunnTest({
         )
       }
       resultados={
-        resultsContent ?? (
-          <p className="text-sm text-muted-foreground">
-            Confirme a tabela em Configurar para ver métricas, comparações par a par e gráficos.
-          </p>
-        )
+        <AnalysisResultBoundary
+          resetKey="kruskal-dunn"
+          render={() => renderResults() ?? (
+            <p className="text-sm text-muted-foreground">
+              Confirme a tabela em Configurar para ver métricas, comparações par a par e gráficos.
+            </p>
+          )}
+        />
       }
     />
   );

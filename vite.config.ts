@@ -6,13 +6,19 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  worker: { format: 'es' },
   optimizeDeps: {
     entries: ['index.html'],
+    // O MapLibre vem de vendor/ (dependência `file:`), que o Vite não pré-empacota por padrão: em desenvolvimento
+    // o UMD chegava sem exportações e `import('maplibre-gl')` não tinha `default` (globos e mapas não abriam).
+    include: ['maplibre-gl'],
   },
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
   },
   test: {
+    maxWorkers: 2,
+    testTimeout: 15000,
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],

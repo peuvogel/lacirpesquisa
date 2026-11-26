@@ -1,0 +1,106 @@
+/* Varredura de brilho no hover — o mesmo gesto do ThoughtLine (react-bits):
+   uma faixa de tinta atravessa o texto em vez de ele CRESCER.
+
+   Crescer no hover empurra os vizinhos e, num header, faz a linha inteira
+   respirar a cada passagem do cursor. O brilho não mexe em layout nenhum: é
+   `background-position` recortada no texto, pintura pura — nada de camada
+   temporária da GPU (a mesma razão que tirou o transform dos chips do filtro). */
+
+.mn-shimmer-hover {
+    --mn-shimmer-ink: currentColor;
+    --mn-shimmer-ms: 1.5s;
+    display: inline-flex;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mn-shimmer-hover:hover,
+    .mn-shimmer-hover-parent:hover .mn-shimmer-hover {
+        background-image: linear-gradient(
+            100deg,
+            color-mix(in srgb, var(--mn-shimmer-ink) 45%, transparent) 30%,
+            var(--mn-shimmer-ink) 50%,
+            color-mix(in srgb, var(--mn-shimmer-ink) 45%, transparent) 70%
+        );
+        background-size: 250% 100%;
+        background-position: 125% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        animation: mn-shimmer-sweep var(--mn-shimmer-ms) linear infinite;
+    }
+}
+
+@keyframes mn-shimmer-sweep {
+    to {
+        background-position: -125% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-shimmer-hover:hover,
+    .mn-shimmer-hover-parent:hover .mn-shimmer-hover {
+        animation: none;
+    }
+}
+
+/* ─── Marcação recusada ──────────────────────────────────────────────────────
+   A tarefa com métrica em aberto não fecha: a linha treme e volta, junto com o
+   tom grave do `playTaskTone('blocked')`. É a mesma recusa do cartão da
+   dashboard, no tamanho da miniatura.
+
+   Só `transform` num elemento já isolado (a linha da lista), por tempo curto —
+   não é uma transição contínua que promoveria camada. */
+.mn-task-refused {
+    animation: mn-task-refuse 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes mn-task-refuse {
+    10%, 90% { transform: translateX(-1.5px); }
+    20%, 80% { transform: translateX(2.5px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-task-refused { animation: none; }
+}
+
+/* ─── Ícone dentro da varredura ──────────────────────────────────────────────
+   `background-clip: text` só existe com a tinta transparente — e um SVG do
+   lucide pinta com `currentColor`, então ele SUMIA junto com o texto (era o
+   ícone do MAPA desaparecendo no hover). O ícone recebe a tinta cheia de
+   volta: ele brilha junto, em vez de virar um buraco no meio da palavra. */
+@media (hover: hover) and (pointer: fine) {
+    .mn-shimmer-hover:hover svg,
+    .mn-shimmer-hover-parent:hover .mn-shimmer-hover svg {
+        color: var(--mn-shimmer-ink);
+        -webkit-text-fill-color: var(--mn-shimmer-ink);
+    }
+}
+
+/* ─── Brilho sem recorte (relógio) ───────────────────────────────────────────
+   O relógio é um TAMBOR 3D: as faces vivem dentro de um `preserve-3d`, e
+   `background-clip: text` não atravessa isso — o número sumiria no hover, como
+   sumia o ícone do mapa. E `filter` está fora de questão: num ancestral ele
+   achata o 3D e o tambor para de girar.
+
+   Aqui o brilho é LUZ: a tinta sobe ao branco e um halo acende junto.
+   `text-shadow` herda até as faces, não mexe em layout e não promove camada.
+
+   O halo é ESTÁVEL: acende em 200ms e fica aceso enquanto o cursor estiver em
+   cima. Ele "respirava" em laço infinito — e, com o relógio trocando de dígito
+   a cada segundo, parecia um pulso que se repetia sem parar. */
+.mn-glow-hover {
+    --mn-glow-ink: #ffffff;
+    transition: color 200ms ease-out, text-shadow 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mn-glow-hover:hover,
+    .mn-glow-hover-parent:hover .mn-glow-hover,
+    .mn-shimmer-hover-parent:hover .mn-glow-hover {
+        color: var(--mn-glow-ink);
+        text-shadow: 0 0 7px color-mix(in srgb, var(--mn-glow-ink) 45%, transparent);
+    }
+}

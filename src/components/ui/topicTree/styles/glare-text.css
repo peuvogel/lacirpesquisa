@@ -1,0 +1,83 @@
+/* ─── Varredura de luz num texto, no hover ───────────────────────────────────
+   A mesma ideia do botão "Gerar Sessão": uma cópia branca do texto revelada por
+   uma faixa que atravessa. Quem anda é só a posição da máscara — opacity e
+   transform ficam parados, então o texto não vai para uma camada da GPU (era
+   isso que fazia o texto vizinho "pular e voltar").
+
+   Uso: `mn-glare-host` no elemento que recebe o hover e `mn-glare-text` no
+   texto, com o mesmo conteúdo em `data-text`. */
+
+.mn-glare-text {
+    position: relative;
+}
+
+.mn-glare-text::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    /* Em repouso a faixa está fora da caixa: a cópia existe, mas não aparece. */
+    -webkit-mask-image: linear-gradient(100deg, transparent 44%, #000 50%, transparent 56%);
+    mask-image: linear-gradient(100deg, transparent 44%, #000 50%, transparent 56%);
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    -webkit-mask-position: 150% 0;
+    mask-position: 150% 0;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
+/* Variante vermelha: "Limpar tudo" avisa o que vai apagar. */
+.mn-glare-text--danger::after {
+    color: #fb7185;
+}
+
+/* Variante verde: "Salvar como preset" mostra o que vai guardar. */
+.mn-glare-text--success::after {
+    color: #6ee7b7;
+}
+
+/* Variante tingida: o brilho puxa a cor do próprio texto (números coloridos),
+   em vez de um branco puro por cima do azul/verde/vermelho. Aqui `currentColor`
+   é a cor herdada do elemento. */
+.mn-glare-text--tint::after {
+    color: color-mix(in srgb, currentColor 40%, #ffffff);
+}
+
+.mn-glare-host:hover .mn-glare-text::after {
+    animation: mn-glare-sweep 2.6s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+}
+
+@keyframes mn-glare-sweep {
+    0% {
+        -webkit-mask-position: 150% 0;
+        mask-position: 150% 0;
+    }
+    38%,
+    100% {
+        -webkit-mask-position: -70% 0;
+        mask-position: -70% 0;
+    }
+}
+
+/* Ligado sem hover: o item SELECIONADO (ex.: o baralho escolhido na árvore dos
+   flashcards) mantém a faixa passando, mais devagar. */
+.mn-glare-on .mn-glare-text::after,
+.mn-glare-on.mn-glare-host:hover .mn-glare-text::after {
+    /* O segundo seletor vence o do hover: passar o mouse num item já ligado
+       não reinicia nem acelera a faixa. */
+    animation: mn-glare-sweep 3.4s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-glare-host:hover .mn-glare-text::after,
+    .mn-glare-on .mn-glare-text::after,
+    .mn-glare-on.mn-glare-host:hover .mn-glare-text::after {
+        animation: none;
+    }
+}

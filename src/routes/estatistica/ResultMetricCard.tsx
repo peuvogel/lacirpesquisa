@@ -3,11 +3,13 @@ import { Info } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CountUpValue } from './CountUpValue';
 import { metricHelp, type MetricHelpKey } from './metricHelp';
+import { PValue, isPColumn } from '@/features/tests/shared/significance';
 
 export interface ResultMetric {
   label: string;
   value: string;
   hint?: string;
+  pValue?: number;
   /** Verbete do glossário. Sem ele, o card não mostra o "i". */
   helpKey?: MetricHelpKey;
 }
@@ -23,7 +25,7 @@ export function ResultMetricCard({ metric }: ResultMetricCardProps) {
     <article
       aria-label={metric.label}
       tabIndex={0}
-      className="lacir-result-metric rounded-lg border border-border bg-[var(--color-surface)] px-4 py-3"
+      className="lacir-result-metric flex flex-col justify-start py-1 pr-2"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-bold text-muted-foreground">{metric.label}</p>
@@ -52,7 +54,8 @@ export function ResultMetricCard({ metric }: ResultMetricCardProps) {
         ) : null}
       </div>
       <p className="mt-1 text-[20px] font-bold leading-tight text-foreground">
-        <CountUpValue value={metric.value} />
+        {isPColumn(metric.label) && metric.pValue !== undefined
+          ? <PValue value={metric.pValue} /> : <CountUpValue value={metric.value} />}
       </p>
       {metric.hint ? <p className="mt-1 text-xs text-muted-foreground">{metric.hint}</p> : null}
     </article>

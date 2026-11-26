@@ -13,7 +13,7 @@ import {
 import type { GroupTimeConfig, MapAnalysisGroup, MapProvenance } from './mapAnalysisState';
 import { formatTimeSummary } from './mapAnalysisState';
 
-const MAX_HANDOFF_ROWS = 10_000;
+const MAX_HANDOFF_ROWS = 150_000;
 
 export type MetricLookup = (
   variableId: string,

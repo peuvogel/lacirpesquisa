@@ -3,6 +3,8 @@ import { ColumnPreviewTable } from '@/routes/estatistica/ColumnPreviewTable';
 import type { TableDocument } from '@/shared/data-input/tableDocument';
 import type { ImportWarning } from '@/shared/data-input/types';
 import { AlphaSelector, type AlphaValue } from '@/features/tests/shared/AlphaSelector';
+import { LiveValidationAlert } from '@/features/tests/shared/LiveValidationAlert';
+import { errorsToValidationItems, resolveLiveTableInput } from '@/features/tests/shared/liveValidation';
 import { RoleBindingPanel } from '@/features/tests/shared/RoleBindingPanel';
 import { DidacticCards } from '@/features/tests/shared/DidacticCards';
 import { SoftResetAlert } from '@/features/tests/shared/SoftResetAlert';
@@ -10,6 +12,7 @@ import {
   didacticCards,
   TABULAR_OPTIONS,
 } from './anovaConfig';
+import { buildDatasetFromConfirmed, validateDataset } from './anovaEngine';
 
 export interface AnovaLoadedInput {
   headers: string[];
@@ -19,6 +22,8 @@ export interface AnovaLoadedInput {
 }
 
 export interface AnovaConfigPanelProps {
+  /** "Limpar tabela" embaixo de "Analisar dados": apaga os dados e volta para a etapa Dados. */
+  onClear?: () => void;
   loadedInput: AnovaLoadedInput;
   alpha: AlphaValue;
   onAlphaChange: (value: AlphaValue) => void;
@@ -37,6 +42,7 @@ export interface AnovaConfigPanelProps {
 }
 
 export function AnovaConfigPanel({
+  onClear,
   loadedInput,
   alpha,
   onAlphaChange,
@@ -49,28 +55,27 @@ export function AnovaConfigPanel({
   onUndo,
   importWarnings,
 }: AnovaConfigPanelProps) {
+  const live = resolveLiveTableInput(loadedInput, document, testId, TABULAR_OPTIONS);
+  const liveErrors = live.requiredMappingsComplete && !live.explicitlyWrongType
+    ? validateDataset(
+      buildDatasetFromConfirmed({
+        headers: live.headers,
+        rows: live.rows,
+        recognizedColumns: live.recognizedColumns,
+      }),
+    )
+    : [];
+  const liveIssues = errorsToValidationItems(liveErrors, 'anova');
+
   return (
     <div className="space-y-4">
       {showSoftReset ? <SoftResetAlert /> : null}
-
-      {/* Significância e papéis lado a lado: as duas escolhas que governam a
-          análise, agora fora da tabela. */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <AlphaSelector value={alpha} onChange={onAlphaChange} />
-        <RoleBindingPanel
-          document={document}
-          testId={testId}
-          tabularOptions={TABULAR_OPTIONS}
-          onDocumentChange={onDocumentChange}
-        />
-      </div>
-
-      <DidacticCards cards={didacticCards} />
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold text-foreground">Revise as colunas antes de analisar</h2>
         <p className="text-sm text-muted-foreground">Fonte: {loadedInput.sourceLabel}.</p>
         <ColumnPreviewTable
+          onClear={onClear}
           headers={loadedInput.headers}
           bodyRows={loadedInput.rows}
           recognizedColumns={loadedInput.recognizedColumns}
@@ -78,10 +83,30 @@ export function AnovaConfigPanel({
           onRoleAdjust={onRoleAdjust}
           onUndo={onUndo}
           onConfirm={onConfirm}
+          confirmDisabled={liveErrors.length > 0}
           document={document}
           testId={testId}
           onDocumentChange={onDocumentChange}
           importWarnings={importWarnings}
+          beforeActions={(
+            <div className="space-y-4">
+              {/* Significância e papéis lado a lado: as duas escolhas que governam a
+                  análise, agora fora da tabela. */}
+              <div className="grid gap-4 lg:grid-cols-2">
+                <AlphaSelector value={alpha} onChange={onAlphaChange} />
+                <RoleBindingPanel
+                  document={document}
+                  testId={testId}
+                  tabularOptions={TABULAR_OPTIONS}
+                  onDocumentChange={onDocumentChange}
+                />
+              </div>
+
+              <DidacticCards cards={didacticCards} />
+
+              <LiveValidationAlert issues={liveIssues} />
+            </div>
+          )}
         />
       </div>
     </div>

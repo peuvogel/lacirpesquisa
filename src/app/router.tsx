@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
   createBrowserRouter,
   createHashRouter,
@@ -23,8 +24,15 @@ export function resolveRouterBasename(baseUrl: string): string {
   return rooted.replace(/\/+$/, '') || '/';
 }
 
+/** Coletor de variáveis (/variaveis): página, catálogo e territórios carregados sob demanda, fora do bundle inicial. */
+const VariableCollectorPage = lazy(() => import('../features/variables/ui/VariableCollectorPage'));
+
 function createRouteElement(route: ReleaseRoute) {
-  return route.availability === 'active' ? <EstatisticaPage /> : <ComingSoonPage />;
+  if (route.availability !== 'active') return <ComingSoonPage />;
+  if (route.id === 'variaveis') {
+    return <Suspense fallback={<p role="status" className="p-6 text-sm text-muted-foreground">Carregando o coletor de variáveis…</p>}><VariableCollectorPage /></Suspense>;
+  }
+  return <EstatisticaPage />;
 }
 
 export const appRouteChildren: RouteObject[] = RELEASE_MANIFEST.routes.map((route) => ({

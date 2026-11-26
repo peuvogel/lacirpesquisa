@@ -100,7 +100,7 @@ export function runIndependentWelch(g1: number[], g2: number[]): TStudentWelchRe
   const dfDen = (v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1);
   const df = dfDen === 0 ? n1 + n2 - 2 : (v1 / n1 + v2 / n2) ** 2 / dfDen;
   const p =
-    Number.isFinite(df) && df > 0 ? 2 * (1 - statsEngine.tcdf(Math.abs(t), df)) : NaN;
+    Number.isFinite(df) && df > 0 ? 2 * statsEngine.tcdf(-Math.abs(t), df) : NaN;
   const tcrit = Number.isFinite(df) && df > 0 ? statsEngine.tInv(0.975, df) : NaN;
   const ci: [number, number] = Number.isFinite(tcrit)
     ? [diff - tcrit * se, diff + tcrit * se]
@@ -132,7 +132,7 @@ export function runPairedT(g1: number[], g2: number[]): TStudentPairedResult {
   const t = diff / se;
   const df = n - 1;
   const p =
-    Number.isFinite(df) && df > 0 ? 2 * (1 - statsEngine.tcdf(Math.abs(t), df)) : NaN;
+    Number.isFinite(df) && df > 0 ? 2 * statsEngine.tcdf(-Math.abs(t), df) : NaN;
   const tcrit = Number.isFinite(df) && df > 0 ? statsEngine.tInv(0.975, df) : NaN;
   const ci: [number, number] = Number.isFinite(tcrit)
     ? [diff - tcrit * se, diff + tcrit * se]
@@ -338,7 +338,7 @@ export function buildMetrics(result: TStudentResult, labels: [string, string]): 
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(result.p),
+      value: fmtP(result.p), pValue: result.p,
       hint: `t = ${fmtNumber(result.t, 3)} · graus de liberdade = ${fmtNumber(result.df, 2)}`,
     },
     {

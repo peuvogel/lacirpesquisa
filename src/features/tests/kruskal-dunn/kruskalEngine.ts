@@ -1,4 +1,5 @@
 import type { AssumptionNudge } from '@/features/tests/shared/assumptionNudges';
+import { profileUfColumn, ufCategory } from '@/geo/brazilianUf';
 import { fmtNumber, fmtP } from '@/shared/format';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import {
@@ -10,7 +11,7 @@ import {
 } from '@/shared/stats/statsEngine';
 
 export const MAX_GROUPS = 20;
-export const MAX_TOTAL_OBS = 10_000;
+export const MAX_TOTAL_OBS = 150_000;
 
 export interface GroupRankSummary {
   n: number;
@@ -104,18 +105,19 @@ export function buildDatasetFromConfirmed(input: BuildDatasetInput): KruskalBuil
 
   const groups: Record<string, number[]> = Object.create(null) as Record<string, number[]>;
   const groupOrder: string[] = [];
+  const geography = profileUfColumn(columnHeaders.group, rows, indexGroup);
 
   rows.forEach((row) => {
-    const rawGroup = (row[indexGroup] ?? '').trim();
-    if (!rawGroup) return;
+    const group = ufCategory(row[indexGroup] ?? '', geography);
+    if (!group) return;
     const value = statsEngine.parseNumber((row[indexOutcome] ?? '').trim());
     if (value === null) return;
 
-    if (!Object.hasOwn(groups, rawGroup)) {
-      groups[rawGroup] = [];
-      groupOrder.push(rawGroup);
+    if (!Object.hasOwn(groups, group)) {
+      groups[group] = [];
+      groupOrder.push(group);
     }
-    groups[rawGroup].push(value);
+    groups[group].push(value);
   });
 
   return { groups, groupOrder, headers: columnHeaders };
@@ -147,6 +149,12 @@ export function validateDataset(dataset: KruskalBuiltDataset): string[] {
   const emptyGroups = labels.filter((label) => dataset.groups[label].length === 0);
   if (emptyGroups.length) {
     errors.push(`Grupos sem observações: ${emptyGroups.join(', ')}.`);
+    return errors;
+  }
+
+  const allValues = labels.flatMap((label) => dataset.groups[label]);
+  if (allValues.length > 1 && new Set(allValues).size < 2) {
+    errors.push('Todos os valores são idênticos; não há diferença de postos para calcular Kruskal-Wallis.');
   }
 
   return errors;
@@ -181,7 +189,7 @@ export function buildMetrics(result: KruskalAnalysisResult, dataset: KruskalBuil
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(result.p),
+      value: fmtP(result.p), pValue: result.p,
       hint: 'Teste omnibus Kruskal-Wallis (postos)',
     },
     {

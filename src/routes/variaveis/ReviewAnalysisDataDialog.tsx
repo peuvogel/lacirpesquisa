@@ -25,6 +25,7 @@ import type {
   ResearchPeriod,
 } from '@/features/research/types';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 type ReviewChoice = 'recommended' | 'include' | 'exclude' | 'unavailable';
 
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
@@ -230,7 +231,7 @@ export function ReviewAnalysisDataDialog({
                 </div>
                 <div>
                   <label className="sr-only" htmlFor={`review-${key}`}>{label}</label>
-                  <select
+                  <SelectMenu
                     id={`review-${key}`}
                     aria-label={label}
                     disabled={unavailable}
@@ -243,7 +244,7 @@ export function ReviewAnalysisDataDialog({
                     {cell.rawValue === 0 ? <option value="include">Incluir como zero observado</option> : null}
                     {!unavailable ? <option value="exclude">Excluir da análise</option> : null}
                     {isPositive ? <option value="include">Incluir valor observado</option> : null}
-                  </select>
+                  </SelectMenu>
                   {isPositive && choices[key] === 'exclude' ? (
                     <textarea
                       aria-label={`Justificativa para ${label}`}

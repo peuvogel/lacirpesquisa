@@ -253,10 +253,19 @@ export function useAnalysisTable(testId: string, options: UseAnalysisTableOption
     });
   }, [requestAction, tabular]);
 
-  const requestClear = useCallback((afterClear?: () => void) => requestAction('Limpar tabela', () => {
-    clear();
-    afterClear?.();
-  }), [clear, requestAction]);
+  /**
+   * Limpar a tabela. Com edições, pede confirmação; `confirmado` pula a pergunta quando quem chamou já confirmou
+   * (ex.: o "Limpar tabela" dos resultados, que tem diálogo próprio). Sem isso, a 2ª pergunta abria depois de a
+   * sessão já ter sido limpa, sumia sozinha e o teste não voltava para "Dados".
+   */
+  const requestClear = useCallback((afterClear?: () => void, opcoes?: { confirmado?: boolean }) => {
+    const limpar = () => {
+      clear();
+      afterClear?.();
+    };
+    if (opcoes?.confirmado) limpar();
+    else requestAction('Limpar tabela', limpar);
+  }, [clear, requestAction]);
   const cancelPendingAction = useCallback(() => setPendingAction(null), []);
   const confirmPendingAction = useCallback(() => {
     const action = pendingAction;

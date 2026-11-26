@@ -12,6 +12,9 @@ export interface CopyResultsButtonProps {
   title: string;
   metrics: readonly ResultMetric[];
   interpretation: readonly string[];
+  reportText?: string;
+  aiReport?: () => string;
+  label?: string;
 }
 
 /**
@@ -24,6 +27,9 @@ export function CopyResultsButton({
   title,
   metrics,
   interpretation,
+  reportText,
+  aiReport,
+  label = 'Copiar tudo',
 }: CopyResultsButtonProps) {
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -49,7 +55,7 @@ export function CopyResultsButton({
     setErrorMessage(null);
 
     try {
-      await copyTextToClipboard(formatResultReport(title, metrics, interpretation));
+      await copyTextToClipboard(aiReport?.() ?? reportText ?? formatResultReport(title, metrics, interpretation));
       setCopied(true);
       resetTimerRef.current = window.setTimeout(() => {
         setCopied(false);
@@ -113,7 +119,7 @@ export function CopyResultsButton({
               transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
             >
               <Copy className="size-4" aria-hidden />
-              Copiar tudo
+              {label}
             </motion.span>
           )}
         </AnimatePresence>

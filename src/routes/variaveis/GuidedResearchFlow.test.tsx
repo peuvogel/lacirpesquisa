@@ -12,6 +12,7 @@ import type {
   ResearchCutSummaryViewModel,
 } from './guidedViewModels';
 
+import { chooseOption } from '@/test/selectMenu';
 const { ChartMock } = vi.hoisted(() => {
   const ChartConstructorSpy = vi.fn().mockImplementation(function ChartConstructorMock(
     _canvas: unknown,
@@ -562,8 +563,8 @@ describe('GuidedResearchFlow', () => {
     await user.click(screen.getByRole('radio', { name: 'Comparar' }));
     await user.click(screen.getByRole('checkbox', { name: /Internações, Contagem/i }));
     await user.click(screen.getByRole('checkbox', { name: /Taxa de mortalidade, Taxa/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Variável de desfecho' }), 'taxa_mortalidade');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Variável preditora' }), 'internacoes');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Variável de desfecho' }), 'taxa_mortalidade');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Variável preditora' }), 'internacoes');
 
     expect(onSelectionChange).toHaveBeenLastCalledWith(expect.objectContaining({
       roleAssignments: { outcome: 'taxa_mortalidade', predictor: 'internacoes' },

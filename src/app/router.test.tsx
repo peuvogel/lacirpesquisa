@@ -96,7 +96,7 @@ describe('router', () => {
     expect(screen.getByRole('heading', { name: 't de Student' })).toBeInTheDocument();
   });
 
-  it.each(['/meta-analise', '/variaveis', '/mapas'])(
+  it.each(['/meta-analise', '/mapas'])(
     '%s has only literal copy in main',
     (path) => {
       renderAt(path);
@@ -142,10 +142,11 @@ describe('router', () => {
     await waitFor(() => expect(main).toHaveFocus());
   });
 
-  it('keeps the closed modules out of reach: no catalog UI at /variaveis', () => {
+  it('opens the variable collector at /variaveis instead of the coming-soon copy', async () => {
     renderAt('/variaveis');
-    expect(screen.queryByRole('searchbox', { name: 'Buscar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('listbox', { name: 'Variáveis do catálogo' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Coletor de variáveis' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '1. Doenças e desfechos' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).not.toHaveTextContent(/^Em breve$/);
   });
 
   it('renders a safe fallback for an unknown path without exposing a stack trace', () => {

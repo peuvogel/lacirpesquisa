@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
@@ -200,14 +201,14 @@ export function MannWhitneyTest() {
     setActiveStep('configurar');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setIndependenceConfirmed(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(() => ({
@@ -229,42 +230,27 @@ export function MannWhitneyTest() {
 
   const resultsContent = useMemo(() => {
     if (!confirmedDataset || !loadedInput) return null;
-    const prepared = prepareGroupedSamples(
-      confirmedDataset.document,
-      'mann-whitney',
-      format,
-      confirmedDataset.recognizedColumns,
-    );
-    const outcomeIndex = confirmedDataset.recognizedColumns.desfecho;
-    const groupIndex = confirmedDataset.recognizedColumns.grupo;
-    const dataset = buildDatasetFromPrepared(prepared, {
-      outcome: format === 'wide'
-        ? prepared.groups.map((group) => group.label).join(' / ') || 'valores'
-        : confirmedDataset.headers[outcomeIndex] || 'desfecho',
-      group: format === 'wide'
-        ? 'colunas separadas'
-        : confirmedDataset.headers[groupIndex] || 'grupo',
-    });
-    const issues = validateDatasetIssues(dataset);
-    const blocking = issues.filter((issue) => issue.severity === 'error');
-    if (blocking.length > 0) return <MannWhitneyIssueList issues={issues} />;
-    const result = runAnalysis(dataset);
-    const output = toEngineOutput(dataset, result);
-    const interpretation = buildMannWhitneyInterpretation(result, alpha, dataset.labels);
-    return (
-      <ResultsPanelWithCustomizer
-        title="Resultados"
-        metrics={buildMetrics(result, dataset.labels)}
-        engineOutput={output}
-        presets={mannWhitneyChartPresets}
-        defaultPresetId="rank-dot"
-        preferenceScopeId="mann-whitney"
-        annotations={MANN_WHITNEY_CHART_ANNOTATIONS}
-        interpretation={interpretation}
-        exportFilename="mann-whitney-lacirstat.png"
-        actions={<ClearDataButton onCleared={handleClearData} />}
-      />
-    );
+    return <BasicAnalysisRunner testId="mann-whitney" input={confirmedDataset} options={{ format }} alpha={alpha}>
+      {({ dataset, result, engineOutput: output }) => {
+        const alphaNumber = alpha;
+        const interpretation = buildMannWhitneyInterpretation(result, alpha, dataset.labels);
+        return (
+          <ResultsPanelWithCustomizer
+            title="Resultados"
+            metrics={buildMetrics(result, dataset.labels)}
+            alpha={alpha}
+            engineOutput={output}
+            presets={mannWhitneyChartPresets}
+            defaultPresetId="rank-dot"
+            preferenceScopeId="mann-whitney"
+            annotations={MANN_WHITNEY_CHART_ANNOTATIONS}
+            interpretation={interpretation}
+            exportFilename="mann-whitney-lacirstat.png"
+            actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+          />
+        );
+      }}
+    </BasicAnalysisRunner>;
   }, [confirmedDataset, loadedInput, alpha, format]);
 
   return (
@@ -277,7 +263,7 @@ export function MannWhitneyTest() {
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -288,6 +274,7 @@ export function MannWhitneyTest() {
       )}
       configurar={loadedInput ? (
         <MannWhitneyConfigPanel
+            onClear={() => handleClearData()}
           loadedInput={loadedInput}
           alpha={alpha}
           onAlphaChange={setAlpha}

@@ -67,6 +67,50 @@ describe('TableDocument', () => {
     expect(document.columns.map((column) => column.type)).toEqual(['tempo', 'numerica']);
   });
 
+  it('automatically classifies ano_, data_, year_, and competencia headers as tempo while keeping idade_anos/dias_permanencia numeric', () => {
+    const document = createTableDocument(
+      ['ano_internacao', 'data_alta', 'year_study', 'competencia', 'idade_anos', 'dias_permanencia'],
+      [
+        ['2020', '20200115', '2020', '202001', '45', '5'],
+        ['2021', '20210220', '2021', '202102', '60', '8'],
+      ],
+      'colado',
+      () => 'doc-named-time',
+    );
+
+    expect(document.columns.map(({ name, type }) => [name, type])).toEqual([
+      ['ano_internacao', 'tempo'],
+      ['data_alta', 'tempo'],
+      ['year_study', 'tempo'],
+      ['competencia', 'tempo'],
+      ['idade_anos', 'numerica'],
+      ['dias_permanencia', 'numerica'],
+    ]);
+  });
+
+  it('classifies DATASUS/administrative codes (n_aih, cnes, codigo_municipal, munic_res, cod_ibge, proc_rea, leading zeros) as categorica by default', () => {
+    const document = createTableDocument(
+      ['n_aih', 'cnes', 'codigo_municipal', 'munic_res', 'cod_ibge', 'proc_rea', 'lote', 'valor_aih'],
+      [
+        ['3520104823912', '2077485', '292740', '355030', '2927408', '301010072', '0012', '1250.4'],
+        ['3520104823913', '2077486', '330455', '330455', '3304557', '301010080', '0013', '2410.8'],
+      ],
+      'colado',
+      () => 'doc-codes',
+    );
+
+    expect(document.columns.map(({ name, type }) => [name, type])).toEqual([
+      ['n_aih', 'categorica'],
+      ['cnes', 'categorica'],
+      ['codigo_municipal', 'categorica'],
+      ['munic_res', 'categorica'],
+      ['cod_ibge', 'categorica'],
+      ['proc_rea', 'categorica'],
+      ['lote', 'categorica'],
+      ['valor_aih', 'numerica'],
+    ]);
+  });
+
   it('does not suggest numeric for malformed tokens that only look numeric after punctuation is removed', () => {
     const document = createTableDocument(
       ['Medida'],
@@ -76,6 +120,21 @@ describe('TableDocument', () => {
     );
 
     expect(document.columns[0]).toMatchObject({ type: 'categorica', explicitType: false });
+  });
+
+  it('classifies binary 0/1 columns as categorica by default while keeping multi-value numbers as numerica', () => {
+    const document = createTableDocument(
+      ['Obito', 'ForaMunicipio', 'Distancia'],
+      [['0', '1', '12'], ['1', '0', '35'], ['0', '', '48']],
+      'colado',
+      () => 'doc-bin',
+    );
+
+    expect(document.columns.map(({ type, explicitType }) => ({ type, explicitType }))).toEqual([
+      { type: 'categorica', explicitType: false },
+      { type: 'categorica', explicitType: false },
+      { type: 'numerica', explicitType: false },
+    ]);
   });
 
   it('keeps a column identity and explicit type when its header or cell is edited', () => {

@@ -4,6 +4,7 @@ import type { DatasusSession } from '@/shared/data-input/useDatasusWizard';
 import type { DatasusKnobState } from './correlacaoEngine';
 import { datasusSourcesFromSession } from './correlacaoDatasusUtils';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 export interface CorrelacaoDatasusKnobsProps {
   session: DatasusSession;
   knobs: DatasusKnobState;
@@ -31,14 +32,14 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-[var(--color-surface)] p-4">
+    <section className="lacir-field-enter space-y-4 border-t border-border/60 pt-4">
       <h3 className="text-base font-bold text-foreground">Opções DATASUS</h3>
 
       {sources.length > 1 ? (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="text-sm font-bold">Fonte X</Label>
-            <select
+            <SelectMenu
               aria-label="Fonte X"
               value={knobs.xSourceId}
               onChange={(event) => updateKnobs({ xSourceId: event.target.value })}
@@ -49,11 +50,11 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
                   {source.fileName}
                 </option>
               ))}
-            </select>
+            </SelectMenu>
           </div>
           <div className="space-y-2">
             <Label className="text-sm font-bold">Fonte Y</Label>
-            <select
+            <SelectMenu
               aria-label="Fonte Y"
               value={knobs.ySourceId}
               onChange={(event) => updateKnobs({ ySourceId: event.target.value })}
@@ -64,7 +65,7 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
                   {source.fileName}
                 </option>
               ))}
-            </select>
+            </SelectMenu>
           </div>
         </div>
       ) : null}
@@ -72,7 +73,7 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label className="text-sm font-bold">Variável X</Label>
-          <select
+          <SelectMenu
             aria-label="Variável X"
             value={knobs.xMetricKey}
             onChange={(event) => updateKnobs({ xMetricKey: event.target.value })}
@@ -83,11 +84,11 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectMenu>
         </div>
         <div className="space-y-2">
           <Label className="text-sm font-bold">Variável Y</Label>
-          <select
+          <SelectMenu
             aria-label="Variável Y"
             value={knobs.yMetricKey}
             onChange={(event) => updateKnobs({ yMetricKey: event.target.value })}
@@ -98,14 +99,14 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectMenu>
         </div>
       </div>
 
       {timeOptions.length ? (
         <div className="space-y-2">
           <Label className="text-sm font-bold">Período</Label>
-          <select
+          <SelectMenu
             aria-label="Período"
             value={knobs.timeKey}
             onChange={(event) => updateKnobs({ timeKey: event.target.value })}
@@ -117,7 +118,7 @@ export function CorrelacaoDatasusKnobs({ session, knobs, onChange }: CorrelacaoD
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectMenu>
         </div>
       ) : null}
     </section>

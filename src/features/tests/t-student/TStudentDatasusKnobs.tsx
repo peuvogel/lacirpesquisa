@@ -7,6 +7,7 @@ import type { DatasusSession } from '@/shared/data-input/useDatasusWizard';
 import type { DatasusKnobState } from './tStudentEngine';
 import { datasusSourceFromPublic } from './tStudentDatasusUtils';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 export interface TStudentDatasusKnobsProps {
   session: DatasusSession;
   knobs: DatasusKnobState;
@@ -43,7 +44,7 @@ export function TStudentDatasusKnobs({ session, knobs, onChange }: TStudentDatas
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-[var(--color-surface)] p-4">
+    <section className="lacir-field-enter space-y-4 border-t border-border/60 pt-4">
       <h3 className="text-base font-bold text-foreground">Opções DATASUS</h3>
 
       <div className="space-y-2">
@@ -81,7 +82,7 @@ export function TStudentDatasusKnobs({ session, knobs, onChange }: TStudentDatas
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
               >
                 <span className="text-sm text-foreground">{category.label}</span>
-                <select
+                <SelectMenu
                   aria-label={`Grupo para ${category.label}`}
                   value={current}
                   onChange={(event) =>
@@ -92,7 +93,7 @@ export function TStudentDatasusKnobs({ session, knobs, onChange }: TStudentDatas
                   <option value="none">Ignorar</option>
                   <option value="A">Grupo A</option>
                   <option value="B">Grupo B</option>
-                </select>
+                </SelectMenu>
               </li>
             );
           })}

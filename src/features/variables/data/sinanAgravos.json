@@ -1,0 +1,381 @@
+{
+ "fonte": {
+  "rotulo": "SINAN, arquivos nacionais por agravo (FTP do DATASUS, pastas FINAIS e PRELIM)",
+  "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/",
+  "nomes": "Títulos das definições do TabWin (SINAN/AUXILIAR/TAB_SINANNET.zip) ou, quando não há definição, o CID do campo ID_AGRAVO dos próprios arquivos.",
+  "conferido_em": "2026-11-25"
+ },
+ "agravos": [
+  {
+   "codigo": "ACBI",
+   "rotulo": "Acidente de trabalho com material biológico",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ACGR",
+   "rotulo": "Acidente de trabalho grave",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ANIM",
+   "rotulo": "Acidentes por animais peçonhentos",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "AIDA",
+   "rotulo": "Aids em adultos",
+   "inicio": 2007,
+   "fim": 2024,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "AIDC",
+   "rotulo": "Aids em crianças",
+   "inicio": 2007,
+   "fim": 2024,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ANTR",
+   "rotulo": "Atendimento antirrábico humano",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "BOTU",
+   "rotulo": "Botulismo",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "CHIK",
+   "rotulo": "Chikungunya",
+   "inicio": 2014,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "COQU",
+   "rotulo": "Coqueluche",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "CANC",
+   "rotulo": "Câncer relacionado ao trabalho",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "COLE",
+   "rotulo": "Cólera",
+   "inicio": 2007,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "DENG",
+   "rotulo": "Dengue",
+   "inicio": 2000,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "DERM",
+   "rotulo": "Dermatose ocupacional",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "DIFT",
+   "rotulo": "Difteria",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "CHAG",
+   "rotulo": "Doença de Chagas aguda",
+   "inicio": 2000,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "DCRJ",
+   "rotulo": "Doença de Creutzfeldt-Jakob",
+   "inicio": 2007,
+   "fim": 2024,
+   "nome_conferido_por": "ID_AGRAVO A81.0"
+  },
+  {
+   "codigo": "EXAN",
+   "rotulo": "Doenças exantemáticas (sarampo e rubéola)",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ESQU",
+   "rotulo": "Esquistossomose",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HIVE",
+   "rotulo": "Exposição ao HIV",
+   "inicio": 2015,
+   "fim": 2024,
+   "nome_conferido_por": "ID_AGRAVO Z20.6"
+  },
+  {
+   "codigo": "FMAC",
+   "rotulo": "Febre maculosa",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "FTIF",
+   "rotulo": "Febre tifoide",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HIVG",
+   "rotulo": "Gestante com HIV",
+   "inicio": 2007,
+   "fim": 2024,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HANS",
+   "rotulo": "Hanseníase",
+   "inicio": 2001,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HANT",
+   "rotulo": "Hantavirose",
+   "inicio": 1999,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HEPA",
+   "rotulo": "Hepatites virais",
+   "inicio": 2007,
+   "fim": 2023,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "HIVA",
+   "rotulo": "Infecção pelo HIV",
+   "inicio": 2007,
+   "fim": 2024,
+   "nome_conferido_por": "ID_AGRAVO B24"
+  },
+  {
+   "codigo": "IEXO",
+   "rotulo": "Intoxicação exógena",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "LERD",
+   "rotulo": "LER/DORT (lesão por esforço repetitivo)",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "LTAN",
+   "rotulo": "Leishmaniose tegumentar americana",
+   "inicio": 2000,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "LEIV",
+   "rotulo": "Leishmaniose visceral",
+   "inicio": 2000,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "LEPT",
+   "rotulo": "Leptospirose",
+   "inicio": 2000,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "MALA",
+   "rotulo": "Malária",
+   "inicio": 2004,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "MENI",
+   "rotulo": "Meningite",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "PFAN",
+   "rotulo": "Paralisia flácida aguda (pólio)",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "PAIR",
+   "rotulo": "Perda auditiva induzida por ruído (PAIR)",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "PEST",
+   "rotulo": "Peste",
+   "inicio": 2007,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "RAIV",
+   "rotulo": "Raiva humana",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ROTA",
+   "rotulo": "Rotavírus",
+   "inicio": 2009,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "SDTA",
+   "rotulo": "Surtos de doenças transmitidas por alimentos",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "SIFA",
+   "rotulo": "Sífilis adquirida",
+   "inicio": 2010,
+   "fim": 2025,
+   "nome_conferido_por": "ID_AGRAVO A53.9"
+  },
+  {
+   "codigo": "SIFC",
+   "rotulo": "Sífilis congênita",
+   "inicio": 2007,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "SIFG",
+   "rotulo": "Sífilis em gestante",
+   "inicio": 2007,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "SRC",
+   "rotulo": "Síndrome da rubéola congênita",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "TOXC",
+   "rotulo": "Toxoplasmose congênita",
+   "inicio": 2019,
+   "fim": 2026,
+   "nome_conferido_por": "ID_AGRAVO P37.1"
+  },
+  {
+   "codigo": "TOXG",
+   "rotulo": "Toxoplasmose gestacional",
+   "inicio": 2019,
+   "fim": 2026,
+   "nome_conferido_por": "ID_AGRAVO O98.6"
+  },
+  {
+   "codigo": "TRAC",
+   "rotulo": "Tracoma: casos positivos",
+   "inicio": 2009,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "NTRA",
+   "rotulo": "Tracoma: inquéritos",
+   "inicio": 2010,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "MENT",
+   "rotulo": "Transtorno mental relacionado ao trabalho",
+   "inicio": 2006,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "TETA",
+   "rotulo": "Tétano acidental",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "TETN",
+   "rotulo": "Tétano neonatal",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "VARC",
+   "rotulo": "Varicela",
+   "inicio": 2007,
+   "fim": 2026,
+   "nome_conferido_por": "ID_AGRAVO B01"
+  },
+  {
+   "codigo": "VIOL",
+   "rotulo": "Violência interpessoal ou autoprovocada",
+   "inicio": 2009,
+   "fim": 2025,
+   "nome_conferido_por": "def"
+  },
+  {
+   "codigo": "ZIKA",
+   "rotulo": "Zika",
+   "inicio": 2015,
+   "fim": 2026,
+   "nome_conferido_por": "ID_AGRAVO A92.8"
+  }
+ ]
+}

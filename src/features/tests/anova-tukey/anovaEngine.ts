@@ -1,4 +1,5 @@
 import type { AssumptionNudge } from '@/features/tests/shared/assumptionNudges';
+import { profileUfColumn, ufCategory } from '@/geo/brazilianUf';
 import { fmtNumber, fmtP } from '@/shared/format';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import {
@@ -10,7 +11,7 @@ import {
 } from '@/shared/stats/statsEngine';
 
 export const MAX_GROUPS = 20;
-export const MAX_TOTAL_OBS = 10_000;
+export const MAX_TOTAL_OBS = 150_000;
 
 export interface AnovaBuiltDataset {
   groups: Record<string, number[]>;
@@ -61,18 +62,19 @@ export function buildDatasetFromConfirmed(input: BuildDatasetInput): AnovaBuiltD
 
   const groups: Record<string, number[]> = Object.create(null) as Record<string, number[]>;
   const groupOrder: string[] = [];
+  const geography = profileUfColumn(columnHeaders.group, rows, indexGroup);
 
   rows.forEach((row) => {
-    const rawGroup = (row[indexGroup] ?? '').trim();
-    if (!rawGroup) return;
+    const group = ufCategory(row[indexGroup] ?? '', geography);
+    if (!group) return;
     const value = statsEngine.parseNumber((row[indexOutcome] ?? '').trim());
     if (value === null) return;
 
-    if (!Object.hasOwn(groups, rawGroup)) {
-      groups[rawGroup] = [];
-      groupOrder.push(rawGroup);
+    if (!Object.hasOwn(groups, group)) {
+      groups[group] = [];
+      groupOrder.push(group);
     }
-    groups[rawGroup].push(value);
+    groups[group].push(value);
   });
 
   return { groups, groupOrder, headers: columnHeaders };
@@ -106,6 +108,15 @@ export function validateDataset(dataset: AnovaBuiltDataset): string[] {
     errors.push(
       `Tukey HSD exige ao menos duas observações por grupo. Revise: ${smallGroups.join(', ')}.`,
     );
+    return errors;
+  }
+
+  const hasWithinVariation = labels.some((label) => {
+    const values = dataset.groups[label];
+    return values.some((value) => value !== values[0]);
+  });
+  if (!hasWithinVariation) {
+    errors.push('Os grupos não apresentam variação interna nos valores; a ANOVA não pode ser calculada.');
   }
 
   return errors;
@@ -139,7 +150,7 @@ export function buildMetrics(result: AnovaAnalysisResult, dataset: AnovaBuiltDat
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(result.p),
+      value: fmtP(result.p), pValue: result.p,
       hint: 'Teste omnibus ANOVA de uma via',
     },
     {

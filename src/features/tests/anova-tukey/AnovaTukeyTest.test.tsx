@@ -97,12 +97,13 @@ describe('AnovaTukeyTest', () => {
     await runToResultados(user);
 
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
     expect(screen.getByText('Comparações par a par')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Contraste' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'p ajustado' })).toBeInTheDocument();
-    expect(screen.getByText('Tipos de gráfico')).toBeInTheDocument();
-    expect(document.getElementById('chart-type-heatmap')).toBeInTheDocument();
+    expect(screen.queryByText('Outras visualizações e personalização')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Escolher gráficos' }));
+    expect(screen.getByRole('checkbox', { name: 'Heatmap de comparações entre grupos' })).toBeInTheDocument();
 
     const prose = screen.getAllByText(/A ANOVA de uma via/i);
     expect(prose.length).toBeGreaterThan(0);

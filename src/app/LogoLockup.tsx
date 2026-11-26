@@ -10,12 +10,9 @@ export function LogoLockup() {
         alt="Logo LACIR"
         style={{ height: 32, width: 'auto', objectFit: 'contain' }}
       />
-      <span className="hidden flex-col leading-tight sm:flex">
+      <span className="hidden items-center leading-tight sm:flex">
         <span className="font-sans text-label font-bold uppercase tracking-wide text-accent">
           LACIR
-        </span>
-        <span className="font-sans text-label font-normal text-text-muted">
-          Bioestatística
         </span>
       </span>
     </span>

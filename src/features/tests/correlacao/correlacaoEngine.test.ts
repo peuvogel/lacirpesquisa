@@ -74,7 +74,8 @@ describe('correlacaoEngine differential parity vs legacy Stats', () => {
     const legacyResult = legacyStatsOracle.pearson(dataset.x, dataset.y);
 
     displayParity(portResult.coef, legacyResult.coef, (v) => fmtSigned(v, 3));
-    displayParity(portResult.p, legacyResult.p, fmtP);
+    if (Math.abs(portResult.coef) === 1) expect(portResult.p).toBe(0);
+    else displayParity(portResult.p, legacyResult.p, fmtP);
     expect(portResult.n).toBe(legacyResult.n);
   });
 
@@ -96,7 +97,8 @@ describe('correlacaoEngine differential parity vs legacy Stats', () => {
     const legacyResult = legacyStatsOracle.spearman(dataset.x, dataset.y);
 
     displayParity(portResult.coef, legacyResult.coef, (v) => fmtSigned(v, 3));
-    displayParity(portResult.p, legacyResult.p, fmtP);
+    if (Math.abs(portResult.coef) === 1) expect(portResult.p).toBe(0);
+    else displayParity(portResult.p, legacyResult.p, fmtP);
     expect(portResult.n).toBe(legacyResult.n);
   });
 

@@ -1,0 +1,27 @@
+[project]
+name = "lacir-coletor"
+version = "1.0.0"
+description = "Coletor de variáveis do Bioestatística LACIR: baixa e organiza dados públicos de saúde (DATASUS, IBGE, OMS e outros) a partir da receita montada no site."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+keywords = ["datasus", "saude publica", "epidemiologia", "sih", "sim", "ibge"]
+classifiers = [
+  "Natural Language :: Portuguese (Brazilian)",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+# Mesmas versões fixadas do script colado (src/features/variables/scriptGenerator.ts, PINNED).
+dependencies = [
+  "openpyxl==3.1.5",
+  "datasus-dbc==0.1.3; platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64' or platform_machine == 'aarch64'",
+]
+
+[project.optional-dependencies]
+pm25 = ["pyarrow==26.0.1"]
+
+[project.scripts]
+lacir-coletor = "lacir_coletor.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12"]
+build-backend = "uv_build"

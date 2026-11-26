@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import { classifyCramersV, type QuiQuadradoEngineOutput } from './quiQuadradoEngine';
 
 export function buildQuiQuadradoInterpretation(
@@ -15,7 +15,7 @@ export function buildQuiQuadradoInterpretation(
     : `Não se observou associação estatisticamente significativa entre ${headers[0]} e ${headers[1]}.`;
 
   const bullets = [
-    `Resultado principal: χ² = ${fmtNumber(result.chi2, 3)}, gl = ${result.df}, p = ${fmtP(result.p)}.`,
+    `Resultado principal: χ² = ${fmtNumber(result.chi2, 3)}, gl = ${result.df}, p ${fmtPEq(result.p)}.`,
     `Tamanho de efeito: Cramér's V = ${fmtNumber(result.cramersV, 3)} (associação ${effectClass}).`,
     `Total analisado: ${dataset.totalN} observações em tabela ${dataset.rowLabels.length}×${dataset.colLabels.length}.`,
   ];

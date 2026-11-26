@@ -1,0 +1,91 @@
+/* ─── Tecla Enter de teclado ─────────────────────────────────────────────────
+   Visual 3D preto e discreto. Sem deslocamento negativo (translateY(-4px))
+   que altere a altura do container ou faça o painel tremer ao clicar. */
+
+.mn-key-push {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.mn-key-push__face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 30px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #232328, #151518);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 1.5px 0 #050507,
+        0 2px 4px -1px rgba(0, 0, 0, 0.7);
+    transform: translateY(0);
+    transition:
+        color 140ms ease-out,
+        border-color 140ms ease-out,
+        box-shadow 140ms ease-out,
+        transform 100ms ease-out;
+}
+
+.mn-key-push:hover .mn-key-push__face {
+    color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 1px 0 #050507,
+        0 2px 3px -1px rgba(0, 0, 0, 0.8);
+}
+
+.mn-key-push:active .mn-key-push__face {
+    transform: translateY(1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 0.5px 0 #050507;
+}
+
+/* Com algo digitado a tecla "acende": é ela que confirma. */
+.mn-key-push[data-armed='true'] .mn-key-push__face {
+    color: #ede9fe;
+    border-color: rgba(167, 139, 250, 0.5);
+    background: linear-gradient(180deg, #332f43, #211f2b);
+}
+
+.mn-key-push:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.mn-key-push:disabled .mn-key-push__face {
+    color: rgba(255, 255, 255, 0.3);
+    transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Evita que .mn-keycap interno aplique transform/shadow concorrente */
+.mn-key-push .mn-keycap {
+    transform: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-size: 11px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-key-push__face {
+        transition: none;
+    }
+}

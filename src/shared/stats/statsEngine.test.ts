@@ -89,7 +89,8 @@ describe('statsEngine differential parity vs legacy Stats', () => {
     const spearman = statsEngine.spearman(x, y);
     const legacySpearman = legacy.spearman(x, y);
     displayParity(spearman.coef, legacySpearman.coef, (v) => fmtNumber(v, 4));
-    displayParity(spearman.p, legacySpearman.p, fmtP);
+    // Perfect monotonic association has p = 0 (the legacy CDF rejected infinity).
+    expect(spearman.p).toBe(0);
   });
 
   it('rank matches legacy including tied values', () => {

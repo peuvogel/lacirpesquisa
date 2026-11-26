@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import { RARE_EVENTS_THRESHOLD } from './logisticaConfig';
 import type { LogisticaEngineOutput } from './logisticaEngine';
 
@@ -18,7 +18,7 @@ export function buildLogisticaInterpretation(
 
   const bullets = [
     slope && slopeOr
-      ? `Odds ratio de ${slope.term}: OR = ${fmtNumber(slopeOr.or, 3)} (IC95%: ${fmtNumber(slopeOr.ci95[0], 3)} a ${fmtNumber(slopeOr.ci95[1], 3)}), p = ${fmtP(slope.p)}.`
+      ? `Odds ratio de ${slope.term}: OR = ${fmtNumber(slopeOr.or, 3)} (IC95%: ${fmtNumber(slopeOr.ci95[0], 3)} a ${fmtNumber(slopeOr.ci95[1], 3)}), p ${fmtPEq(slope.p)}.`
       : 'Modelo com intercepto apenas.',
     `Desvio residual = ${fmtNumber(result.deviance, 3)}, gl = ${result.dfResid}.`,
     `Observações válidas: ${dataset.n} (${dataset.classCounts.one} eventos, ${dataset.classCounts.zero} não eventos).`,

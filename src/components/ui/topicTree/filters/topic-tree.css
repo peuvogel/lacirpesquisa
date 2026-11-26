@@ -1,0 +1,125 @@
+/* ─── Galho da árvore de tópicos abrindo e fechando ──────────────────────────
+   A altura sai de `grid-template-rows: 0fr → 1fr`: o navegador interpola sem
+   precisar medir nada no JS, e o conteúdo real decide o tamanho final (uma
+   altura fixa cortaria temas com muitos subfocos). O filho usa overflow:clip
+   (não hidden) — recorta o que ainda não coube SEM criar um novo block
+   formatting context, então os sticky dentro do galho continuam enxergando
+   o scroll container correto. */
+.mn-tree-branch {
+    display: grid;
+    /* Coluna presa à largura do pai: sem isto, conteúdo largo (ex.: a grade de 3 linhas dos campos do SIH, com 12
+       colunas) alargava o galho e saía da caixa, em vez de rolar dentro dela. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mn-tree-branch--open {
+    grid-template-rows: 1fr;
+}
+
+.mn-tree-branch > * {
+    min-height: 0;
+    min-width: 0;
+    /* clip recorta igual ao hidden, mas NÃO cria um novo block formatting
+       context — então os position:sticky dentro do galho continuam enxergando
+       o scroll container correto (o div de overflow-y:auto lá fora) em vez de
+       ficarem presos dentro do galho. */
+    overflow: clip;
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-tree-branch {
+        transition: none;
+    }
+}
+
+
+.mn-tree-result-context {
+    margin: 0 10px 9px 33px;
+    color: rgba(255,255,255,.35);
+    font-size: 10px;
+    line-height: 1.4;
+}
+/* Cada nível do caminho: mesmo hover dos baralhos — clareia com halo e
+   cresce bem pouco. */
+.mn-tree-crumb {
+    display: inline-block;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    transform-origin: center;
+    transition: color 200ms ease-out, text-shadow 200ms ease-out, transform 200ms ease-out;
+}
+.mn-tree-crumb:hover,
+.mn-tree-crumb:focus-visible {
+    transform: scale(1.015);
+}
+.mn-tree-crumb:focus-visible {
+    color: #fff;
+}
+
+/* Chegou pelo caminho da busca: o NOME brilha discretamente e apaga. */
+.mn-tree-row--reveal [role='checkbox'] > span:nth-child(2),
+.mn-tree-row--reveal button > span.truncate {
+    animation: mn-tree-reveal 1.6s ease-out;
+}
+@keyframes mn-tree-reveal {
+    0%, 35% { color: #fff; text-shadow: 0 0 7px rgba(255,255,255,.45); }
+    100% { text-shadow: 0 0 0 rgba(255,255,255,0); }
+}
+
+
+/* Cabeçalho de grupo expandido: gruda no topo do scroll e se diferencia dos
+   filhos com fundo sólido e sombra discreta. */
+.mn-tree-row--sticky {
+    background: #0a0a0e;
+    box-shadow: 0 5px 9px -7px rgba(0,0,0,.9);
+}
+
+
+
+/* ─── A linha convida o clique ───────────────────────────────────────────────
+   Com o ponteiro na linha (nome, contador, qualquer parte), a caixinha acende
+   de leve: contorno um pouco mais claro e um brilho curto em volta. Bem
+   discreto — é só para dizer "isto aqui é clicável". */
+.mn-tree-row:hover .filter-check .fc-shape {
+    stroke: rgba(255, 255, 255, 0.42);
+}
+
+.mn-tree-row:hover .filter-check {
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.22));
+}
+
+.mn-tree-row .filter-check {
+    transition: filter 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* "Limpar" sob o cursor: o que está marcado fica vermelho antes do clique,
+   igual ao "Limpar tudo" do painel. */
+[data-tree-clearing='true'] .filter-check {
+    --fc-active: #f43f5e;
+    --fc-active-border: #fb7185;
+    --fc-partial-fill: rgba(244, 63, 94, 0.2);
+    --fc-partial-border: rgba(251, 113, 133, 0.7);
+}
+
+[data-tree-clearing='true'] .filter-check[data-checked='mixed'] .fc-tick {
+    stroke: #fecdd3;
+}
+
+/* Cabeçalho grudado mais fundo: mesmo brilho, aceso enquanto ele for o
+   assunto em vista — entra e sai com fade. */
+.mn-tree-row--sticky button > span.truncate {
+    transition: color 300ms ease-out, text-shadow 300ms ease-out;
+}
+.mn-tree-row--stuck-last button > span.truncate {
+    color: #fff;
+    text-shadow: 0 0 7px rgba(255,255,255,.45);
+}

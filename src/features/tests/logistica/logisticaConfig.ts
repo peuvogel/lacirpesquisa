@@ -18,6 +18,7 @@ export const TABULAR_OPTIONS: TabularInputOptions = {
   },
   requiredKeys: ['desfecho_binario', 'preditor'],
   numericKeys: ['preditor'],
+  binaryKeys: ['desfecho_binario'],
   expectedFormatLabel: 'desfecho_binario;preditor',
   positionFallback: {
     keysByIndex: ['desfecho_binario', 'preditor'],

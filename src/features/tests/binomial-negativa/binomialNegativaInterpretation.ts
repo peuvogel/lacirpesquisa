@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import type { BinomialNegativaEngineOutput } from './binomialNegativaEngine';
 
 export function buildBinomialNegativaInterpretation(
@@ -16,7 +16,7 @@ export function buildBinomialNegativaInterpretation(
 
   const bullets = [
     slope
-      ? `Coeficiente de ${slope.term}: β = ${fmtNumber(slope.beta, 3)}, p = ${fmtP(slope.p)} (efeito log-linear na contagem).`
+      ? `Coeficiente de ${slope.term}: β = ${fmtNumber(slope.beta, 3)}, p ${fmtPEq(slope.p)} (efeito log-linear na contagem).`
       : 'Modelo com intercepto apenas.',
     `Parâmetro de dispersão θ = ${fmtNumber(result.theta, 3)}, relaxa equidispersão do Poisson.`,
     `Desvio residual = ${fmtNumber(result.deviance, 3)}, gl = ${result.dfResid}.`,

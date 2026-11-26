@@ -18,6 +18,7 @@ export interface AlphaSelectorProps {
   value: AlphaValue;
   onChange: (value: AlphaValue) => void;
   className?: string;
+  align?: 'center' | 'left';
 }
 
 /**
@@ -39,7 +40,7 @@ export function generateSignificanceOptions(): WheelOption[] {
   return options;
 }
 
-export function AlphaSelector({ value, onChange, className }: AlphaSelectorProps) {
+export function AlphaSelector({ value, onChange, className, align = 'center' }: AlphaSelectorProps) {
   const options = useMemo(() => generateSignificanceOptions(), []);
   const alpha = parseAlpha(value);
   const [isLocked, setIsLocked] = useState(true);
@@ -65,9 +66,11 @@ export function AlphaSelector({ value, onChange, className }: AlphaSelectorProps
     onChange(percentToAlpha(Number(newValStr)));
   };
 
+  const isLeft = align === 'left';
+
   return (
-    <div className={`space-y-2 ${className || ''}`}>
-      <div className="flex items-center justify-between">
+    <div className={cn('space-y-2', isLeft && 'lg:w-fit lg:justify-self-start', className)}>
+      <div className={cn('flex items-center gap-2', isLeft ? 'justify-start' : 'justify-between')}>
         <Label className="text-sm font-bold text-foreground">
           Nível de significância (α)
         </Label>
@@ -84,12 +87,13 @@ export function AlphaSelector({ value, onChange, className }: AlphaSelectorProps
       <div
         onClick={isLocked ? triggerLockWarning : undefined}
         className={cn(
-          'flex flex-col items-center gap-1 py-1 w-full rounded-xl transition-all',
+          'flex flex-col gap-1 py-1 rounded-xl transition-all',
+          isLeft ? 'items-start w-fit' : 'items-center w-full',
           isLocked && 'cursor-not-allowed'
         )}
       >
         {/* Roda 3D iOS (desabilitada enquanto bloqueada) */}
-        <div className="flex items-center justify-center my-1">
+        <div className={cn('flex items-center my-1', isLeft ? 'justify-start' : 'justify-center')}>
           <WheelPicker
             ariaLabel="Nível de significância (α)"
             options={options}
@@ -106,6 +110,7 @@ export function AlphaSelector({ value, onChange, className }: AlphaSelectorProps
         <p
           className={cn(
             'text-xs text-center font-mono transition-colors duration-300',
+            isLeft && 'w-[120px]',
             isLocked ? 'text-muted-foreground' : 'text-foreground',
           )}
         >

@@ -268,3 +268,19 @@ describe('StatisticsSessionProvider', () => {
     );
   });
 });
+
+
+it('descarta bases e slots sem apagar as preferências visuais nem recriar cache no unmount', async () => {
+  const storage = memoryStorage();
+  const { result } = renderStatisticsSession(storage);
+  await waitFor(() => expect(result.current.persistenceReady).toBe(true));
+  act(() => { result.current.setDataset(dataset('grande')); result.current.setVisualPreferences({ tema: 'neutro' }); });
+  act(() => { result.current.setTestSlotMeta('t-student', { confirmedRevision: 1 }); });
+  expect(result.current.testSlots['t-student'].dataset).toBeTruthy();
+  act(() => { result.current.discardAnalysisData(); result.current.setTestSlotMeta('t-student', { confirmedRevision: 2 }); });
+  expect(result.current.dataset).toBeNull(); expect(result.current.testSlots).toEqual({});
+  expect(result.current.visualPreferences).toEqual({ tema: 'neutro' });
+  await waitFor(() => expect(result.current.persistenceStatus).toBe('saved'));
+  const persisted = await storage.read();
+  expect(persisted?.dataset).toBeNull(); expect(persisted?.testSlots ?? {}).toEqual({});
+});

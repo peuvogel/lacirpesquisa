@@ -88,7 +88,7 @@ describe('BinomialNegativaTest', () => {
     const resultados = await runToResultados(user);
 
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
     await user.click(screen.getByTestId('assumption-nudge-info'));
     expect(await screen.findByText('Pressupostos')).toBeInTheDocument();
     expect(within(resultados).getByText(/θ \(dispersão\)/i)).toBeInTheDocument();
@@ -108,18 +108,18 @@ describe('BinomialNegativaTest', () => {
           dataset={{
             headers: ['contagem', 'exposicao'],
             rows: [
-              ['8', '1,0'],
-              ['12', '1,0'],
-              ['15', '1,2'],
-              ['9', '1,2'],
-              ['18', '1,5'],
-              ['22', '1,5'],
-              ['14', '2,0'],
-              ['25', '2,0'],
-              ['30', '2,5'],
-              ['28', '2,5'],
-              ['35', '3,0'],
-              ['40', '3,0'],
+              ['3', '1,0'],
+              ['21', '1,0'],
+              ['6', '1,2'],
+              ['26', '1,2'],
+              ['7', '1,5'],
+              ['36', '1,5'],
+              ['10', '2,0'],
+              ['46', '2,0'],
+              ['12', '2,5'],
+              ['60', '2,5'],
+              ['15', '3,0'],
+              ['80', '3,0'],
             ],
             sourceLabel: 'handoff-poisson',
             confirmedAt: Date.now(),

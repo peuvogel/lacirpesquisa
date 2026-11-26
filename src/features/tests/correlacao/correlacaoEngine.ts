@@ -184,7 +184,7 @@ export function buildMetrics(
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(result.p),
+      value: fmtP(result.p), pValue: result.p,
       hint: `n = ${result.n} pares válidos`,
     },
     {

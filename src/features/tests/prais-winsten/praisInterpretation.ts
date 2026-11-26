@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP, fmtSigned } from '@/shared/format';
+import { fmtNumber, fmtP, fmtSigned, fmtPEq } from '@/shared/format';
 import { effectUnit, type PraisBuiltDataset, type RunPraisOutput } from './praisEngine';
 
 function trendStrength(apc: number): string {
@@ -44,8 +44,8 @@ export function buildPraisInterpretation(
         : 'autocorrelação forte';
 
   const mainResult = model.scale === 'log'
-    ? `Resultado principal: APC ${fmtSigned(model.apc, 2)}% ${unit} (IC95% ${fmtNumber(model.ciApc[0], 2)} a ${fmtNumber(model.ciApc[1], 2)}), p = ${fmtP(model.p)}.`
-    : `Resultado principal: mudança absoluta de ${fmtSigned(model.absoluteChange, 2)} ${unit} (IC95% ${fmtNumber(model.ciAbsoluteChange[0], 2)} a ${fmtNumber(model.ciAbsoluteChange[1], 2)}), p = ${fmtP(model.p)}.`;
+    ? `Resultado principal: APC ${fmtSigned(model.apc, 2)}% ${unit} (IC95% ${fmtNumber(model.ciApc[0], 2)} a ${fmtNumber(model.ciApc[1], 2)}), p ${fmtPEq(model.p)}.`
+    : `Resultado principal: mudança absoluta de ${fmtSigned(model.absoluteChange, 2)} ${unit} (IC95% ${fmtNumber(model.ciAbsoluteChange[0], 2)} a ${fmtNumber(model.ciAbsoluteChange[1], 2)}), p ${fmtPEq(model.p)}.`;
 
   const bullets = [
     mainResult,

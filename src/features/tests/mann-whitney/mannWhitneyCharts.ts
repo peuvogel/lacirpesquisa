@@ -1,7 +1,7 @@
 import type { ChartData, ChartOptions } from 'chart.js';
 import type { ChartPreset } from '@/shared/charts/useChartCustomizer';
 import { BASE_OPTS, COLORS, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtP } from '@/shared/format';
+import { fmtP, fmtPEq } from '@/shared/format';
 import { MANN_WHITNEY_ANNOTATIONS } from './mannWhitneyConfig';
 import type { MannWhitneyEngineOutput } from './mannWhitneyEngine';
 import { buildBoxPlotChartData } from '@/shared/charts/chartFactories/boxPlotChart';
@@ -41,7 +41,7 @@ function rankOptions(output: MannWhitneyEngineOutput): ChartOptions {
             type: 'label',
             xValue: output.result.rankedValues.length / 2,
             yValue: 1.25,
-            content: `p = ${fmtP(output.result.pValue)}`,
+            content: `p ${fmtPEq(output.result.pValue)}`,
             backgroundColor: 'rgba(255,255,255,0.9)',
             color: COLORS.label,
           },

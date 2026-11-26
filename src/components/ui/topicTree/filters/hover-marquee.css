@@ -1,0 +1,47 @@
+/* Ao passar o cursor ou focar por teclado em um item truncado com reticências,
+   desliza o texto horizontalmente em ping-pong para revelar o restante sem
+   quebrar linha nem empurrar o layout da árvore ou das listas. */
+
+@keyframes mn-hover-marquee-slide {
+    0%,
+    14% {
+        text-indent: 0px;
+    }
+    48%,
+    68% {
+        text-indent: var(--mn-marquee-shift, 0px);
+    }
+    92%,
+    100% {
+        text-indent: 0px;
+    }
+}
+
+.mn-hover-marquee {
+    text-indent: 0px;
+}
+
+.mn-marquee-host:hover .mn-hover-marquee[data-marquee-overflow='true'],
+.mn-marquee-host:has(:focus-visible) .mn-hover-marquee[data-marquee-overflow='true'],
+.mn-hover-marquee[data-marquee-overflow='true']:hover,
+.mn-hover-marquee[data-marquee-overflow='true']:focus-visible {
+    text-overflow: clip;
+    animation: mn-hover-marquee-slide var(--mn-marquee-duration, 3.2s) cubic-bezier(0.42, 0, 0.58, 1) 200ms infinite;
+}
+
+.mn-marquee-host:hover .mn-hover-marquee[data-marquee-overflow='true']::after,
+.mn-marquee-host:has(:focus-visible) .mn-hover-marquee[data-marquee-overflow='true']::after,
+.mn-hover-marquee[data-marquee-overflow='true']:hover::after,
+.mn-hover-marquee[data-marquee-overflow='true']:focus-visible::after {
+    text-overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mn-marquee-host:hover .mn-hover-marquee[data-marquee-overflow='true'],
+    .mn-marquee-host:has(:focus-visible) .mn-hover-marquee[data-marquee-overflow='true'],
+    .mn-hover-marquee[data-marquee-overflow='true']:hover,
+    .mn-hover-marquee[data-marquee-overflow='true']:focus-visible {
+        animation: none;
+    }
+}
+

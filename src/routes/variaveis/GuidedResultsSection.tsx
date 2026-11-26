@@ -72,6 +72,7 @@ function GroupTrendResults({
         return (
           <article key={`${result.groupId}:${result.outcomeVariableId}`} className="rounded-2xl border border-border bg-surface/55 p-4 sm:p-5">
             <ResultsPanel
+              auditDetails={result}
               title={`Prais–Winsten · ${result.groupLabel} · ${variableLabel}`}
               metrics={result.metrics}
               chart={result.chart}
@@ -387,6 +388,7 @@ export function GuidedResultsSection({
             </div>
           </div>
           <ResultsPanel
+            auditDetails={result}
             title={`Resultado de ${result.title} para ${variableLabels[result.outcomeVariableId] ?? result.outcomeVariableId}`}
             metrics={result.metrics}
             chart={result.chart}

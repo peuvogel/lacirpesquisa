@@ -1,14 +1,14 @@
 /** Fixed browser resource budgets. Never truncate an import to make it fit. */
 export const IMPORT_LIMITS = Object.freeze({
-  fileBytes: 10 * 1024 * 1024,
-  textCharacters: 5_000_000,
-  dataRows: 10_000,
+  fileBytes: 48 * 1024 * 1024,
+  textCharacters: 25_000_000,
+  dataRows: 150_000,
   columns: 128,
-  cells: 200_000,
+  cells: 3_000_000,
   sheets: 32,
   zipEntries: 2_048,
-  entryBytes: 16 * 1024 * 1024,
-  totalBytes: 64 * 1024 * 1024,
+  entryBytes: 64 * 1024 * 1024,
+  totalBytes: 96 * 1024 * 1024,
 });
 
 export type ImportLimits = Readonly<Record<keyof typeof IMPORT_LIMITS, number>>;
@@ -20,15 +20,25 @@ const labels: Record<LimitKey, string> = {
   totalBytes: 'total XLSX descompactado',
 };
 
+const limitMessages: Record<LimitKey, (maximum: string) => string> = {
+  fileBytes: (maximum) => `O arquivo excede o limite de ${maximum}.`,
+  textCharacters: (maximum) => `O texto colado excede o limite de ${maximum} caracteres.`,
+  dataRows: (maximum) => `A tabela excede o limite de ${maximum} linhas de dados.`,
+  columns: (maximum) => `A tabela excede o limite de ${maximum} colunas.`,
+  cells: (maximum) => `A tabela excede o limite de ${maximum} células (incluindo cabeçalho e preenchimento).`,
+  sheets: (maximum) => `A planilha excede o limite de ${maximum} abas.`,
+  zipEntries: (maximum) => `O arquivo XLSX excede o limite de ${maximum} entradas ZIP.`,
+  entryBytes: (maximum) => `Uma entrada XLSX descompactada excede o limite de ${maximum}.`,
+  totalBytes: (maximum) => `O total XLSX descompactado excede o limite de ${maximum}.`,
+};
+
 /** A profile is injectable only into pure validators, never into import entrypoints. */
 export function validateImportLimit(key: LimitKey, count: number, limits: ImportLimits = IMPORT_LIMITS): void {
   if (!Number.isSafeInteger(count) || count < 0) throw new Error(`Tamanho inválido para ${labels[key]}.`);
   if (count <= limits[key]) return;
   const byteLimit = key === 'fileBytes' || key === 'entryBytes' || key === 'totalBytes';
   const maximum = byteLimit ? `${limits[key] / (1024 * 1024)} MiB` : limits[key].toLocaleString('pt-BR');
-  if (byteLimit) throw new Error(`O ${labels[key]} excede o limite de ${maximum}.`);
-  const unit = key === 'textCharacters' ? 'caracteres' : labels[key];
-  throw new Error(`O ${labels[key]} excede o limite de ${maximum} ${unit}.`);
+  throw new Error(limitMessages[key](maximum));
 }
 
 /** Includes the header and rectangular padding, not just populated source cells. */

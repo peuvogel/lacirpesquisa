@@ -3,7 +3,7 @@ import { buildContingencyChartData } from '@/shared/charts/chartFactories/contin
 import { buildChiProportionChartData } from '@/shared/charts/chartFactories/chiProportionChart';
 import { buildChiResidualChartData } from '@/shared/charts/chartFactories/chiResidualChart';
 import { CHART_FONT_FAMILY, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import {
   CHART_PRESET_LABELS,
   QUI_QUADRADO_ANNOTATIONS,
@@ -81,7 +81,7 @@ export function buildQuiQuadradoChartPresets(): ChartPreset<QuiQuadradoEngineOut
                     type: 'label',
                     xValue: `${dataset.rowLabels[0]} · ${dataset.colLabels[0]}`,
                     yValue: peak,
-                    content: `p = ${fmtP(result.p)}`,
+                    content: `p ${fmtPEq(result.p)}`,
                     color: '#334155',
                     backgroundColor: 'rgba(255,255,255,0.9)',
                     borderRadius: 4,

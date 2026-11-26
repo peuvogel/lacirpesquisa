@@ -3,6 +3,7 @@ import type { ResearchDesign } from '@/features/research/types';
 import { cn } from '@/lib/utils';
 import type { EligibleTestViewModel } from './guidedViewModels';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 export interface EligibleTestsSectionProps {
   design: ResearchDesign;
   tests: EligibleTestViewModel[];
@@ -63,7 +64,7 @@ export function EligibleTestsSection({
         <div className="grid gap-3 rounded-2xl border border-border bg-elevated/40 p-4 sm:grid-cols-2">
           <label className="font-sans text-xs font-semibold text-text">
             Variável de desfecho
-            <select
+            <SelectMenu
               aria-label="Variável de desfecho"
               value={roleAssignments.outcome ?? ''}
               onChange={(event) => onRoleAssignmentsChange({ ...roleAssignments, outcome: event.target.value })}
@@ -71,11 +72,11 @@ export function EligibleTestsSection({
             >
               <option value="">Escolha…</option>
               {roleOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
+            </SelectMenu>
           </label>
           <label className="font-sans text-xs font-semibold text-text">
             Variável preditora
-            <select
+            <SelectMenu
               aria-label="Variável preditora"
               value={roleAssignments.predictor ?? ''}
               onChange={(event) => onRoleAssignmentsChange({ ...roleAssignments, predictor: event.target.value })}
@@ -83,7 +84,7 @@ export function EligibleTestsSection({
             >
               <option value="">Escolha…</option>
               {roleOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
+            </SelectMenu>
           </label>
           <p className="sm:col-span-2 font-sans text-xs text-text-muted">
             Os papéis só afetam testes direcionais, como correlação e regressão. Eles não redefinem os grupos territoriais do mapa, que continuam sendo comparados.

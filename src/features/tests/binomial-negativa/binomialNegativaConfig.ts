@@ -39,18 +39,18 @@ export const didacticCards: DidacticCard[] = [
 
 /** Mirrors `src/test/fixtures/tests/binomial-negativa-exemplo.txt` (browser-safe; no node:fs). */
 export const exampleText = `contagem;exposicao
-8;1,0
-12;1,0
-15;1,2
-9;1,2
-18;1,5
-22;1,5
-14;2,0
-25;2,0
-30;2,5
-28;2,5
-35;3,0
-40;3,0
+3;1,0
+21;1,0
+6;1,2
+26;1,2
+7;1,5
+36;1,5
+10;2,0
+46;2,0
+12;2,5
+60;2,5
+15;3,0
+80;3,0
 `;
 
 export const CHART_PRESET_LABELS = {

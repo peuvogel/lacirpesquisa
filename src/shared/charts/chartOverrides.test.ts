@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyChartOverrides, extractEditableFields, wrapChartTitle } from './chartOverrides';
+import { applyChartOverrides, extractEditableFields, isSortableChart, wrapChartTitle } from './chartOverrides';
 import type { ChartProps } from './useChartCustomizer';
 
 const sampleBar: ChartProps = {
@@ -150,5 +150,46 @@ describe('chartOverrides', () => {
       next.options?.layout as { padding?: { top?: number } } | undefined
     )?.padding;
     expect((padding?.top ?? 0) >= 28).toBe(true);
+  });
+
+  it('reorders sortable bar charts (desc/asc/alpha) together with colors and skips histograms', () => {
+    const histogram: ChartProps = {
+      type: 'bar',
+      ariaLabel: 'Histograma de Idade',
+      data: {
+        labels: ['0-10', '10-20', '20-30'],
+        datasets: [{ label: 'Frequência', data: [4, 15, 7] }],
+      },
+    };
+    expect(isSortableChart(histogram)).toBe(false);
+    expect(applyChartOverrides(histogram, { sortOrder: 'desc' }).data.labels).toEqual([
+      '0-10',
+      '10-20',
+      '20-30',
+    ]);
+
+    const multiBar: ChartProps = {
+      type: 'bar',
+      ariaLabel: 'Taxa por região',
+      data: {
+        labels: ['Norte', 'Nordeste', 'Sul'],
+        datasets: [
+          {
+            label: 'Taxa',
+            data: [12, 34, 19],
+            backgroundColor: ['#111111', '#222222', '#333333'],
+          },
+        ],
+      },
+    };
+    expect(isSortableChart(multiBar)).toBe(true);
+
+    const desc = applyChartOverrides(multiBar, { sortOrder: 'desc' });
+    expect(desc.data.labels).toEqual(['Nordeste', 'Sul', 'Norte']);
+    expect(desc.data.datasets[0].data).toEqual([34, 19, 12]);
+    expect(desc.data.datasets[0].backgroundColor).toEqual(['#222222', '#333333', '#111111']);
+
+    const alphaDesc = applyChartOverrides(multiBar, { sortOrder: 'alpha_desc' });
+    expect(alphaDesc.data.labels).toEqual(['Sul', 'Norte', 'Nordeste']);
   });
 });

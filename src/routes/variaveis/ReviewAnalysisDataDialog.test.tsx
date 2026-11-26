@@ -6,6 +6,7 @@ import type { AnalysisCell, ResearchDesign } from '@/features/research/types';
 import { getDivergenciaRazao } from '@/features/catalog/catalogAnalysisData';
 import { ReviewAnalysisDataDialog } from './ReviewAnalysisDataDialog';
 
+import { chooseOption, readOptions } from '@/test/selectMenu';
 const SIH_VARIABLE_ID = 'sih.embolia_e_trombose_arteriais.internacoes';
 
 const design: ResearchDesign = {
@@ -58,12 +59,13 @@ describe('ReviewAnalysisDataDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Revisar dados da análise' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/Sergipe.*sem valor bruto/i)).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Incluir como zero observado' })).toBeInTheDocument();
+    expect((await readOptions(user, screen.getByRole('combobox', { name: /Bahia.*Internações/i }))).map(({ label }) => label))
+      .toContain('Incluir como zero observado');
     expect(screen.getByText(/valor: 140/i)).toBeInTheDocument();
     expect(screen.getByText(/Zero confirmado na fonte.*Revisão necessária/i)).toBeInTheDocument();
     expect(screen.getByText(/Evento raro.*confirme/i)).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: /Bahia.*Internações/i }), 'include');
+    await chooseOption(user, screen.getByRole('combobox', { name: /Bahia.*Internações/i }), 'include');
     await user.click(screen.getByRole('button', { name: 'Aplicar e recalcular' }));
 
     const revised = onApply.mock.calls[0]?.[0];
@@ -90,7 +92,7 @@ describe('ReviewAnalysisDataDialog', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Revisar dados da análise' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Bahia.*Internações/i }), 'exclude');
+    await chooseOption(user, screen.getByRole('combobox', { name: /Bahia.*Internações/i }), 'exclude');
     await user.click(screen.getByRole('button', { name: 'Aplicar e recalcular' }));
 
     expect(onApply.mock.calls[0]?.[0]).toMatchObject({ createdAfterResults: true });
@@ -114,7 +116,7 @@ describe('ReviewAnalysisDataDialog', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Revisar dados da análise' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Alagoas.*Internações/i }), 'exclude');
+    await chooseOption(user, screen.getByRole('combobox', { name: /Alagoas.*Internações/i }), 'exclude');
     await user.click(screen.getByRole('button', { name: 'Aplicar e recalcular' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/informe por que o valor positivo/i);
     expect(onApply).not.toHaveBeenCalled();

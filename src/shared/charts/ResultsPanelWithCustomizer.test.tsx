@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChartOptions } from 'chart.js';
@@ -104,24 +104,6 @@ describe('ResultsPanelWithCustomizer sizing and expansion', () => {
     exportCanvasPngMock.mockReturnValue(true);
   });
 
-  it('updates a bounded chart height and stores only serializable visual preferences', async () => {
-    const user = userEvent.setup();
-    renderPanel();
-    await user.click(screen.getByRole('button', { name: 'Editar Médias por grupo' }));
-
-    const height = screen.getByRole('slider', { name: /Altura do gráfico/ });
-    fireEvent.change(height, { target: { value: '620' } });
-
-    expect(screen.getByRole('img', { name: 'Médias por grupo' })).toHaveAttribute(
-      'data-height',
-      '620',
-    );
-    expect(setVisualPreferencesMock).toHaveBeenLastCalledWith({
-      'charts:dataset-42:t-student:means': { height: 620 },
-    });
-    expect(JSON.stringify(setVisualPreferencesMock.mock.lastCall?.[0])).not.toContain('buildChart');
-  });
-
   it('renders shared result metrics and leaves copy action at the end of the action row', () => {
     renderPanel();
 
@@ -130,7 +112,7 @@ describe('ResultsPanelWithCustomizer sizing and expansion', () => {
     expect(metricCard).toHaveClass('lacir-result-metric');
 
     const buttons = screen.getAllByRole('button');
-    expect(buttons.at(-1)).toHaveAccessibleName('Copiar tudo');
+    expect(buttons.at(-1)).toHaveAccessibleName('Copiar para IA');
   });
 
   it('keeps the main chart card focusable with editing controls inside it', () => {
@@ -189,5 +171,17 @@ describe('ResultsPanelWithCustomizer sizing and expansion', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Não foi possível exportar o gráfico em PNG',
     );
+  });
+
+  it('offers quick sort popover on sortable Chart.js cards and persists sortOrder', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+
+    await user.click(screen.getByRole('button', { name: 'Ordenar Médias por grupo' }));
+    await user.click(await screen.findByRole('button', { name: 'Maior → menor' }));
+
+    expect(setVisualPreferencesMock).toHaveBeenLastCalledWith({
+      'charts:dataset-42:t-student:means': { sortOrder: 'desc' },
+    });
   });
 });

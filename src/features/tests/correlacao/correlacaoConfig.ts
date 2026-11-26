@@ -30,10 +30,19 @@ export const didacticCards: DidacticCard[] = legacyConfig.didacticCards.map((car
   body: card.text,
 }));
 
-const padraoExample = legacyConfig.examples.find((example) => example.id === 'padrao');
-export const exampleText: string =
-  padraoExample?.text ??
-  'id;variavel_x;variavel_y;observacao_opcional\nUF1;12,3;45,2;\nUF2;14,1;43,8;\nUF3;10,9;48,0;\nUF4;15,2;42,7;';
+export const exampleText: string = [
+  'id;variavel_x;variavel_y;observacao_opcional',
+  'SP;78,4;142,3;Região Sudeste',
+  'RJ;71,2;156,8;Região Sudeste',
+  'MG;82,5;134,1;Região Sudeste',
+  'BA;66,8;168,4;Região Nordeste',
+  'PE;69,4;161,2;Região Nordeste',
+  'CE;74,1;149,5;Região Nordeste',
+  'PR;85,2;126,9;Região Sul',
+  'RS;84,0;129,4;Região Sul',
+  'PA;58,6;184,7;Região Norte',
+  'GO;76,3;146,8;Região Centro-Oeste',
+].join('\n');
 
 export const METHOD_OPTIONS = [
   {

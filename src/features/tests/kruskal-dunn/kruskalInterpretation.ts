@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import type { KruskalAnalysisResult } from './kruskalEngine';
 
 export function buildKruskalInterpretation(
@@ -14,14 +14,14 @@ export function buildKruskalInterpretation(
     : `O teste de Kruskal-Wallis não encontrou diferença estatisticamente significativa na distribuição de ${headers.outcome} entre os grupos de ${headers.group} (comparação por postos).`;
 
   const bullets = [
-    `Resultado omnibus: H = ${fmtNumber(result.h, 3)}, gl = ${result.df}, p = ${fmtP(result.p)}.`,
+    `Resultado omnibus: H = ${fmtNumber(result.h, 3)}, gl = ${result.df}, p ${fmtPEq(result.p)}.`,
     `Grupos analisados: ${groupCount}.`,
   ];
 
   if (significant && result.pairwise.length) {
     const top = result.pairwise[0];
     bullets.push(
-      `Comparação par a par mais evidente (Dunn, Holm): ${top.contrast}, z = ${fmtNumber(top.statistic, 3)}, p ajustado = ${fmtP(top.pAdj)}.`,
+      `Comparação par a par mais evidente (Dunn, Holm): ${top.contrast}, z = ${fmtNumber(top.statistic, 3)}, p ajustado ${fmtPEq(top.pAdj)}.`,
     );
   } else if (significant) {
     bullets.push(

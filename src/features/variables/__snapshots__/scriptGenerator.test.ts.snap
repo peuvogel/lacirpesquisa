@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`gerador do script > cenário ambiental diário com PM2,5 exige Python 3.11+ e pyarrow pinado 1`] = `
+{
+  "blocks": [
+    "bloco:dbc",
+    "bloco:registros",
+    "conector:ibge",
+    "conector:pm25",
+    "conector:sih",
+  ],
+  "dependencies": [
+    "datasus-dbc==0.1.3; platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64' or platform_machine == 'aarch64'",
+    "openpyxl==3.1.5",
+    "pyarrow==26.0.1",
+  ],
+  "header": "# LACIR · Coletor de variáveis. Rode com: uv run lacir_coleta.py
+# /// script
+# requires-python = ">=3.11,<3.13"
+# dependencies = [
+#   "datasus-dbc==0.1.3; platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64' or platform_machine == 'aarch64'",
+#   "openpyxl==3.1.5",
+#   "pyarrow==26.0.1",
+# ]",
+  "municipios": 1,
+  "sedes": 0,
+  "temConectorSih": true,
+  "temPm25": true,
+  "variaveis": [
+    "pm25_media_ugm3",
+    "sih_recorte_j930_j931",
+    "deriv_lags",
+  ],
+}
+`;
+
+exports[`gerador do script > cenário internacional não inclui leitor .dbc 1`] = `
+{
+  "blocks": [
+    "conector:ibge",
+    "conector:internacional",
+  ],
+  "dependencies": [
+    "openpyxl==3.1.5",
+  ],
+  "header": "# LACIR · Coletor de variáveis. Rode com: uv run lacir_coleta.py
+# /// script
+# requires-python = ">=3.10,<3.13"
+# dependencies = [
+#   "openpyxl==3.1.5",
+# ]
+# ///
+"""",
+  "municipios": 0,
+  "sedes": 0,
+  "temConectorSih": false,
+  "temPm25": false,
+  "variaveis": [
+    "who_gho_tabagismo_padronizado",
+    "wb_gasto_saude_pc_usd",
+    "undp_idh",
+  ],
+}
+`;
+
+exports[`gerador do script > cenário ponta a ponta: Sergipe, J86, população do Censo, meteorologia e calendário 1`] = `
+{
+  "blocks": [
+    "bloco:dbc",
+    "bloco:registros",
+    "conector:ibge",
+    "conector:nasa_power",
+    "conector:sih",
+  ],
+  "dependencies": [
+    "datasus-dbc==0.1.3; platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64' or platform_machine == 'aarch64'",
+    "openpyxl==3.1.5",
+  ],
+  "header": "# LACIR · Coletor de variáveis. Rode com: uv run lacir_coleta.py
+# /// script
+# requires-python = ">=3.10,<3.13"
+# dependencies = [
+#   "datasus-dbc==0.1.3; platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64' or platform_machine == 'aarch64'",
+#   "openpyxl==3.1.5",
+# ]
+# ///",
+  "municipios": 75,
+  "sedes": 75,
+  "temConectorSih": true,
+  "temPm25": false,
+  "variaveis": [
+    "sih_recorte_j86",
+    "ibge_populacao_2022",
+    "met_temperatura_media_c",
+    "geo_sede_lat",
+    "cal_carnaval",
+    "cal_feriado_nacional",
+  ],
+}
+`;

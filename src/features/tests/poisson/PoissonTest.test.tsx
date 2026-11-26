@@ -40,16 +40,16 @@ vi.mock('chart.js', () => ({
 const OVERDISPERSED_PASTE = `contagem;exposicao
 2;1
 18;1
-1;1
-22;1
+1;2
+22;2
 3;1
 25;1
-0;1
-20;1
+0;2
+20;2
 5;1
 28;1
-2;1
-30;1`;
+2;2
+30;2`;
 
 function renderPoisson(onNavigateTest?: (testId: string, recognizedColumns?: Record<string, number>) => void) {
   return render(
@@ -82,7 +82,7 @@ describe('PoissonTest', () => {
     await runToResultados(user);
 
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
     await user.click(screen.getByTestId('assumption-nudge-info'));
     expect(await screen.findByText('Pressupostos')).toBeInTheDocument();
 

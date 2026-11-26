@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl';
 
 import { cn } from '@/lib/utils';
@@ -90,7 +90,7 @@ const TONES = {
 
 export type SpecularTone = keyof typeof TONES;
 
-export interface SpecularButtonProps {
+export interface SpecularButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-busy' | 'aria-describedby' | 'aria-disabled'> {
   children?: ReactNode;
   radius?: number;
   /** Paleta do acabamento. 'accent' é o verde da ação principal. */
@@ -134,6 +134,9 @@ export function SpecularButton({
   onClick,
   className,
   type = 'button',
+  'aria-busy': ariaBusy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-disabled': ariaDisabled,
 }: SpecularButtonProps) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const fxRef = useRef<HTMLSpanElement>(null);
@@ -303,6 +306,9 @@ export function SpecularButton({
       ref={btnRef}
       type={type}
       disabled={disabled}
+      aria-busy={ariaBusy}
+      aria-describedby={ariaDescribedBy}
+      aria-disabled={ariaDisabled}
       onClick={onClick}
       data-specular="off"
       data-tone={tone}

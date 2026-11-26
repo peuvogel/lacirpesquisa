@@ -92,14 +92,14 @@ describe('TStudentTest', () => {
       expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar Diferença de médias (IC95%)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar Distribuição por grupo' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar Barras de médias' })).toBeInTheDocument();
-    expect(screen.getByText('Tipos de gráfico')).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Exportar Distribuição do desfecho' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar Boxplot do desfecho' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar Desfecho por grupo' })).toBeInTheDocument();
+    expect(screen.queryByText('Outras visualizações e personalização')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Dispersão')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Editar Diferença de médias (IC95%)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Editar Distribuição por grupo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar Desfecho por grupo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar Boxplot do desfecho' })).toBeInTheDocument();
 
     const prose = screen.getAllByText(/Observou-se|Não se observou/i);
     expect(prose.length).toBeGreaterThan(0);
@@ -160,17 +160,16 @@ describe('TStudentTest', () => {
     expect(screen.getByText('Cole ou envie seus dados')).toBeInTheDocument();
   });
 
-  it('shows a corrective error instead of a finite result when standard error is zero', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it('shows a corrective error immediately and disables run when standard error is zero', async () => {
     renderTStudent();
     fireEvent.change(screen.getByLabelText('Cole aqui os dados copiados do DataSUS/TABNET'), {
       target: { value: 'Grupo A;Grupo B\n1;2\n1;2' },
     });
     await vi.advanceTimersByTimeAsync(200);
 
-    await user.click(await screen.findByRole('button', { name: 'Analisar dados' }));
-
-    expect(await screen.findByText(/erro padrão.*zero|variação suficiente/i)).toBeInTheDocument();
+    const analyzeButton = await screen.findByRole('button', { name: 'Analisar dados' });
+    expect(analyzeButton).toBeDisabled();
+    expect(screen.getByText(/erro padrão.*zero|variação suficiente/i)).toBeInTheDocument();
     expect(screen.queryByText('Estatística t')).not.toBeInTheDocument();
   });
 

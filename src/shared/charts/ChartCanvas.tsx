@@ -156,13 +156,16 @@ export function ChartCanvas({
   const interactRef = useRef(onChartInteract);
   interactRef.current = onChartInteract;
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const readyRef = useRef(onCanvasReady);
+  readyRef.current = onCanvasReady;
+  const appliedRef = useRef<{ data: ChartData; options: ChartOptions | undefined; interact: typeof onChartInteract } | null>(null);
 
   const setCanvasRef = useCallback(
     (node: HTMLCanvasElement | null) => {
       setCanvasEl(node);
-      onCanvasReady?.(node);
+      readyRef.current?.(node);
     },
-    [onCanvasReady],
+    [],
   );
 
   // Create / recreate only when canvas or chart type changes.
@@ -171,12 +174,14 @@ export function ChartCanvas({
 
     chartRef.current?.destroy();
     const merged = attachInteractHandlers(mergeChartOptions(BASE_OPTS, options), interactRef);
+    if (data.datasets.reduce((n, dataset) => n + dataset.data.length, 0) > 1500) merged.animation = false;
 
     chartRef.current = new Chart(canvasEl, {
       type,
       data,
       options: merged,
     });
+    appliedRef.current = { data, options, interact: onChartInteract };
 
     return () => {
       chartRef.current?.destroy();
@@ -190,11 +195,14 @@ export function ChartCanvas({
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || !canvasEl) return;
+    if (appliedRef.current?.data === data && appliedRef.current.options === options && appliedRef.current.interact === onChartInteract) return;
 
     const merged = attachInteractHandlers(mergeChartOptions(BASE_OPTS, options), interactRef);
+    if (data.datasets.reduce((n, dataset) => n + dataset.data.length, 0) > 1500) merged.animation = false;
     chart.config.options = merged;
     chart.data = data;
     chart.update('none');
+    appliedRef.current = { data, options, interact: onChartInteract };
   }, [canvasEl, data, onChartInteract, options]);
 
   return (

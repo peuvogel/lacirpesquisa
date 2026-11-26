@@ -1,0 +1,44 @@
+.lacir-geographic-globe { overflow: hidden; border: 1px solid rgb(255 255 255 / .08); border-radius: 20px; background: #060609; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; }
+.lacir-geographic-globe:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; padding: 12px; }
+.lacir-geographic-globe:fullscreen .lacir-globe-layout { flex: 1; min-height: 0; }
+.lacir-globe-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid rgb(255 255 255 / .06); }
+.lacir-globe-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: #a1a1aa; }
+.lacir-globe-title { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+.lacir-globe-title h3 { font-size: 15px; font-weight: 600; letter-spacing: -.025em; }
+.lacir-globe-tools, .lacir-globe-camera { display: flex; align-items: center; gap: 6px; }
+.lacir-globe-tools button, .lacir-globe-tools select, .lacir-globe-tools [data-slot='select-trigger'], .lacir-globe-camera button, .lacir-globe-zoom button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgb(255 255 255 / .1); border-radius: 10px; background: #101014; color: #d4d4d8; min-height: 32px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+.lacir-globe-tools select, .lacir-globe-tools [data-slot='select-trigger'] { max-width: 200px; }
+.lacir-globe-tools button:disabled, .lacir-globe-camera button:disabled, .lacir-globe-zoom button:disabled { opacity: .4; cursor: default; }
+.lacir-geographic-globe button:focus-visible, .lacir-geographic-globe input:focus-visible, .lacir-geographic-globe select:focus-visible, .lacir-geographic-globe [data-slot='select-trigger']:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+.lacir-globe-tools button:hover:not(:disabled), .lacir-globe-camera button:hover:not(:disabled), .lacir-globe-zoom button:hover:not(:disabled) { border-color: rgb(255 255 255 / .3); color: white; }
+.lacir-globe-layout { display: grid; grid-template-columns: minmax(0, 1fr) 235px; }
+.lacir-globe-view { position: relative; min-height: 440px; }
+.lacir-globe-canvas { position: absolute; inset: 0; }
+.lacir-globe-loading { position: absolute; inset: 0; display: grid; place-content: center; font-size: 12px; color: #a1a1aa; }
+.lacir-globe-camera { position: absolute; left: 14px; top: 14px; }
+.lacir-globe-zoom { position: absolute; right: 14px; top: 14px; display: grid; gap: 5px; }
+.lacir-globe-zoom button { width: 33px; height: 33px; padding: 0; }
+.lacir-globe-tooltip { position: absolute; display: grid; gap: 4px; pointer-events: none; max-width: 170px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .07); background: #141418; padding: 9px 12px; font-size: 12px; box-shadow: 0 12px 32px -12px #000; }
+.lacir-globe-tooltip span { color: #c4b5fd; font-variant-numeric: tabular-nums; }
+.lacir-globe-gesture { position: absolute; left: 15px; right: 15px; bottom: 47px; color: #a1a1aa; text-align: center; font-size: 10px; pointer-events: none; }
+.lacir-globe-legend { position: absolute; inset: auto 15px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; color: #a1a1aa; pointer-events: none; }
+.lacir-globe-legend > span:nth-child(2) { display: block; height: 5px; width: 100px; border-radius: 6px; background: linear-gradient(90deg, #463176, #a78bfa); }
+.lacir-globe-legend small { margin-left: 6px; font-size: 9px; }
+.lacir-globe-locations { display: flex; min-height: 0; flex-direction: column; border-left: 1px solid rgb(255 255 255 / .06); background: #0a0a0e; }
+.lacir-globe-selection { display: grid; gap: 5px; padding: 18px 16px; }
+.lacir-globe-selection > span { color: #a1a1aa; font-size: 11px; }
+.lacir-globe-selection strong { font-size: 25px; font-weight: 600; letter-spacing: -.04em; }
+.lacir-globe-selection small { color: #71717a; font-size: 10px; line-height: 1.5; }
+.lacir-globe-search { display: flex; align-items: center; gap: 7px; margin: 0 12px 10px; padding: 8px 10px; border: 1px solid rgb(255 255 255 / .07); border-radius: 10px; color: #71717a; }
+.lacir-globe-search input { width: 100%; min-width: 0; outline: none; background: none; font-size: 11px; color: #e4e4e7; }
+.lacir-globe-location-list { max-height: 285px; overflow-y: auto; padding: 0 6px 8px; scrollbar-width: thin; scrollbar-color: #332c45 transparent; }
+.lacir-globe-location-list button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border-radius: 8px; text-align: left; padding: 8px 10px; font-size: 11px; color: #a1a1aa; transition: color 150ms, background 150ms; }
+.lacir-globe-location-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lacir-globe-location-list button strong { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; color: #d4d4d8; }
+.lacir-globe-location-list button:hover, .lacir-globe-location-list button[aria-pressed='true'] { background: rgb(139 92 246 / .1); color: #fff; }
+.lacir-globe-location-list > p { padding: 12px; font-size: 11px; color: #71717a; }
+.lacir-globe-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid rgb(255 255 255 / .06); padding: 10px 18px; font-size: 10px; color: #71717a; }
+.lacir-globe-fallback { position: relative; background: white; color: #18181b; }
+.lacir-globe-fallback > p { padding: 12px 15px 0; font-size: 12px; }
+@media (max-width: 640px) { .lacir-globe-layout { grid-template-columns: minmax(0, 1fr); } .lacir-globe-view { min-height: 360px; } .lacir-globe-locations { border-left: 0; border-top: 1px solid rgb(255 255 255 / .06); } .lacir-globe-location-list { max-height: 170px; } .lacir-globe-selection { padding: 12px 16px; } .lacir-globe-selection strong { font-size: 21px; } .lacir-globe-tools { flex-wrap: wrap; } .lacir-globe-header { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) { .lacir-geographic-globe * { transition-duration: 0ms !important; } }

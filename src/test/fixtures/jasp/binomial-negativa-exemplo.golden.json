@@ -1,5 +1,5 @@
 {
-  "source": "textbook — NB GLM with θ iteration",
+  "source": "R 4.5.3 MASS::glm.nb ML NB2",
   "inputFixture": "binomial-negativa-exemplo.txt",
   "displayPrecision": {
     "p": "fmtP",
@@ -8,18 +8,18 @@
   },
   "input": {
     "y": [
-      8,
+      3,
+      21,
+      6,
+      26,
+      7,
+      36,
+      10,
+      46,
       12,
+      60,
       15,
-      9,
-      18,
-      22,
-      14,
-      25,
-      30,
-      28,
-      35,
-      40
+      80
     ],
     "design": {
       "terms": [
@@ -79,11 +79,16 @@
     }
   },
   "expected": {
-    "interceptBeta": 1.8180928583554632,
-    "slopeBeta": 0.6148764332687247,
-    "theta": 0.01,
-    "pearsonChi2": 0.005727250919944061,
+    "interceptBeta": 1.9903317026702412,
+    "slopeBeta": 0.64132821621997127,
+    "theta": 1.9317061841641605,
+    "pearsonChi2": 9.7913308106578079,
     "dfResid": 10,
-    "converged": true
+    "converged": true,
+    "coefficients": [
+      [1.9903317026702412, 0.61323670538446484, 3.2456173695969737, 0.0011719624278862298],
+      [0.64132821621997127, 0.30356651663928147, 2.1126447782185456, 0.034631183059454805]
+    ],
+    "deviance": 12.778922937067323
   }
 }

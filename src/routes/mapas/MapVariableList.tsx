@@ -16,6 +16,7 @@ import type {
 } from '@/routes/variaveis/guidedViewModels';
 import { ResearchCutContext } from '@/routes/variaveis/ResearchCutContext';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 type RoleFilter = 'all' | 'outcome' | 'exposure' | 'denominator';
 type TypeFilter = 'all' | VariableType | 'categorical_group';
 type AvailabilityFilter = 'all' | GuidedAvailability;
@@ -205,7 +206,7 @@ function FilterSelect({
   return (
     <label className="font-sans text-xs font-semibold text-text-muted">
       <span className="sr-only">{label}</span>
-      <select
+      <SelectMenu
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={label}
@@ -214,7 +215,7 @@ function FilterSelect({
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>{optionLabel}</option>
         ))}
-      </select>
+      </SelectMenu>
     </label>
   );
 }

@@ -6,7 +6,7 @@ import {
   buildSpearmanRankDiagnostics,
 } from '@/shared/charts/chartFactories/scatterChart';
 import { CHART_FONT_FAMILY, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtNumber, fmtP, fmtSigned } from '@/shared/format';
+import { fmtNumber, fmtP, fmtSigned, fmtPEq } from '@/shared/format';
 import { statsEngine } from '@/shared/stats/statsEngine';
 import {
   CHART_PRESET_LABELS,
@@ -28,9 +28,9 @@ function scatterDataset(output: CorrelacaoEngineOutput) {
 
 function coefLabel(output: CorrelacaoEngineOutput): string {
   if (output.method === 'spearman') {
-    return `ρ = ${fmtSigned(output.spearman.coef, 3)}  ·  p = ${fmtP(output.spearman.p)}`;
+    return `ρ = ${fmtSigned(output.spearman.coef, 3)}  ·  p ${fmtPEq(output.spearman.p)}`;
   }
-  return `r = ${fmtSigned(output.pearson.coef, 3)}  ·  p = ${fmtP(output.pearson.p)}`;
+  return `r = ${fmtSigned(output.pearson.coef, 3)}  ·  p ${fmtPEq(output.pearson.p)}`;
 }
 
 function withCoefAnnotation(

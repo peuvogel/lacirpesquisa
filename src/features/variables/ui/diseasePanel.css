@@ -1,0 +1,102 @@
+/* ─── Passo 1 · linhas de doenças e grupos ───────────────────────────────────
+   Arrastar uma linha sobre outra soma as duas: a linha-alvo "puxa" (leve escala e contorno), a soltura quica e
+   deixa uma ondinha no ponto onde o usuário soltou. Mesma curva do Mneuma (cubic-bezier(0.22, 1, 0.36, 1)) e do
+   construtor de grupos do passo 5; tudo desliga com prefers-reduced-motion. */
+
+.lacir-linha {
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Linha sendo arrastada: fica para trás, um pouco menor. */
+.lacir-linha--arrastada {
+  opacity: 0.38;
+  transform: scale(0.985);
+}
+
+/* Linha-alvo: "puxa" a linha arrastada (cresce de leve e ganha contorno). */
+.lacir-linha--alvo,
+.lacir-linha--alvo:hover {
+  background-color: rgba(255, 255, 255, 0.065);
+  transform: scale(1.008);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 40px -24px rgba(0, 0, 0, 0.95);
+}
+
+/* Pouso: compressão e quique quando a soma acontece. */
+.lacir-linha--pouso {
+  animation: lacir-linha-quique 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lacir-linha-quique {
+  0% {
+    transform: scale(0.988);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  42% {
+    transform: scale(1.01);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  }
+}
+
+/* Ondinha a partir do ponto onde a linha foi solta. */
+.lacir-linha-onda {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 44%, transparent 72%);
+  animation: lacir-linha-onda 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lacir-linha-onda {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.14);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+/* Ícones de ação: sem fundo; no hover só o traço acende. */
+.lacir-linha-acao svg {
+  transition: filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lacir-linha-acao:hover svg,
+.lacir-linha-acao:focus-visible svg {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+}
+
+.lacir-linha-acao--excluir:hover svg,
+.lacir-linha-acao--excluir:focus-visible svg {
+  filter: drop-shadow(0 0 4px rgba(248, 113, 113, 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lacir-linha,
+  .lacir-linha--arrastada,
+  .lacir-linha--alvo,
+  .lacir-linha--pouso,
+  .lacir-linha-onda,
+  .lacir-linha-acao svg {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

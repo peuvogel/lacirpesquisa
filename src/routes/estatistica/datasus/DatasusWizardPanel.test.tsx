@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DatasusWizardPanel } from './DatasusWizardPanel';
 
+import { chooseOption, readOptions } from '@/test/selectMenu';
 const fixtureDir = join(__dirname, '../../../test/fixtures/tabnet');
 
 function readFixture(name: string): string {
@@ -51,14 +52,13 @@ describe('DatasusWizardPanel', () => {
     const headerSelect = await screen.findByLabelText('Linha do cabeçalho real');
     const initialValue = (headerSelect as HTMLSelectElement).value;
 
-    const options = within(headerSelect as HTMLElement)
-      .getAllByRole('option')
-      .map((option) => (option as HTMLOptionElement).value)
+    const options = (await readOptions(user, headerSelect))
+      .map(({ value }) => value)
       .filter((value) => value !== initialValue);
 
     if (!options.length) return;
 
-    await user.selectOptions(headerSelect, options[0]!);
+    await chooseOption(user, headerSelect, options[0]!);
     expect(headerSelect).toHaveValue(options[0]);
   });
 
@@ -75,7 +75,7 @@ describe('DatasusWizardPanel', () => {
     const firstRoleSelect = roleSelects[0] as HTMLSelectElement;
     const columnHeader = firstRoleSelect.getAttribute('aria-label')?.replace('Papel da coluna ', '') ?? '';
 
-    await user.selectOptions(firstRoleSelect, 'ignore');
+    await chooseOption(user, firstRoleSelect, 'ignore');
 
     const step4Section = screen.getByText('Passo 4 de 6').closest('section');
     expect(step4Section).toBeTruthy();

@@ -321,17 +321,17 @@ describe('readTabularPasteState direct behavior (not just parity)', () => {
 
   it('rejects excess columns before row padding and excess data rows before splitting all lines', () => {
     expect(() => port.parseDelimitedRows('x;'.repeat(128) + 'x')).toThrow(/128.*colunas/);
-    expect(() => port.parseDelimitedRows('A\n' + 'x\n'.repeat(10_001))).toThrow(/10[. ]?000.*linhas/);
+    expect(() => port.parseDelimitedRows('A\n' + 'x\n'.repeat(150_001))).toThrow(/150[. ]?000.*linhas/);
   });
 
-  it('rejects the prospective 10,001st logical row before slicing its content', () => {
+  it('rejects the prospective 150,001st logical row before slicing its content', () => {
     const finalRow = `"${'z'.repeat(100_000)}\ncontinua"`;
-    const text = 'A\n' + 'x\n'.repeat(10_000) + finalRow;
+    const text = 'A\n' + 'x\n'.repeat(150_000) + finalRow;
     const finalRowStart = text.length - finalRow.length;
     const slice = vi.spyOn(String.prototype, 'slice');
 
     try {
-      expect(() => port.parseDelimitedRows(text)).toThrow(/10[. ]?000.*linhas/);
+      expect(() => port.parseDelimitedRows(text)).toThrow(/150[. ]?000.*linhas/);
       expect(slice.mock.calls.map(([start]) => start)).not.toContain(finalRowStart);
     } finally {
       slice.mockRestore();
@@ -339,7 +339,7 @@ describe('readTabularPasteState direct behavior (not just parity)', () => {
   });
 
   it('rejects pasted text beyond the character limit and unterminated quoted cells', () => {
-    expect(() => port.parseDelimitedRows(' '.repeat(5_000_001))).toThrow(/5[. ]?000[. ]?000.*caracteres/);
+    expect(() => port.parseDelimitedRows(' '.repeat(25_000_001))).toThrow(/25[. ]?000[. ]?000.*caracteres/);
     expect(() => port.parseDelimitedRows('A;B\n"incompleto;2')).toThrow(/aspas/i);
   });
 

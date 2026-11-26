@@ -4,7 +4,7 @@ import { buildPostHocHeatmapChartData } from '@/shared/charts/chartFactories/pos
 import { buildGroupedRawDotChartData } from '@/shared/charts/chartFactories/groupedRawDotChart';
 import { buildBoxPlotChartData } from '@/shared/charts/chartFactories/boxPlotChart';
 import { CHART_FONT_FAMILY, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import { ANOVA_ANNOTATIONS, CHART_PRESET_LABELS } from './anovaConfig';
 import type { AnovaEngineOutput } from './anovaEngine';
 
@@ -100,7 +100,7 @@ export function buildAnovaChartPresets(groupCount: number): ChartPreset<AnovaEng
                     type: 'label',
                     xValue: output.groupOrder[output.groupOrder.length - 1],
                     yValue: Math.max(...output.groupOrder.map((label) => output.result.groupStats[label].mean)),
-                    content: `p omnibus = ${fmtP(output.result.p)}`,
+                    content: `p omnibus ${fmtPEq(output.result.p)}`,
                     color: '#334155',
                     backgroundColor: 'rgba(255,255,255,0.9)',
                     yAdjust: -32,

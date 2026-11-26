@@ -11,6 +11,7 @@ export const LONG_TABULAR_OPTIONS: TabularInputOptions = {
   },
   requiredKeys: ['desfecho', 'grupo'],
   numericKeys: ['desfecho'],
+  twoGroupKeys: ['grupo'],
   expectedFormatLabel: 'desfecho;grupo',
   positionFallback: {
     keysByIndex: ['desfecho', 'grupo'],

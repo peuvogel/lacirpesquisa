@@ -1,0 +1,843 @@
+{
+  "input": {
+    "covariates": [
+      {
+        "name": "beds_before",
+        "kind": "numeric",
+        "timing": "pre-exposure"
+      },
+      {
+        "name": "region_before",
+        "kind": "binary",
+        "timing": "pre-exposure"
+      }
+    ],
+    "hospitals": [
+      {
+        "id": "C01",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 15,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C02",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 20,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C03",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 25,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C04",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 35,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C05",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 40,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C06",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 46,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C07",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 55,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C08",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 60,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C09",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 65,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C10",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 68,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C11",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 80,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C12",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 95,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C13",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 110,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C14",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 115,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C15",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 130,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C16",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 150,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "C17",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 172,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "C18",
+        "treated": 0,
+        "baseline": {
+          "beds_before": 193,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T01",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 39,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T02",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 47,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T03",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 54,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T04",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 65,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T05",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 68,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T06",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 71,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T07",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 79,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T08",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 94,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T09",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 107,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T10",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 116,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T11",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 128,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T12",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 149,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T13",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 171,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T14",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 190,
+          "region_before": 1
+        }
+      },
+      {
+        "id": "T15",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 224,
+          "region_before": 0
+        }
+      },
+      {
+        "id": "T16",
+        "treated": 1,
+        "baseline": {
+          "beds_before": 250,
+          "region_before": 0
+        }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "C01",
+      "value": 0.045999999999999999
+    },
+    {
+      "id": "C02",
+      "value": 0.035000000000000003
+    },
+    {
+      "id": "C03",
+      "value": 0.041000000000000002
+    },
+    {
+      "id": "C04",
+      "value": 0.035000000000000003
+    },
+    {
+      "id": "C05",
+      "value": 0.040999999999999995
+    },
+    {
+      "id": "C06",
+      "value": 0.047999999999999994
+    },
+    {
+      "id": "C07",
+      "value": 0.034000000000000002
+    },
+    {
+      "id": "C08",
+      "value": 0.040000000000000001
+    },
+    {
+      "id": "C09",
+      "value": 0.045999999999999999
+    },
+    {
+      "id": "C10",
+      "value": 0.033000000000000002
+    },
+    {
+      "id": "C11",
+      "value": 0.045999999999999999
+    },
+    {
+      "id": "C12",
+      "value": 0.044999999999999998
+    },
+    {
+      "id": "C13",
+      "value": 0.043999999999999997
+    },
+    {
+      "id": "C14",
+      "value": 0.042999999999999997
+    },
+    {
+      "id": "C15",
+      "value": 0.041999999999999996
+    },
+    {
+      "id": "C16",
+      "value": 0.045999999999999999
+    },
+    {
+      "id": "C17",
+      "value": 0.035000000000000003
+    },
+    {
+      "id": "C18",
+      "value": 0.039999999999999994
+    },
+    {
+      "id": "T01",
+      "value": 0.051999999999999991
+    },
+    {
+      "id": "T02",
+      "value": 0.060999999999999999
+    },
+    {
+      "id": "T03",
+      "value": 0.044999999999999998
+    },
+    {
+      "id": "T04",
+      "value": 0.056999999999999995
+    },
+    {
+      "id": "T05",
+      "value": 0.043999999999999997
+    },
+    {
+      "id": "T06",
+      "value": 0.048000000000000001
+    },
+    {
+      "id": "T07",
+      "value": 0.056999999999999995
+    },
+    {
+      "id": "T08",
+      "value": 0.055999999999999994
+    },
+    {
+      "id": "T09",
+      "value": 0.052999999999999992
+    },
+    {
+      "id": "T10",
+      "value": 0.055999999999999994
+    },
+    {
+      "id": "T11",
+      "value": 0.052000000000000005
+    },
+    {
+      "id": "T12",
+      "value": 0.056999999999999995
+    },
+    {
+      "id": "T13",
+      "value": 0.045999999999999999
+    },
+    {
+      "id": "T14",
+      "value": 0.049000000000000002
+    },
+    {
+      "id": "T15",
+      "value": 0.050000000000000003
+    },
+    {
+      "id": "T16",
+      "value": 0.059999999999999998
+    }
+  ],
+  "coefficients": [
+    {
+      "term": "(Intercept)",
+      "beta": -1.0353218797265875
+    },
+    {
+      "term": "beds_before",
+      "beta": 0.010142618643964365
+    },
+    {
+      "term": "region_before",
+      "beta": -0.13354094698736382
+    }
+  ],
+  "hospitals": [
+    {
+      "id": "C01",
+      "treated": 0,
+      "logit": -0.88318260006712201,
+      "score": 0.29251870036283839,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "C02",
+      "treated": 0,
+      "logit": -0.96601045383466411,
+      "score": 0.2756764171611843,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "C03",
+      "treated": 0,
+      "logit": -0.78175641362747839,
+      "score": 0.31394146222449071,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "C04",
+      "treated": 0,
+      "logit": -0.81387117417519861,
+      "score": 0.30706618600691765,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "C05",
+      "treated": 0,
+      "logit": -0.76315808095537674,
+      "score": 0.31796100569352775,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "C06",
+      "treated": 0,
+      "logit": -0.56876142210422675,
+      "score": 0.36152266932800803,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C07",
+      "treated": 0,
+      "logit": -0.61101880129591124,
+      "score": 0.35182683061352571,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C08",
+      "treated": 0,
+      "logit": -0.42676476108872557,
+      "score": 0.39489914078078553,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C09",
+      "treated": 0,
+      "logit": -0.50959261485626761,
+      "score": 0.37528903097381899,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C10",
+      "treated": 0,
+      "logit": -0.34562381193701069,
+      "score": 0.41444403600407054,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C11",
+      "treated": 0,
+      "logit": -0.35745333519680211,
+      "score": 0.41157618116508249,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C12",
+      "treated": 0,
+      "logit": -0.20531405553733661,
+      "score": 0.44885103719817004,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C13",
+      "treated": 0,
+      "logit": 0.080366171109492665,
+      "score": 0.52008073595060822,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C14",
+      "treated": 0,
+      "logit": -0.0024616826580493301,
+      "score": 0.49938457964626887,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C15",
+      "treated": 0,
+      "logit": 0.28321854398877999,
+      "score": 0.57033511561327332,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C16",
+      "treated": 0,
+      "logit": 0.35252996988070351,
+      "score": 0.58723095528049996,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C17",
+      "treated": 0,
+      "logit": 0.70920852703528336,
+      "score": 0.67022624963553057,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "C18",
+      "treated": 0,
+      "logit": 0.78866257157117114,
+      "score": 0.68754408664875144,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T01",
+      "treated": 1,
+      "logit": -0.63975975261197726,
+      "score": 0.34530084966297114,
+      "weight": 0,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T02",
+      "treated": 1,
+      "logit": -0.55861880346026238,
+      "score": 0.36386710213798756,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T03",
+      "treated": 1,
+      "logit": -0.62116141993987561,
+      "score": 0.34951735069982648,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T04",
+      "treated": 1,
+      "logit": -0.50959261485626761,
+      "score": 0.37528903097381899,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T05",
+      "treated": 1,
+      "logit": -0.34562381193701069,
+      "score": 0.41444403600407054,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T06",
+      "treated": 1,
+      "logit": -0.44873690299248137,
+      "score": 0.38966112061559532,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T07",
+      "treated": 1,
+      "logit": -0.36759595384076649,
+      "score": 0.409122051346688,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T08",
+      "treated": 1,
+      "logit": -0.21545667418130099,
+      "score": 0.44634324032694411,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T09",
+      "treated": 1,
+      "logit": 0.049938315177599571,
+      "score": 0.5124819849009733,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T10",
+      "treated": 1,
+      "logit": 0.0076809359859150439,
+      "score": 0.50192022455589957,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T11",
+      "treated": 1,
+      "logit": 0.26293330670085124,
+      "score": 0.56535722635747632,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T12",
+      "treated": 1,
+      "logit": 0.34238735123673913,
+      "score": 0.58477032228300874,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T13",
+      "treated": 1,
+      "logit": 0.69906590839131899,
+      "score": 0.66798063950762898,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T14",
+      "treated": 1,
+      "logit": 0.75823471563927802,
+      "score": 0.68097034881055885,
+      "weight": 1,
+      "inCommonSupport": true
+    },
+    {
+      "id": "T15",
+      "treated": 1,
+      "logit": 1.2366246965214303,
+      "score": 0.77497594743453235,
+      "weight": 0,
+      "inCommonSupport": false
+    },
+    {
+      "id": "T16",
+      "treated": 1,
+      "logit": 1.5003327812645038,
+      "score": 0.81762410409328468,
+      "weight": 0,
+      "inCommonSupport": false
+    }
+  ],
+  "pairs": [
+    {
+      "treatedId": "T14",
+      "controlId": "C18",
+      "distance": 0.030427855931893122,
+      "difference": 0.009000000000000008
+    },
+    {
+      "treatedId": "T13",
+      "controlId": "C17",
+      "distance": 0.010142618643964374,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T12",
+      "controlId": "C16",
+      "distance": 0.010142618643964374,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T11",
+      "controlId": "C15",
+      "distance": 0.020285237287928748,
+      "difference": 0.010000000000000009
+    },
+    {
+      "treatedId": "T09",
+      "controlId": "C13",
+      "distance": 0.030427855931893094,
+      "difference": 0.0089999999999999941
+    },
+    {
+      "treatedId": "T10",
+      "controlId": "C14",
+      "distance": 0.010142618643964374,
+      "difference": 0.012999999999999998
+    },
+    {
+      "treatedId": "T08",
+      "controlId": "C12",
+      "distance": 0.010142618643964374,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T05",
+      "controlId": "C10",
+      "distance": 0,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T07",
+      "controlId": "C11",
+      "distance": 0.010142618643964374,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T06",
+      "controlId": "C08",
+      "distance": 0.021972141903755793,
+      "difference": 0.0080000000000000002
+    },
+    {
+      "treatedId": "T04",
+      "controlId": "C09",
+      "distance": 0,
+      "difference": 0.010999999999999996
+    },
+    {
+      "treatedId": "T02",
+      "controlId": "C06",
+      "distance": 0.010142618643964374,
+      "difference": 0.013000000000000005
+    },
+    {
+      "treatedId": "T03",
+      "controlId": "C07",
+      "distance": 0.010142618643964374,
+      "difference": 0.010999999999999996
+    }
+  ],
+  "support": {
+    "treated": [-0.63975975261197726, 1.5003327812645038],
+    "control": [-0.96601045383466411, 0.78866257157117114],
+    "common": [-0.63975975261197726, 0.78866257157117114]
+  },
+  "pooledLogitSd": 0.61023141868062858,
+  "caliper": 0.12204628373612572,
+  "balance": [
+    {
+      "name": "beds_before",
+      "standardizer": 59.176102533971523,
+      "before": 0.5722092138743391,
+      "after": 0
+    },
+    {
+      "name": "region_before",
+      "standardizer": 0.49845440124795448,
+      "before": -0.1114556425150706,
+      "after": 0.15432319732855937
+    }
+  ],
+  "diagnostics": {
+    "treated": 16,
+    "controls": 18,
+    "matchedPairs": 13,
+    "outsideSupport": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "T15",
+      "T16"
+    ],
+    "unmatchedInSupport": [
+      "T01"
+    ]
+  },
+  "att": {
+    "estimate": 0.010692307692307692,
+    "treatedMean": 0.052384615384615384,
+    "controlMean": 0.041692307692307688,
+    "se": 0.00039846846840820623,
+    "ci95": [0.0098241194811220407, 0.011560495903493343],
+    "p": 4.4083267068599601e-12,
+    "df": 12
+  }
+}

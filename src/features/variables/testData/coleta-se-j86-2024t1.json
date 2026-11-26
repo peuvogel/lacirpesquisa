@@ -1,0 +1,1284 @@
+{
+ "formato": "lacir-coleta",
+ "versao": 1,
+ "gerado_em": "2026-11-24T12:43:33-03:00",
+ "script_versao": "1.0.0",
+ "linhas": 225,
+ "metadados": [
+  {
+   "variavel": "codmun6",
+   "rotulo": "codmun6",
+   "fonte_primaria": "IBGE — malha municipal; Ministério da Saúde — Regiões e Macrorregiões de Saúde 2024",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "municipio",
+   "rotulo": "municipio",
+   "fonte_primaria": "IBGE — malha municipal; Ministério da Saúde — Regiões e Macrorregiões de Saúde 2024",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "uf",
+   "rotulo": "uf",
+   "fonte_primaria": "IBGE — malha municipal; Ministério da Saúde — Regiões e Macrorregiões de Saúde 2024",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "data_mes",
+   "rotulo": "data_mes",
+   "fonte_primaria": "Calendário civil (estrutura da coleta)",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "ano",
+   "rotulo": "ano",
+   "fonte_primaria": "Calendário civil (estrutura da coleta)",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "mes",
+   "rotulo": "mes",
+   "fonte_primaria": "Calendário civil (estrutura da coleta)",
+   "ferramenta_extracao": "Script LACIR 1.0.0",
+   "sistema": "estrutura",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "chave da unidade/período de saída",
+   "url_caminho": "",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "aih_j86_empiema",
+   "rotulo": "Internações: Empiema pleural (J86)",
+   "fonte_primaria": "Ministério da Saúde — SIH/SUS (DATASUS)",
+   "ferramenta_extracao": "FTP DATASUS (.dbc) · datasus-dbc 0.1.3 (descompressão) + leitor DBF LACIR 1.0.0",
+   "sistema": "SIH/SUS",
+   "tabela_codigo_filtro": "DIAG_PRINC começa com J86; IDENT = 1; N_AIH deduplicado (competência mais recente)",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "internações",
+   "transformacao": "prefixos CID sem ponto; intervalos expandidos (ex.: S20–S29)",
+   "url_caminho": "9 arquivos/consultas: ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDAL2401.dbc …",
+   "data_acesso": "2026-11-24",
+   "versao_competencia": "RDAL2401.dbc, RDAL2402.dbc, RDAL2403.dbc, RDBA2401.dbc, RDBA2402.dbc, RDBA2403.dbc, RDSE2401.dbc, RDSE2402.dbc, RDSE2403.dbc",
+   "sha256": "39f42ff4c6ab243e2a62fce9838fd85c54affefdeda245802826e78db06fd86d (combinado de 9 arquivos; ver aba proveniencia)"
+  },
+  {
+   "variavel": "populacao_2022",
+   "rotulo": "População residente — Censo 2022",
+   "fonte_primaria": "IBGE — Censo Demográfico 2022",
+   "ferramenta_extracao": "API SIDRA/IBGE (apisidra.ibge.gov.br)",
+   "sistema": "IBGE",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "pessoas",
+   "transformacao": "valor do Censo; acima do município: soma",
+   "url_caminho": "https://apisidra.ibge.gov.br/values/t/4709/n6/2800100,2800209,2800308,2800407,2800506,2800605,2800670,2800704,2801009,2801108,2801207,2801306,2801405,2801504,2801603,2801702,2801900,2802007,2802106,2802205,2802304,2802403,2802502,2802601,2802700,2802809,2802908,2803005,2803104,2803203,2803302,2803401,2803500,2803609,2803708,2803807,2803906,2804003,2804102,2804201,2804300,2804409,2804458,2804508,2804607,2804706,2804805,2804904,2805000,2805109,2805208,2805307,2805406,2805505,2805604,2805703,2805802,2805901,2806008,2806107,2806206,2806305,2806404,2806503,2806602,2806701,2806800,2806909,2807006,2807105,2807204,2807303,2807402,2807501,2807600/v/93/p/2022",
+   "data_acesso": "2026-11-24",
+   "versao_competencia": "SIDRA t/4709 v/93 p/2022",
+   "sha256": "cc1411a9089e75179cca4ffe859340c24d61ea989798f63163dc9b5d62834af8"
+  },
+  {
+   "variavel": "temperatura_media_c",
+   "rotulo": "Temperatura média do ar a 2 m (NASA POWER)",
+   "fonte_primaria": "NASA — POWER/MERRA-2 (GMAO)",
+   "ferramenta_extracao": "API NASA POWER POWER Daily API v2.10.5 (temporal/daily/point, community AG)",
+   "sistema": "Meteorologia (NASA POWER)",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "°C",
+   "transformacao": "valor diário; fill_value (−999) → vazio; agregação temporal: média; acima do município: media",
+   "url_caminho": "75 arquivos/consultas: https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.92748&latitude=-10.13397&start=20240101&end=20240331&format=JSON …",
+   "data_acesso": "2026-11-24",
+   "versao_competencia": "POWER 280010, POWER 280020, POWER 280030, POWER 280040, POWER 280050, POWER 280060, POWER 280067, POWER 280070, POWER 280100, POWER 280110, POWER 280120, POWER 280130 … (+63)",
+   "sha256": "e161eaefdf298b874f99bb850ae0887f1c80e4317d53347f4e3a5dd030e5474c (combinado de 75 arquivos; ver aba proveniencia)"
+  },
+  {
+   "variavel": "sede_lat",
+   "rotulo": "Latitude da sede municipal",
+   "fonte_primaria": "IBGE — malha municipal e sedes 2010; Ministério da Saúde — Regiões e Macrorregiões de Saúde 2024",
+   "ferramenta_extracao": "Tabelas estáticas do site LACIR (crosswalk Regiões/Macros de Saúde 2024; sedes municipais IBGE 2010 via geobr/IPEA)",
+   "sistema": "IBGE",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "graus",
+   "transformacao": "consulta à tabela estática; acima do município: nao-agrega",
+   "url_caminho": "(embutido no script a partir do site LACIR)",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "dias_carnaval",
+   "rotulo": "Carnaval (0/1)",
+   "fonte_primaria": "Calendário civil brasileiro (cálculo local)",
+   "ferramenta_extracao": "Cálculo local no script LACIR (computus gregoriano para datas móveis)",
+   "sistema": "Calendário",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "cálculo local; número de dias com a data no período",
+   "url_caminho": "(sem download)",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  },
+  {
+   "variavel": "dias_feriado_nacional",
+   "rotulo": "Feriado nacional (0/1)",
+   "fonte_primaria": "Calendário civil brasileiro (cálculo local)",
+   "ferramenta_extracao": "Cálculo local no script LACIR (computus gregoriano para datas móveis)",
+   "sistema": "Calendário",
+   "tabela_codigo_filtro": "",
+   "periodo": "2024-01-01 a 2024-03-31",
+   "unidade": "",
+   "transformacao": "cálculo local; número de dias com a data no período",
+   "url_caminho": "(sem download)",
+   "data_acesso": "",
+   "versao_competencia": "",
+   "sha256": ""
+  }
+ ],
+ "proveniencia": [
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDAL2401.dbc",
+   "arquivo": "RDAL2401.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:37-03:00",
+   "bytes": 1001024,
+   "sha256": "21eb11f745c82058995e15ae34802210482f82e73767e182060376c158b81b4d",
+   "linhas_lidas": 13664,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDSE2401.dbc",
+   "arquivo": "RDSE2401.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:40-03:00",
+   "bytes": 731815,
+   "sha256": "fa3691ec370d957c847774e611e7718422f0546f44775d1bfd90fb10acfdbc40",
+   "linhas_lidas": 9829,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDBA2401.dbc",
+   "arquivo": "RDBA2401.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:47-03:00",
+   "bytes": 5290623,
+   "sha256": "6b2815cb09abd5c9314f894e43ee622a1fafe4c2d784450e2a273504f4e032a0",
+   "linhas_lidas": 72903,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDAL2402.dbc",
+   "arquivo": "RDAL2402.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:50-03:00",
+   "bytes": 952749,
+   "sha256": "1b98f16d70ffbc23037993d6a10fbcc84c4428e6d85629d0478cd762925f0593",
+   "linhas_lidas": 13108,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDSE2402.dbc",
+   "arquivo": "RDSE2402.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:52-03:00",
+   "bytes": 706457,
+   "sha256": "26bdd5ae4300e8dc69dbb0c6accd73bb9257d88c293a56c8ea4e0449c42e3a20",
+   "linhas_lidas": 9627,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDBA2402.dbc",
+   "arquivo": "RDBA2402.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:42:58-03:00",
+   "bytes": 5297006,
+   "sha256": "38c2cc8f6e5ba044d2df3e014b35b6ab2ca77cc4d86bbb54524e0e45d36784c6",
+   "linhas_lidas": 72809,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDAL2403.dbc",
+   "arquivo": "RDAL2403.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:43:01-03:00",
+   "bytes": 1052383,
+   "sha256": "8e9629d90a081d7946b301690c4c41633f2d79fd253d931026494d89ff4680a8",
+   "linhas_lidas": 14638,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDSE2403.dbc",
+   "arquivo": "RDSE2403.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:43:05-03:00",
+   "bytes": 743343,
+   "sha256": "e3ada4aa0a8233181554c58db7e90fad7b8c2edf8f22b46e9881ccafebbb6511",
+   "linhas_lidas": 9988,
+   "status": "baixado"
+  },
+  {
+   "url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDBA2403.dbc",
+   "arquivo": "RDBA2403.dbc",
+   "fonte": "sih",
+   "timestamp": "2026-11-24T12:43:13-03:00",
+   "bytes": 5691189,
+   "sha256": "9d705b56ae39ca11965f1defb3cb8a01f8b06e16dc13cfa551817bc532e7764c",
+   "linhas_lidas": 78510,
+   "status": "baixado"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.92748&latitude=-10.13397&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280010",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:14-03:00",
+   "bytes": 2005,
+   "sha256": "772ffad4391d01e0baa1611e11c8e8c9389525b89d8e663cc4262c11b99a19af",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.02218&latitude=-10.29252&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280020",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:14-03:00",
+   "bytes": 2006,
+   "sha256": "a277a9c439c6f71431ac785bb9e8e5d49c199e3e520476132c999ca5705c6621",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.04821&latitude=-10.90722&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280030",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:14-03:00",
+   "bytes": 2003,
+   "sha256": "08415850ef27ef1d79938ea551050217d84b4c91391bb154e24b62bf7fcbc1dc",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.61234&latitude=-11.26450&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280040",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:15-03:00",
+   "bytes": 2007,
+   "sha256": "4e65272610ce1243d0771b1f692e12003a92179f7009c092cbafba3b458337b5",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.31336&latitude=-10.75819&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280050",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:15-03:00",
+   "bytes": 1996,
+   "sha256": "b8c12438cfebaffd3be744a607e2fe89240c2c38019715c5b844ad184c6ec9da",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.04124&latitude=-10.90680&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280060",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:15-03:00",
+   "bytes": 2003,
+   "sha256": "6f93fea64f4bdfabe3120406dde1a1f9e8295ca9256cddf1f979f6980df6b635",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.47182&latitude=-10.41894&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280070",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:16-03:00",
+   "bytes": 1999,
+   "sha256": "40b7b49195668a3cad45adae11f65b22452effd584ccf9dfd47fca74e518216d",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.49636&latitude=-10.74334&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280100",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:16-03:00",
+   "bytes": 2001,
+   "sha256": "c2e785644b6d23854c5cf680eb5b1f643abb6eda2dc323f7e558b381603180b9",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.62357&latitude=-11.14639&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280067",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:16-03:00",
+   "bytes": 1996,
+   "sha256": "0f3e0af6007bc6ea67015c84a1a58d29c4cd8c985f901919efbaa80bf3950739",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.97384&latitude=-10.13874&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280110",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:16-03:00",
+   "bytes": 2005,
+   "sha256": "7ffa443b84c38b0b031b39dabc5ce5b11b058f5e7a5614da78f1f1d448e13e4f",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.05483&latitude=-10.50610&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280130",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:17-03:00",
+   "bytes": 2006,
+   "sha256": "2bb348c7df5465e80477e5cbb6445ac3edb3503a4b4b65658c3ddacd8f6b4551",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.70192&latitude=-10.35802&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280140",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:17-03:00",
+   "bytes": 2001,
+   "sha256": "d2736e615997e2e1a13ac0794fcdff907eb8e073e3eb30cff1205c3b34272276",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.99082&latitude=-10.64682&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280150",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:17-03:00",
+   "bytes": 2006,
+   "sha256": "270a1c29f6b6f9968529c8980142ebad37b42a455458bcba439d070f46febe44",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.78796&latitude=-9.65410&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280120",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:17-03:00",
+   "bytes": 2001,
+   "sha256": "24651bf8811e3b011ebbd3931b34231a6f3be43c596901e8636a4a3f8f9bbcf9",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.88404&latitude=-10.24776&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280160",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:18-03:00",
+   "bytes": 2005,
+   "sha256": "d6dc42589e1c957f17d0141e119d296a983e416a7166f09ec83d22ee429b0197",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.75466&latitude=-11.47356&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280170",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:18-03:00",
+   "bytes": 2008,
+   "sha256": "3a462a9e56fbee30085beed3b08bd009bfd9491f8a1a31966ef3bc7201bd7a11",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.14934&latitude=-10.67738&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280200",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:18-03:00",
+   "bytes": 2006,
+   "sha256": "e73c9f34210bb97db836f41be15146df935ce005936bc2af26a809686ff38a70",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.18790&latitude=-10.35703&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280190",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:18-03:00",
+   "bytes": 2001,
+   "sha256": "f52d660173621640307fa847c184f2201028c6d2c41b1d2bce5af7248756b294",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.44001&latitude=-11.26795&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280210",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:19-03:00",
+   "bytes": 2006,
+   "sha256": "ff58a7ccd81c8fa48193ae69b8b9fde2c6d72c594d0fd690cfd418639d769e38",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.31612&latitude=-10.27053&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280220",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:19-03:00",
+   "bytes": 2001,
+   "sha256": "576b3e57c580375c9df347ef3d679a7869852bbd202f4ac85830e8d814775fac",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.08437&latitude=-9.96735&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280240",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:19-03:00",
+   "bytes": 2003,
+   "sha256": "7f129c10db729353c279d47c2f23dd48be0d2cbe6f4df90ce16d785468faa9c8",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.54188&latitude=-10.54008&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280230",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:19-03:00",
+   "bytes": 2000,
+   "sha256": "4fca764e7d55387a8be18f917f08faaa0335f2928262046bcb96d6d857a26936",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.98798&latitude=-10.68653&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280250",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:19-03:00",
+   "bytes": 2006,
+   "sha256": "cdd5584e851f332094f4f1f82132ca8e2cc5c4ae0e078da7ea9f1aa0b6c1af04",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.19605&latitude=-10.22620&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280260",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:20-03:00",
+   "bytes": 2005,
+   "sha256": "93261609824debb404c290bb276d9965278bee7ffb7c1f0c480bcc87565a4d94",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.53864&latitude=-10.43428&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280270",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:20-03:00",
+   "bytes": 2000,
+   "sha256": "854b58ff554d3195132edfc1f10a808eea0887df94302b0f51be2c42604691a7",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.51509&latitude=-11.51851&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280280",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:20-03:00",
+   "bytes": 2008,
+   "sha256": "37dfbee08908bc1815d60684a5a58a91559ff8abcfa910690d7a947cb08cce62",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.42686&latitude=-10.68572&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280290",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:21-03:00",
+   "bytes": 2001,
+   "sha256": "10910cc25a208182f85d32d82376df9aa05fc6d3cd42f75cf94d19e8329c05e6",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.09965&latitude=-10.12349&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280310",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:21-03:00",
+   "bytes": 2003,
+   "sha256": "69c1e12bc15be4e72df30c89df7761c8e8d1ee7cc62f19ff3f8228b47826532c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.78741&latitude=-11.27679&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280300",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:21-03:00",
+   "bytes": 2008,
+   "sha256": "4366a1460144951d0be3854a8d7a935687fe712aab025e11d029d52767f77815",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.30783&latitude=-10.99673&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280320",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:21-03:00",
+   "bytes": 1996,
+   "sha256": "87b0b25a4a1df1e031b73579df2f41c66aada1319eb812cd9444b471c977532d",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.94179&latitude=-10.58947&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280330",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:21-03:00",
+   "bytes": 2006,
+   "sha256": "65f60b75837c45cd680a92a7fbe580fdd5b23c9a0973b03e45ca07fab06f86db",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.66635&latitude=-10.91530&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280350",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:22-03:00",
+   "bytes": 1996,
+   "sha256": "9d949e5d7d11c3b1b9bccb4cb372c97c30eddff3c8f16b19fe65e0e406efa8d8",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.80076&latitude=-10.34651&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280340",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:22-03:00",
+   "bytes": 2006,
+   "sha256": "f508bcaca542fc69aa26d17854c9b90ef28c743547d893a5d16381345f877c60",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.54345&latitude=-10.66415&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280370",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:22-03:00",
+   "bytes": 2001,
+   "sha256": "df4cd4f4222e56714220fb5dacb73d96923b1e9d1f8cec2ec5339b198552a92f",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.16057&latitude=-10.79703&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280360",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:22-03:00",
+   "bytes": 2003,
+   "sha256": "b9f74e2601c9a4e8ec6753b34fd90a444b53c3e2160a0a2ec58621fa917a9b26",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.91890&latitude=-10.34645&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280380",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:22-03:00",
+   "bytes": 2006,
+   "sha256": "65f522dd4b54339acfe244f8b6827fa1f1369b62212215b1fc3940f654abf75c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.31146&latitude=-10.66004&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280390",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:23-03:00",
+   "bytes": 2000,
+   "sha256": "b0f2293bea65c352d24a71f742b8c17947ddcc9d7ce354ae735c40d5d0a7ce47",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.34575&latitude=-10.57904&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280410",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:23-03:00",
+   "bytes": 2001,
+   "sha256": "4c351984d929ec691f287ac01bfb6e4e98bf56ab6e55477a2d5aa27e81b06695",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.08331&latitude=-10.73693&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280400",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:23-03:00",
+   "bytes": 2006,
+   "sha256": "380564b17e23325eaab937d1f877886d8cf308eaff6cf18a2059a88e361b498c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.56143&latitude=-10.02586&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280420",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:24-03:00",
+   "bytes": 2004,
+   "sha256": "b199d4b2be730fbc71a4e6cc94f7ec9d2c6ce778e8d93e839d5e74f18a312658",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.95700&latitude=-10.42743&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280430",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:24-03:00",
+   "bytes": 2006,
+   "sha256": "bbd8caea138e0f1331d705061d5bf8adbf7f459be46fe1d8d21df5a06354de44",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.57672&latitude=-10.31588&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280440",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:24-03:00",
+   "bytes": 2006,
+   "sha256": "b64eadb783c6c9dfcfc81786138b5209fe2c5da27f1cf1a1a5b4b0607051c89d",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.45444&latitude=-10.39465&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280445",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:24-03:00",
+   "bytes": 2001,
+   "sha256": "dd4dc347935f4ad7063b76cc86747514771c9bc88069394468e8f2cf99c96cf6",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.41992&latitude=-10.21569&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280450",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:24-03:00",
+   "bytes": 2004,
+   "sha256": "70792ccdfb0a35b9167c3414bfaf10e06d7342f65e0c8a503fbca13128c63a94",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.05047&latitude=-10.07862&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280470",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:25-03:00",
+   "bytes": 2004,
+   "sha256": "3d0133caa0312091631312afca45190fbb4905eedc0dd088b9b9cf4ec7675fca",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.64799&latitude=-10.44990&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280490",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:25-03:00",
+   "bytes": 2005,
+   "sha256": "f20d12b73c758b513d4faabfb39c690728d4e53a45c0acdaff9886a1f6abb25c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.12850&latitude=-10.84875&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280480",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:25-03:00",
+   "bytes": 2003,
+   "sha256": "bfd94204a4b6ded2cab446c4d53d76d6c4379be9270d9a8695177084f94c885a",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.19371&latitude=-10.49205&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280460",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:26-03:00",
+   "bytes": 2001,
+   "sha256": "0c4842de0cc622479fdb7b042ef4cca2c0e108c0b5851752c0c74358e9c5f5a3",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.68113&latitude=-11.19350&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280510",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:26-03:00",
+   "bytes": 1996,
+   "sha256": "45a4ec183e14c7cbc47086dd0fae2a8a79e909119085722a4e8b9dd8f58bdca6",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.68603&latitude=-10.61812&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280500",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:26-03:00",
+   "bytes": 2001,
+   "sha256": "2d3852e31f8c03625fe173b1140bc086a84e8b916127f738ac787c6474486eb6",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.85975&latitude=-10.74106&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280530",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:26-03:00",
+   "bytes": 2004,
+   "sha256": "517bad2d1889d72326438682c382d0ab4b0152a4c92f801f9ad45cc2f0ab1a4a",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.72211&latitude=-10.56669&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280520",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:27-03:00",
+   "bytes": 2001,
+   "sha256": "5854034370241cc8fb404c9f1e0549722fbad662a7f429b7f8baaa976b73fcf4",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.68421&latitude=-9.80579&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280540",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:27-03:00",
+   "bytes": 2004,
+   "sha256": "87299d9ca00988b9749b7ac68bcb5474a4b32d7f3c10d312d598cd44b320c726",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-38.17666&latitude=-10.70760&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280550",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:27-03:00",
+   "bytes": 2000,
+   "sha256": "6264138175b8ac3cadfaee065fa2bfb39d694f24659d8b002e9b1f2078f83681",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.27663&latitude=-9.91926&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280560",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:28-03:00",
+   "bytes": 2004,
+   "sha256": "785c6ef51e7a96077c6f358ebbd96b99233a4044b01288c441316841b2b6b1f0",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.72934&latitude=-11.06640&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280580",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:28-03:00",
+   "bytes": 1996,
+   "sha256": "bb4f046f2d989493ca53fc7f7c5d495036dec957bd2014b9309a4a670c3c1f6c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.84210&latitude=-10.20821&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280570",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:28-03:00",
+   "bytes": 2005,
+   "sha256": "762b3a4a87f39ba24e17fb945722e7c5eabf174ccbff4558b8ef251f7d9ec469",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.43294&latitude=-10.54519&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280600",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:28-03:00",
+   "bytes": 2000,
+   "sha256": "567806f0d23fad9da5eedde7c745e6896f2b2f88dd9befe8becc32cabdffe4df",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.03132&latitude=-10.69459&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280610",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:29-03:00",
+   "bytes": 2006,
+   "sha256": "4102988756cec2cad5182af6c3611db364f64ce14fa398f6565cf7cb4b06406e",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.19346&latitude=-10.73165&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280590",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:29-03:00",
+   "bytes": 2001,
+   "sha256": "ef4a85f3a504b783d94dbaa97b89228c12bc1fa1582afc3d2f4627bacc02a47c",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.59958&latitude=-10.28767&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280640",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:29-03:00",
+   "bytes": 2003,
+   "sha256": "faff5e3a4c48afbe28de66f1b1176bd5671f03725e01e8c5ceaf1caec2a12102",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.47776&latitude=-11.02212&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280620",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:29-03:00",
+   "bytes": 1996,
+   "sha256": "ded68ee920f2dfb076e6b8854c7ceb8e89414c633836130ae2274e666cf21a57",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.44984&latitude=-11.35332&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280630",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:30-03:00",
+   "bytes": 2006,
+   "sha256": "0a210cc5bb06abb1f89d0fdc48889a7e37a3c17cc6d831baf2d7fa806d7401c9",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.20950&latitude=-11.01368&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280670",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:30-03:00",
+   "bytes": 1996,
+   "sha256": "16ca00e425de912779b07f9207e2eb5cd9b25bb8ed8220c787b1f099e9f32135",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.19773&latitude=-10.64623&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280650",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:30-03:00",
+   "bytes": 2001,
+   "sha256": "5b781bd15c15ab3007c89fd4bcecf2a1b7d78c6defb620a67426a45eb926f1ce",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.05631&latitude=-10.78201&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280660",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:30-03:00",
+   "bytes": 2003,
+   "sha256": "f1b02eb9fbe5f64c453cf39947da67c918fdfa83da213c323ea355d7d47a4e61",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.88624&latitude=-10.34649&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280690",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:31-03:00",
+   "bytes": 2006,
+   "sha256": "69b182eff0a657a4dda50f20a0af5e9062d6278a0424f3aef739f0de3b9762e8",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.38398&latitude=-10.38777&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280700",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:31-03:00",
+   "bytes": 2001,
+   "sha256": "3edcf305d20d8b48dc8f1d520d8f033f5571deb9a9d71da972481d9f687e2444",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.56843&latitude=-10.79233&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280680",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:31-03:00",
+   "bytes": 1996,
+   "sha256": "a6009fa96fd981adeaec63ffd5f56ff7a68643effa489fdc410b52380e64df49",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.80943&latitude=-10.73806&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280710",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:31-03:00",
+   "bytes": 2001,
+   "sha256": "3e07416539ea672596b0a30866f2237f6a05a63875bac162a5a2936858972dd1",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.11223&latitude=-10.60504&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280720",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:32-03:00",
+   "bytes": 2006,
+   "sha256": "07ed0f21c8a9834e148e7cf417501fdf491e4bbd534fd9b11c57062d0693d8fd",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-36.88385&latitude=-10.20917&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280730",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:32-03:00",
+   "bytes": 2005,
+   "sha256": "8353e3f4a1b71c35aafde84ac3193d01bec1d0c6520d8e9b2c922bde8a8c3799",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.99900&latitude=-11.18433&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280740",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:32-03:00",
+   "bytes": 2005,
+   "sha256": "d97fa194c2e0b37b83eedc325b3c138fdd6aef09906bf977633452515977867f",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.84537&latitude=-11.36805&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280750",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:33-03:00",
+   "bytes": 2006,
+   "sha256": "a91f5b522dc4ca1601d1cfa72ee553b0bd3493b3429aabb6309ce4e9cfec0075",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=-37.66115&latitude=-11.37987&start=20240101&end=20240331&format=JSON",
+   "arquivo": "POWER 280760",
+   "fonte": "meteorologia",
+   "timestamp": "2026-11-24T12:43:33-03:00",
+   "bytes": 2007,
+   "sha256": "e52ddb615f974d418c4d9fe8ac129335336e2f39f535b96a703f77c6f9d30e63",
+   "linhas_lidas": 91,
+   "status": "consulta"
+  },
+  {
+   "url": "https://apisidra.ibge.gov.br/values/t/4709/n6/2800100,2800209,2800308,2800407,2800506,2800605,2800670,2800704,2801009,2801108,2801207,2801306,2801405,2801504,2801603,2801702,2801900,2802007,2802106,2802205,2802304,2802403,2802502,2802601,2802700,2802809,2802908,2803005,2803104,2803203,2803302,2803401,2803500,2803609,2803708,2803807,2803906,2804003,2804102,2804201,2804300,2804409,2804458,2804508,2804607,2804706,2804805,2804904,2805000,2805109,2805208,2805307,2805406,2805505,2805604,2805703,2805802,2805901,2806008,2806107,2806206,2806305,2806404,2806503,2806602,2806701,2806800,2806909,2807006,2807105,2807204,2807303,2807402,2807501,2807600/v/93/p/2022",
+   "arquivo": "SIDRA t/4709 v/93 p/2022",
+   "fonte": "ibge",
+   "timestamp": "2026-11-24T12:43:33-03:00",
+   "bytes": 19882,
+   "sha256": "cc1411a9089e75179cca4ffe859340c24d61ea989798f63163dc9b5d62834af8",
+   "linhas_lidas": 75,
+   "status": "consulta"
+  }
+ ],
+ "fluxo": [
+  {
+   "etapa": "AIHs lidas nos arquivos RD (AL, SE, BA; 9 arquivos)",
+   "n_antes": null,
+   "excluidos": null,
+   "motivo": "",
+   "n_depois": 295076,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "Território",
+   "n_antes": 295076,
+   "excluidos": 266267,
+   "motivo": "residência (MUNIC_RES) fora dos 75 municípios",
+   "n_depois": 28809,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "Recortes CID/SIGTAP",
+   "n_antes": 28809,
+   "excluidos": 28804,
+   "motivo": "não atendem a nenhum recorte (Empiema pleural (J86))",
+   "n_depois": 5,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "AIH de continuidade",
+   "n_antes": 5,
+   "excluidos": 0,
+   "motivo": "IDENT = 5 (AIH de continuidade)",
+   "n_depois": 5,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "Deduplicação",
+   "n_antes": 5,
+   "excluidos": 0,
+   "motivo": "N_AIH duplicado (mantida a competência mais recente)",
+   "n_depois": 5,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "Coorte final do SIH",
+   "n_antes": null,
+   "excluidos": null,
+   "motivo": "",
+   "n_depois": 5,
+   "fonte": "SIH/SUS"
+  },
+  {
+   "etapa": "Tabela final (aba dados)",
+   "n_antes": null,
+   "excluidos": null,
+   "motivo": "",
+   "n_depois": 225,
+   "fonte": "Saída"
+  }
+ ],
+ "contexto": {
+  "periodo_inicio": "2024-01-01",
+  "periodo_fim": "2024-03-31",
+  "granularidade": "mes",
+  "cids": [
+   {
+    "codigo": "J86",
+    "rotulo": "Empiema pleural (J86)"
+   }
+  ],
+  "procedimentos": [],
+  "territorio_rotulo": "Sergipe",
+  "macrorregioes": [
+   "Nordeste"
+  ],
+  "ufs": [
+   "SE"
+  ],
+  "regioes_saude": [
+   "28001",
+   "28002",
+   "28003",
+   "28004",
+   "28005",
+   "28006",
+   "28007"
+  ],
+  "municipios_n": 75,
+  "referencia": "residência",
+  "estratos": [],
+  "denominadores": [
+   "População residente — Censo 2022"
+  ],
+  "fontes": [
+   "Calendário civil brasileiro (cálculo local)",
+   "IBGE — Censo Demográfico 2022",
+   "IBGE — malha municipal e sedes 2010; Ministério da Saúde — Regiões e Macrorregiões de Saúde 2024",
+   "Ministério da Saúde — SIH/SUS (DATASUS)",
+   "NASA — POWER/MERRA-2 (GMAO)"
+  ],
+  "unidade_analise": "municipio × mes"
+ },
+ "parametros": {
+  "versao_receita": 1,
+  "catalogo_versao": "2026.11.24-1",
+  "criada_em": "2026-11-24T12:00:00.000Z",
+  "variaveis": [
+   "sih_recorte_j86",
+   "ibge_populacao_2022",
+   "met_temperatura_media_c",
+   "cal_carnaval",
+   "cal_feriado_nacional"
+  ],
+  "territorio": {
+   "selecoes": [
+    {
+     "tipo": "uf",
+     "codigo": "SE",
+     "rotulo": "Sergipe"
+    }
+   ],
+   "municipios": [
+    "280010",
+    "280020",
+    "280030",
+    "280040",
+    "280050",
+    "280060",
+    "280067",
+    "280070",
+    "280100",
+    "280110",
+    "280120",
+    "280130",
+    "280140",
+    "280150",
+    "280160",
+    "280170",
+    "280190",
+    "280200",
+    "280210",
+    "280220",
+    "280230",
+    "280240",
+    "280250",
+    "280260",
+    "280270",
+    "280280",
+    "280290",
+    "280300",
+    "280310",
+    "280320",
+    "280330",
+    "280340",
+    "280350",
+    "280360",
+    "280370",
+    "280380",
+    "280390",
+    "280400",
+    "280410",
+    "280420",
+    "280430",
+    "280440",
+    "280445",
+    "280450",
+    "280460",
+    "280470",
+    "280480",
+    "280490",
+    "280500",
+    "280510",
+    "280520",
+    "280530",
+    "280540",
+    "280550",
+    "280560",
+    "280570",
+    "280580",
+    "280590",
+    "280600",
+    "280610",
+    "280620",
+    "280630",
+    "280640",
+    "280650",
+    "280660",
+    "280670",
+    "280680",
+    "280690",
+    "280700",
+    "280710",
+    "280720",
+    "280730",
+    "280740",
+    "280750",
+    "280760"
+   ],
+   "referencia": "residencia",
+   "ufs_busca": [
+    "AL",
+    "SE",
+    "BA"
+   ],
+   "busca_completa": false
+  },
+  "periodo": {
+   "inicio": "2024-01",
+   "fim": "2024-03",
+   "granularidade": "mes",
+   "base_sih": "competencia",
+   "margem_competencias": 6
+  },
+  "saida": {
+   "modo": "agregado",
+   "nivel": "municipio",
+   "estratos": [],
+   "faixas_etarias": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "cid_digitos": 3,
+   "taxa_por": 100000,
+   "lags": [],
+   "media_movel": 0,
+   "harmonicos": 2,
+   "denominador": "pessoas_ano",
+   "cnes_mes": 12
+  },
+  "calendario": {
+   "janela_feriados": 1,
+   "covid": {
+    "pandemia_inicio": "2020-03",
+    "pos_inicio": "2022-01"
+   },
+   "zika": {
+    "epidemia_inicio": 2015,
+    "pos_inicio": 2017
+   }
+  }
+ }
+}

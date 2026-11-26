@@ -47,6 +47,7 @@ export interface SidebarTestLinkProps {
   /** Compact icon+title row for shadcn-style sidebar menus. */
   dense?: boolean;
   collapsed?: boolean;
+  icon?: LucideIcon;
 }
 
 /**
@@ -60,10 +61,11 @@ export function SidebarTestLink({
   showSubtitle = false,
   dense = false,
   collapsed = false,
+  icon,
 }: SidebarTestLinkProps) {
   const isAvailable = entry.status === 'available';
   const badgeLabel = getTestBadgeLabel(entry);
-  const Icon = iconFor(entry.id);
+  const Icon = icon ?? iconFor(entry.id);
   const showBadge = dense ? entry.status === 'em-breve' : true;
 
   if (dense) {
@@ -72,7 +74,7 @@ export function SidebarTestLink({
         type="button"
         onClick={() => onSelect(entry.id)}
         aria-current={active ? 'true' : undefined}
-        title={collapsed ? entry.title : undefined}
+        title={entry.title}
         className={cn(
           'group relative flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-xl text-left transition-all duration-150',
           collapsed ? 'justify-center p-2' : 'px-3 py-2',
@@ -92,6 +94,7 @@ export function SidebarTestLink({
           )}
         />
         <span
+          aria-hidden={collapsed || undefined}
           className={cn(
             'min-w-0 flex-1 truncate text-sm transition-opacity duration-150',
             collapsed ? 'pointer-events-none w-0 flex-none overflow-hidden opacity-0' : 'opacity-100',

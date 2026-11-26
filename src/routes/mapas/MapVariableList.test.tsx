@@ -6,6 +6,7 @@ import { VARIABLE_PROFILES } from '@/features/research/variableProfiles';
 import type { GuidedVariableViewModel } from '@/routes/variaveis/guidedViewModels';
 import { MapVariableList } from './MapVariableList';
 
+import { chooseOption } from '@/test/selectMenu';
 const design: ResearchDesign = {
   groups: [{
     id: 'populacao',
@@ -119,16 +120,16 @@ describe('MapVariableList', () => {
     const user = userEvent.setup();
     renderList();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'rate');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'rate');
     expect(screen.getByText('Taxa de mortalidade')).toBeInTheDocument();
     expect(screen.queryByText('Valor total')).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por disponibilidade' }), 'partial');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por disponibilidade' }), 'partial');
     expect(screen.getByText('Taxa de mortalidade')).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'all');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por disponibilidade' }), 'all');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por papel' }), 'denominator');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'all');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por disponibilidade' }), 'all');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por papel' }), 'denominator');
     expect(screen.queryByText('Internações')).not.toBeInTheDocument();
     expect(screen.getByText(/Nenhuma variável corresponde aos filtros/i)).toBeInTheDocument();
   });
@@ -145,14 +146,14 @@ describe('MapVariableList', () => {
     }));
     renderList([], vi.fn(), allProfiles);
 
-    await user.selectOptions(
+    await chooseOption(user, 
       screen.getByRole('combobox', { name: 'Filtrar por papel' }),
       'exposure',
     );
     expect(screen.queryByText('Internações')).not.toBeInTheDocument();
     expect(screen.getByText(/Nenhuma variável corresponde aos filtros/i)).toBeInTheDocument();
 
-    await user.selectOptions(
+    await chooseOption(user, 
       screen.getByRole('combobox', { name: 'Filtrar por papel' }),
       'outcome',
     );
@@ -186,7 +187,7 @@ describe('MapVariableList', () => {
     const user = userEvent.setup();
     renderList(['taxa_mortalidade']);
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'categorical_group');
+    await chooseOption(user, screen.getByRole('combobox', { name: 'Filtrar por tipo' }), 'categorical_group');
 
     const selected = screen.getByRole('list', { name: 'Variáveis selecionadas fora dos filtros' });
     expect(within(selected).getByText('Taxa de mortalidade')).toBeInTheDocument();

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import {
@@ -192,10 +192,10 @@ describe('EstatisticaPage', () => {
     ['t-student', /t de Student/i],
     ['anova-tukey', /ANOVA de uma via/i],
     ['kruskal-dunn', /Kruskal-Wallis/i],
-    ['mann-whitney', /Mann–Whitney|Mann-Whitney/i],
+    ['mann-whitney', /^(Mann–Whitney|Mann-Whitney)$/i],
     ['correlacao', /Correlação/i],
-    ['prais-winsten', /Prais–Winsten|Prais-Winsten/i],
-    ['qui-quadrado', /Qui-quadrado/i],
+    ['prais-winsten', /^(Prais–Winsten|Prais-Winsten)$/i],
+    ['qui-quadrado', /^Qui-quadrado de independência$/i],
     ['poisson', /Regressão de Poisson/i],
     ['binomial-negativa', /Regressão Binomial Negativa/i],
     ['logistica', /Regressão Logística/i],
@@ -213,13 +213,13 @@ describe('EstatisticaPage', () => {
   });
 
   it.each([
-    ['qui-quadrado', /Qui-quadrado/i],
+    ['qui-quadrado', /^Qui-quadrado de independência$/i],
     ['anova-tukey', /ANOVA de uma via/i],
     ['kruskal-dunn', /Kruskal-Wallis/i],
     ['poisson', /Regressão de Poisson/i],
     ['binomial-negativa', /Regressão Binomial Negativa/i],
     ['logistica', /Regressão Logística/i],
-    ['mann-whitney', /Mann–Whitney/i],
+    ['mann-whitney', /^Mann–Whitney$/i],
   ] as const)('mounts %s from sidebar without null render', async (testId, namePattern) => {
     const user = userEvent.setup();
     renderPage();
@@ -269,8 +269,10 @@ describe('EstatisticaPage', () => {
     }
 
     // Sem CTA disponível, exercita o outro contrato: a barra lateral troca de
-    // teste e zera os dados.
+    // teste e zera os dados. Com resultados na tela, a troca avisa antes.
     await user.click(screen.getByRole('button', { name: 'Kruskal-Wallis com Dunn' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Os resultados calculados aqui podem não ser mantidos');
+    await user.click(screen.getByRole('button', { name: 'Trocar de análise' }));
     const mount = document.getElementById('lacir-test-module-mount');
     expect(mount).toHaveAttribute('data-active-test-id', 'kruskal-dunn');
     await waitFor(() => {
@@ -282,16 +284,16 @@ describe('EstatisticaPage', () => {
   const OVERDISPERSED_PASTE = `contagem;exposicao
 2;1
 18;1
-1;1
-22;1
+1;2
+22;2
 3;1
 25;1
-0;1
-20;1
+0;2
+20;2
 5;1
 28;1
-2;1
-30;1`;
+2;2
+30;2`;
 
   it('handoffs from Poisson to Binomial Negativa preserving recognizedColumns', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -394,6 +396,7 @@ describe('EstatisticaPage', () => {
     const boundaryAlert = screen.getByText('Não foi possível concluir este cálculo').closest('[role="alert"]');
     expect(boundaryAlert).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Lista de testes' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /dados copiados/i })).toBeInTheDocument();
     expect(input).toHaveValue(originalText);
 
     shouldThrow = false;
@@ -401,6 +404,48 @@ describe('EstatisticaPage', () => {
 
     expect(screen.queryByText('Não foi possível concluir este cálculo')).not.toBeInTheDocument();
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /dados copiados/i })).toBeInTheDocument();
     expect(input).toHaveValue(originalText);
+  });
+
+  it('propaga CID-10, grupos e variáveis da barra de contexto para os gráficos e relatório copiado', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Usar exemplo' }));
+    await vi.advanceTimersByTimeAsync(200);
+    await screen.findByRole('button', { name: 'Analisar dados' });
+
+    await user.click(screen.getByRole('button', { name: /Doenças e CID-10:/ }));
+    await user.type(screen.getByRole('textbox', { name: /Pesquisar doença ou CID-10/ }), 'I21');
+    await user.click(screen.getByRole('checkbox', { name: /Infarto agudo do miocárdio/ }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Variáveis' }));
+    await user.type(screen.getByLabelText('Medida numérica analisada'), 'Dias de internação');
+
+    await user.click(screen.getByRole('button', { name: 'Analisar dados' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
+    });
+
+    const contextNote = await screen.findByLabelText('Contexto clínico aplicado');
+    expect(contextNote.textContent).toContain('I21-I22 · Infarto agudo do miocárdio');
+    expect(contextNote.textContent).toContain('Grupo A, Grupo B');
+    expect(contextNote.textContent).toContain('Dias de internação');
+
+    await waitFor(() => {
+      expect(screen.queryByText('Carregando gráficos…')).not.toBeInTheDocument();
+    });
+    expect(screen.getAllByText(/CID-10: I21-I22 · Infarto agudo do miocárdio \| Grupo A, Grupo B/).length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: 'Copiar para IA' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const copied = writeText.mock.calls[0]![0] as string;
+    expect(copied).toContain('I21-I22');
+    expect(copied).toContain('Infarto agudo do miocárdio');
+    expect(copied).toContain('Grupo A, Grupo B');
+    expect(copied).toContain('Dias de internação');
   });
 });

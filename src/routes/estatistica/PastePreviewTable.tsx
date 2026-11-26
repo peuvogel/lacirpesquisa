@@ -29,7 +29,7 @@ export function PastePreviewTable({
   // Mesma detecção que alimenta a prévia grande e o tipo inicial do documento:
   // o que se vê aqui é o que o passo seguinte vai encontrar.
   const types = useMemo(
-    () => headers.map((_, index) => suggestColumnType(index, bodyRows)),
+    () => headers.map((header, index) => suggestColumnType(index, bodyRows, header)),
     [headers, bodyRows],
   );
 

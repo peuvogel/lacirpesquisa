@@ -1,15 +1,8 @@
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { GripVerticalIcon, XIcon } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { ChartClickEditor } from './ChartClickEditor';
@@ -17,24 +10,23 @@ import type { ChartStyleOverrides } from './chartOverrides';
 import type {
   AnnotationDefinition,
   ChartProps,
-  ThemeVariant,
 } from './useChartCustomizer';
-import { THEME_VARIANTS } from './useChartCustomizer';
+import './chartEditor.css';
 
 export interface ChartEditPanelProps {
   open: boolean;
+  embedded?: boolean;
+  children?: ReactNode;
+  referenceControls?: ReactNode;
+  dataControls?: ReactNode;
   onOpenChange: (open: boolean) => void;
   chartLabel: string;
   chart: ChartProps;
-  chartHeight: number;
-  onChartHeightChange: (height: number) => void;
   overrides: ChartStyleOverrides;
   onOverridesChange: (next: ChartStyleOverrides) => void;
   annotations?: AnnotationDefinition[];
   annotationToggles: Record<string, boolean>;
   onAnnotationToggle: (id: string, value: boolean) => void;
-  themeVariant: ThemeVariant;
-  onThemeChange: (variant: ThemeVariant) => void;
   onReset: () => void;
 }
 
@@ -53,18 +45,18 @@ function initialPosition() {
  */
 export function ChartEditPanel({
   open,
+  embedded = false,
+  children,
+  referenceControls,
+  dataControls,
   onOpenChange,
   chartLabel,
   chart,
-  chartHeight,
-  onChartHeightChange,
   overrides,
   onOverridesChange,
   annotations = [],
   annotationToggles,
   onAnnotationToggle,
-  themeVariant,
-  onThemeChange,
   onReset,
 }: ChartEditPanelProps) {
   const titleId = useId();
@@ -72,6 +64,7 @@ export function ChartEditPanel({
   const [pos, setPos] = useState(initialPosition);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [section, setSection] = useState<'data' | 'appearance' | 'references'>(dataControls ? 'data' : 'appearance');
   const [entered, setEntered] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
 
@@ -86,13 +79,13 @@ export function ChartEditPanel({
   }, [open, chartLabel]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || embedded) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onOpenChange(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onOpenChange]);
+  }, [open, onOpenChange, embedded]);
 
   const onDragPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -135,41 +128,42 @@ export function ChartEditPanel({
 
   if (!open || typeof document === 'undefined') return null;
 
-  return createPortal(
-    <div
+  const panel = <div
       ref={panelRef}
-      role="dialog"
-      aria-modal="false"
+      role={embedded ? "region" : "dialog"}
+      aria-modal={embedded ? undefined : "false"}
       aria-labelledby={titleId}
       data-lacir-chart-edit-panel=""
       data-dragging={dragging || undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        'lacir-chart-edit-float fixed z-50 flex w-[min(100vw-1.5rem,380px)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground outline-none',
+        'mn-chart-editor',
+        embedded ? 'lacir-chart-edit-embedded flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground' : 'lacir-chart-edit-float fixed z-50 flex w-[min(100vw-1.5rem,380px)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground outline-none',
         'transition-[transform,box-shadow,border-color,opacity] duration-200 ease-out',
-        entered ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
-        dragging && 'cursor-grabbing select-none transition-none',
-        hovered || dragging
+        !embedded && (entered ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'),
+        !embedded && dragging && 'cursor-grabbing select-none transition-none',
+        !embedded && (hovered || dragging
           ? 'border-border shadow-[0_16px_48px_-12px_rgba(0,0,0,0.55)] ring-1 ring-foreground/10'
-          : 'shadow-lg ring-1 ring-foreground/5',
+          : 'shadow-lg ring-1 ring-foreground/5'),
       )}
-      style={{ left: pos.x, top: pos.y }}
+      style={embedded ? undefined : { left: pos.x, top: pos.y }}
     >
-      <div
+      {embedded ? <p id={titleId} className="sr-only">Editar gráfico</p> : <div
         className={cn(
-          'flex cursor-grab items-start gap-2 border-b border-border bg-muted/40 px-3 py-2.5 active:cursor-grabbing',
+          'mn-chart-editor-header flex items-start gap-2 border-b border-border px-4 py-4',
+          !embedded && 'cursor-grab active:cursor-grabbing',
           dragging && 'cursor-grabbing',
         )}
-        onPointerDown={onDragPointerDown}
-        onPointerMove={onDragPointerMove}
+        onPointerDown={embedded ? undefined : onDragPointerDown}
+        onPointerMove={embedded ? undefined : onDragPointerMove}
         onPointerUp={onDragPointerUp}
         onPointerCancel={onDragPointerUp}
       >
-        <GripVerticalIcon
+        {!embedded && <GripVerticalIcon
           className="mt-0.5 size-4 shrink-0 text-muted-foreground"
           aria-hidden
-        />
+        />}
         <div className="min-w-0 flex-1">
           <p id={titleId} className="text-sm font-medium leading-none">
             Editar gráfico
@@ -185,27 +179,16 @@ export function ChartEditPanel({
         >
           <XIcon />
         </Button>
-      </div>
+      </div>}
 
-      <div className="max-h-[min(52vh,380px)] space-y-4 overflow-y-auto px-3 py-3">
-        <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
-          <Label htmlFor="chart-edit-height" className="text-xs font-medium">
-            Altura do gráfico ({chartHeight}px)
-          </Label>
-          <input
-            id="chart-edit-height"
-            type="range"
-            min={280}
-            max={900}
-            step={20}
-            value={chartHeight}
-            onChange={(event) => onChartHeightChange(Number(event.target.value))}
-            className="w-full accent-[var(--color-accent)]"
-          />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Ajuste o espaço vertical sem esticar a imagem. O download mantém a resolução nítida.
-          </p>
-        </div>
+      {(referenceControls || dataControls) && <div className="lacir-figure-editor-tabs" role="group" aria-label="Opções de edição">
+        {dataControls && <button type="button" aria-pressed={section === 'data'} onClick={() => setSection('data')}>Dados e eixos</button>}
+        <button type="button" aria-pressed={section === 'appearance'} onClick={() => setSection('appearance')}>Aparência</button>
+        {referenceControls && <button type="button" aria-pressed={section === 'references'} onClick={() => setSection('references')}>Linhas e faixas</button>}
+      </div>}
+      <div className="lacir-chart-edit-body max-h-[min(52vh,380px)] space-y-5 overflow-y-auto px-4 py-4">
+        {section === 'data' && dataControls ? dataControls : section === 'references' && referenceControls ? referenceControls : <>
+        {children}
 
         <ChartClickEditor
           chart={chart}
@@ -232,37 +215,17 @@ export function ChartEditPanel({
           </fieldset>
         ) : null}
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-foreground">Paleta de acentos</legend>
-          <Select
-            value={themeVariant}
-            onValueChange={(v) => onThemeChange(v as ThemeVariant)}
-          >
-            <SelectTrigger className="h-9 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.entries(THEME_VARIANTS) as [ThemeVariant, { label: string }][]).map(
-                ([key, { label }]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
-                  </SelectItem>
-                ),
-              )}
-            </SelectContent>
-          </Select>
-        </fieldset>
+        </>}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-2.5">
-        <Button type="button" variant="outline" size="sm" onClick={onReset}>
+      <div className="mn-chart-editor-footer flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
+        <Button type="button" variant="ghost" size="sm" onClick={onReset}>
           Restaurar padrão
         </Button>
-        <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
+        <Button type="button" className="mn-chart-editor-done" size="sm" onClick={() => onOpenChange(false)}>
           Concluir
         </Button>
       </div>
-    </div>,
-    document.body,
-  );
+    </div>;
+  return embedded ? panel : createPortal(panel, document.body);
 }

@@ -54,8 +54,8 @@ describe('logisticaInterpretation', () => {
 
   it('mentions rare events caution when minority class is sparse', () => {
     const rows: string[][] = [];
-    for (let i = 0; i < 96; i += 1) rows.push(['0', '1']);
-    for (let i = 0; i < 4; i += 1) rows.push(['1', '2']);
+    for (let i = 0; i < 96; i += 1) rows.push(['0', String(1 + i % 3)]);
+    for (let i = 0; i < 4; i += 1) rows.push(['1', String(1 + i % 3)]);
 
     const dataset = buildDatasetFromConfirmed({
       headers: ['desfecho_binario', 'dose'],

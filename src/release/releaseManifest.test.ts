@@ -6,7 +6,7 @@ describe('release manifest', () => {
     expect(RELEASE_MANIFEST.routes.map(({ path, availability }) => ({ path, availability }))).toEqual([
       { path: '/', availability: 'active' },
       { path: '/meta-analise', availability: 'coming-soon' },
-      { path: '/variaveis', availability: 'coming-soon' },
+      { path: '/variaveis', availability: 'active' },
       { path: '/mapas', availability: 'coming-soon' },
     ]);
     expect(COMING_SOON_COPY).toBe('Em breve');

@@ -1,6 +1,10 @@
 import type { TabularColumnRole } from './recognizedColumnsFromTabular';
 import { parseNumber } from './legacyAdapters';
-import { isSupportedTemporalToken } from './temporalPeriods';
+import {
+  isSupportedTemporalToken,
+  looksLikeTemporalColumnName,
+  looksLikeTemporalValue,
+} from './temporalPeriods';
 import type { TabularImportSummary } from './importDiagnostics';
 
 export interface TableColumn {
@@ -105,15 +109,53 @@ function looksNumeric(value: string): boolean {
   return value.trim() !== '' && parseNumber(value) !== null;
 }
 
+function looksBinary01(value: string): boolean {
+  const num = parseNumber(value);
+  return num === 0 || num === 1;
+}
+
+const NUMERIC_MEASURE_PREFIX_RE =
+  /^(val|valor|vl|qtd|qtde|quant|quantidade|total|soma|media|taxa|custo|preco|gasto|dias|idade|peso|altura|tempo)(_|$)/i;
+
+const CODE_OR_IDENTIFIER_PREFIX_RE =
+  /^(n_?aih|num_?aih|nu_?aih|aih|cnes|co_?cnes|cod_?cnes|cgc_?hosp|cnpj|cpf|cns|cep|ibge|cod_?ibge|cod_?mun\w*|code_?muni\w*|co_?mun\w*|codigo_?mun\w*|munic_?(res|mov|ocor|int|nasc|hosp)?|mun_?(res|mov|ocor|int)?|cod_?uf|co_?uf|cod_?reg\w*|co_?reg\w*|cod_?estab\w*|co_?estab\w*|cod_?hosp\w*|co_?hosp\w*|cod_?proc\w*|co_?proc\w*|proc_?(rea|solic)|cid\d*|diag_?(princ|sec\w*)|causabas|cb_?pre|cbo|co_?cbo|cod_?cbo|nat_?jur|car_?int|cod_[a-z0-9_]+|codigo(?:_[a-z0-9_]+)?|co_(?:pais|leito|espec|natureza|gestao|esfera|sexo|raca)|id)(_|$)/i;
+
+const CODE_OR_IDENTIFIER_SUFFIX_RE =
+  /(_|\b)(aih|cnes|ibge|cod|codigo|code|id|cep|cnpj|cpf|cns|cbo|codmun\d*)$/i;
+
+/**
+ * Returns true for DATASUS / administrative code and identifier headers
+ * (e.g. `n_aih`, `cnes`, `codmun6`, `munic_res`, `codigo_municipal`, `cod_ibge`, `proc_rea`, `cep`)
+ * that should default to categorical rather than numeric.
+ */
+export function looksLikeCodeOrIdentifierColumnName(header: string): boolean {
+  const normalized = header
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (!normalized || NUMERIC_MEASURE_PREFIX_RE.test(normalized)) return false;
+  return CODE_OR_IDENTIFIER_PREFIX_RE.test(normalized) || CODE_OR_IDENTIFIER_SUFFIX_RE.test(normalized);
+}
+
 /**
  * Tipo detectado a partir dos dados. Fonte única: alimenta tanto o tipo inicial
  * de `createTableDocument` quanto o aviso "tipo ajustado por você" e o botão de
  * redefinir na prévia — se divergissem, o aviso ficaria aceso após um reset.
  */
-export function suggestColumnType(columnIndex: number, rows: readonly string[][]): TabularColumnRole {
+export function suggestColumnType(
+  columnIndex: number,
+  rows: readonly string[][],
+  columnName?: string,
+): TabularColumnRole {
   const values = rows.map((row) => String(row[columnIndex] ?? '')).filter((value) => value.trim());
-  if (!values.length) return 'categorica';
+  if (columnName && looksLikeCodeOrIdentifierColumnName(columnName)) return 'categorica';
+  if (!values.length) return columnName && looksLikeTemporalColumnName(columnName) ? 'tempo' : 'categorica';
+  if (columnName && looksLikeTemporalColumnName(columnName)) {
+    if (values.filter(looksLikeTemporalValue).length / values.length >= 0.6) return 'tempo';
+  }
+  if (values.some((value) => /^0\d+$/.test(value.trim()))) return 'categorica';
   if (values.filter(looksTemporal).length / values.length >= 0.6) return 'tempo';
+  if (values.every(looksBinary01)) return 'categorica';
   if (values.filter(looksNumeric).length / values.length >= 0.6) return 'numerica';
   return 'categorica';
 }
@@ -137,12 +179,15 @@ export function createTableDocument(
   return {
     id,
     revision: 0,
-    columns: headers.map((name, index) => ({
-      id: `${id}-col-${index + 1}`,
-      name: String(name ?? ''),
-      type: suggestColumnType(index, rows),
-      explicitType: false,
-    })),
+    columns: headers.map((name, index) => {
+      const cleanName = String(name ?? '');
+      return {
+        id: `${id}-col-${index + 1}`,
+        name: cleanName,
+        type: suggestColumnType(index, rows, cleanName),
+        explicitType: false,
+      };
+    }),
     rows: copyRows(rows),
     bindings: {},
     sourceLabel,
@@ -261,10 +306,13 @@ export function setTableColumnType(document: TableDocument, columnId: string, ty
  * Preserva interruptores, nomes e vínculos — `suggestColumnType` nunca devolve
  * 'ignorar', então o reset não pode criar coluna excluída da análise.
  */
-export function resetTableColumnTypes(document: TableDocument): TableDocument {
+export function resetTableColumnTypes(
+  document: TableDocument,
+  detectedRoles?: readonly TabularColumnRole[],
+): TableDocument {
   let changed = false;
   const columns = document.columns.map((column, index) => {
-    const type = suggestColumnType(index, document.rows);
+    const type = detectedRoles?.[index] ?? suggestColumnType(index, document.rows, column.name);
     if (column.type === type && !column.explicitType) return column;
     changed = true;
     return { ...column, type, explicitType: false };

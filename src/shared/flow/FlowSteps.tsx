@@ -1,7 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { useInView } from 'motion/react';
 
 import { revealSticker } from '@/shared/sticker/stickerStore';
+
+const PostDataControlsContext = createContext<ReactNode>(null);
+
+export const PostDataControlsProvider = PostDataControlsContext.Provider;
+
+export function usePostDataControls(): ReactNode {
+  return useContext(PostDataControlsContext);
+}
 
 export type FlowStep = 'dados' | 'configurar' | 'resultados';
 
@@ -52,7 +60,12 @@ export function FlowSteps({
   return (
     <div className="space-y-10">
       <section aria-label="Dados e configuração" className="space-y-4">
-        {showConfig ? <>{dados}{configurar}</> : dados}
+        {dados}
+        {showConfig ? (
+          <div className="lacir-field-enter space-y-5">
+            {configurar}
+          </div>
+        ) : null}
       </section>
       {showResults ? (
         <section

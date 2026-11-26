@@ -4,7 +4,7 @@ import { buildBoxPlotChartData, summarizeBoxPlot } from '@/shared/charts/chartFa
 import { buildPostHocHeatmapChartData } from '@/shared/charts/chartFactories/postHocHeatmapChart';
 import { buildGroupedRawDotChartData } from '@/shared/charts/chartFactories/groupedRawDotChart';
 import { CHART_FONT_FAMILY, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import { CHART_PRESET_LABELS, KRUSKAL_ANNOTATIONS } from './kruskalConfig';
 import type { KruskalEngineOutput } from './kruskalEngine';
 
@@ -117,7 +117,7 @@ export function buildKruskalChartPresets(groupCount: number): ChartPreset<Kruska
                     type: 'label',
                     xValue: output.groupOrder[output.groupOrder.length - 1],
                     yValue: Math.max(...output.groupOrder.map((label) => output.result.groupSummaries[label].median)),
-                    content: `p omnibus = ${fmtP(output.result.p)}`,
+                    content: `p omnibus ${fmtPEq(output.result.p)}`,
                     color: '#334155',
                     backgroundColor: 'rgba(255,255,255,0.9)',
                     yAdjust: -32,

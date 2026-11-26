@@ -1,5 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copyTextToClipboard, formatResultReport } from './resultReport';
+import { copyTextToClipboard, formatAiReport, formatResultReport } from './resultReport';
+
+it('o relatório para IA preserva todas as 20.000 linhas e a precisão dos cálculos', () => {
+  const details = { alpha: 0.01, covariance: [[0.123456789012345]], p: 2.579e-19,
+    excluded: 7, rows: Array.from({ length: 20_000 }, (_, i) => [i, i + 0.5]), unavailable: NaN };
+  const report = formatAiReport('Teste e resultados', details);
+  expect(report).toContain('Teste e resultados');
+  const audit = JSON.parse(report.slice(report.indexOf('{')));
+  expect(audit.rows).toHaveLength(20_000);
+  expect(audit.rows.at(-1)).toEqual([19999, 19999.5]);
+  expect(audit.covariance[0][0]).toBe(details.covariance[0][0]);
+  expect(audit.p).toBe(details.p);
+  expect(audit.alpha).toBe(0.01);
+  expect(audit.unavailable).toBe('NaN');
+});
 
 describe('formatResultReport', () => {
   it('copies title, metric details and every interpretation paragraph in order', () => {

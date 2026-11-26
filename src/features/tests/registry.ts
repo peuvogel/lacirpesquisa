@@ -42,7 +42,7 @@ export const TEST_REGISTRY = [
     title: 'Mann–Whitney',
     subtitle: 'Compare a ordenação e a distribuição dos valores entre dois grupos independentes.',
     example: 'Ex: o tempo de espera por consulta foi maior na rede pública do que na privada, mesmo com poucos municípios e valores muito desiguais?',
-    group: 'Comparações',
+    group: 'Comparação de médias',
     status: 'available',
     phase: 3,
   },
@@ -112,7 +112,7 @@ export const TEST_REGISTRY = [
   {
     id: 'logistica',
     title: 'Regressão Logística',
-    subtitle: 'Estime a chance de um desfecho sim-ou-não a partir de vários fatores ao mesmo tempo.',
+    subtitle: 'Modele desfechos binários ou eventos entre um total de observações, com opções para dados agrupados, GEE e intercepto aleatório.',
     example: 'Ex: qual a chance de um paciente evoluir para óbito conforme a idade, o sexo e a comorbidade?',
     group: 'Regressões e GLM',
     status: 'available',

@@ -11,7 +11,7 @@ import {
 } from '@/shared/stats/statsEngine';
 
 export const MIN_TEMPORAL_POINTS = 3;
-export const SERIES_LENGTH_CAP = 10_000;
+export const SERIES_LENGTH_CAP = 150_000;
 
 export interface TemporalValueInfo {
   raw: string;
@@ -525,7 +525,7 @@ export function buildMetrics(model: PraisWinstenResult, dataset: PraisBuiltDatas
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(model.p),
+      value: fmtP(model.p), pValue: model.p,
       hint: `t = ${fmtNumber(model.t, 3)} · gl = ${model.df}`,
     },
     {

@@ -16,7 +16,7 @@ import { prepareGroupedSamples } from './groupedSamples';
 import { legacyStats } from './legacyAdapters';
 import { readTabularPasteState } from './parseTabular';
 import { deriveRecognizedColumnsFromDocument, tableValiditySummary } from './analysisTable';
-import { createTableDocument, setTableCell } from './tableDocument';
+import { createTableDocument, setTableCell, setTableRoleBinding } from './tableDocument';
 import type { TableDocument } from './tableDocument';
 import type { TabularInputOptions, TabularLoadedState } from './types';
 
@@ -284,7 +284,12 @@ describe('cross-cutting import characterizations', () => {
       ['desfecho', 'grupo'],
       [['1', 'A'], ['2', 'A'], ['3', 'A'], ['4', 'B'], ['5', 'B'], ['6', 'B'], ['7', 'C'], ['8', 'C'], ['9', 'C']],
     ), mannLongOptions);
-    const document = createTableDocument(loaded.headers, loaded.bodyRows, loaded.tableName, () => 'mann-three-groups', loaded.summary);
+    const imported = createTableDocument(loaded.headers, loaded.bodyRows, loaded.tableName, () => 'mann-three-groups', loaded.summary);
+    // A detecção automática não sugere para "grupo" uma coluna com três grupos.
+    expect(deriveRecognizedColumnsFromDocument(imported, 'mann-long', mannLongOptions).grupo).toBeUndefined();
+
+    // Vinculada à mão (ex.: sessão antiga), nenhum grupo é descartado e a análise é recusada.
+    const document = setTableRoleBinding(imported, 'mann-long', 'grupo', imported.columns[1]!.id);
     const recognized = deriveRecognizedColumnsFromDocument(document, 'mann-long', mannLongOptions);
     const prepared = prepareGroupedSamples(document, 'mann-long', 'long', recognized);
 

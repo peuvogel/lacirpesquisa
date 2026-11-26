@@ -5,7 +5,28 @@ import type { ImportWarning, WorkbookTable } from './types';
 
 interface ZipEntry { name: string; method: number; size: number; compressedSize: number; crc: number; start: number }
 interface XlsxDateContext { date1904: boolean; dateStyleIndexes: ReadonlySet<number> }
+export interface WorkbookXmlNode {
+  localName: string;
+  textContent: string | null;
+  children: ArrayLike<WorkbookXmlNode>;
+  getAttribute(name: string): string | null;
+  getElementsByTagNameNS(namespace: '*', name: string): ArrayLike<WorkbookXmlNode>;
+}
+export interface WorkbookXmlDocument {
+  documentElement: WorkbookXmlNode | null;
+  getElementsByTagNameNS(namespace: '*', name: string): ArrayLike<WorkbookXmlNode>;
+}
+export type WorkbookXmlParser = (text: string) => WorkbookXmlDocument;
+const nativeXml: WorkbookXmlParser = (text) => new DOMParser().parseFromString(text, 'application/xml');
 const utf8 = new TextDecoder('utf-8', { fatal: true });
+const ADVANCED_XLSX_LIMITS: ImportLimits = Object.freeze({
+  ...IMPORT_LIMITS,
+  fileBytes: 48 * 1024 * 1024,
+  dataRows: 150_000,
+  cells: 3_000_000,
+  entryBytes: 64 * 1024 * 1024,
+  totalBytes: 96 * 1024 * 1024,
+});
 
 function requireRange(offset: number, length: number, end: number): void {
   if (!Number.isSafeInteger(offset) || offset < 0 || length < 0 || offset + length > end) {
@@ -25,7 +46,7 @@ function validateExtra(view: DataView, start: number, length: number): void {
 }
 
 /** Index the archive without expanding anything; all offsets and sizes are untrusted. */
-function indexZip(buffer: ArrayBuffer): Map<string, ZipEntry> {
+function indexZip(buffer: ArrayBuffer, limits: ImportLimits): Map<string, ZipEntry> {
   const view = new DataView(buffer);
   let end = -1;
   for (let offset = view.byteLength - 22; offset >= Math.max(0, view.byteLength - 65557); offset--) {
@@ -39,7 +60,7 @@ function indexZip(buffer: ArrayBuffer): Map<string, ZipEntry> {
   if (view.getUint16(end + 4, true) || view.getUint16(end + 6, true) || view.getUint16(end + 8, true) !== count) {
     throw new Error('Arquivos ZIP divididos em volumes não são suportados.');
   }
-  validateImportLimit('zipEntries', count);
+  validateImportLimit('zipEntries', count, limits);
   requireRange(start, size, end);
   if (start + size !== end) throw new Error('Estrutura da tabela central ZIP não suportada.');
   const entries = new Map<string, ZipEntry>(), spans: Array<[number, number]> = [];
@@ -57,8 +78,8 @@ function indexZip(buffer: ArrayBuffer): Map<string, ZipEntry> {
       throw new Error('Recurso ou método de compressão ZIP não suportado.');
     }
     if (view.getUint16(offset + 34, true)) throw new Error('Arquivos ZIP divididos em volumes não são suportados.');
-    validateImportLimit('entryBytes', entrySize);
-    declaredTotal += entrySize; validateImportLimit('totalBytes', declaredTotal);
+    validateImportLimit('entryBytes', entrySize, limits);
+    declaredTotal += entrySize; validateImportLimit('totalBytes', declaredTotal, limits);
     requireRange(offset + 46, nameLength + extraLength + commentLength, end);
     validateExtra(view, offset + 46 + nameLength, extraLength);
     const name = utf8.decode(new Uint8Array(buffer, offset + 46, nameLength));
@@ -105,7 +126,7 @@ function updateCrc(crc: number, bytes: Uint8Array): number {
   return crc;
 }
 
-function xmlReader(buffer: ArrayBuffer, entries: Map<string, ZipEntry>) {
+function xmlReader(buffer: ArrayBuffer, entries: Map<string, ZipEntry>, limits: ImportLimits) {
   let producedTotal = 0;
   return async (path: string): Promise<string> => {
     const entry = entries.get(path);
@@ -134,8 +155,8 @@ function xmlReader(buffer: ArrayBuffer, entries: Map<string, ZipEntry>) {
         const { value, done } = await reader.read();
         if (done) break;
         produced += value.byteLength; producedTotal += value.byteLength;
-        validateImportLimit('entryBytes', produced);
-        validateImportLimit('totalBytes', producedTotal);
+        validateImportLimit('entryBytes', produced, limits);
+        validateImportLimit('totalBytes', producedTotal, limits);
         crc = updateCrc(crc, value);
         parts.push(decoder.decode(value, { stream: true }));
       }
@@ -150,7 +171,7 @@ function xmlReader(buffer: ArrayBuffer, entries: Map<string, ZipEntry>) {
   };
 }
 
-function nodes(node: Document | Element, name: string): Element[] {
+function nodes(node: WorkbookXmlDocument | WorkbookXmlNode, name: string): WorkbookXmlNode[] {
   return Array.from(node.getElementsByTagNameNS('*', name));
 }
 
@@ -265,9 +286,9 @@ export function preflightXml(text: string, root: string, limits: ImportLimits = 
   if (first) throw new Error('Não foi possível interpretar a estrutura XML interna do XLSX.');
 }
 
-function parseXml(text: string, root: string, previous?: { rows: number; cells: number }): Document {
-  preflightXml(text, root, IMPORT_LIMITS, previous);
-  const document = new DOMParser().parseFromString(text, 'application/xml');
+function parseXml(text: string, root: string, limits: ImportLimits, parser: WorkbookXmlParser, previous?: { rows: number; cells: number }): WorkbookXmlDocument {
+  preflightXml(text, root, limits, previous);
+  const document = parser(text);
   if (document.documentElement?.localName !== root || nodes(document, 'parsererror').length) throw new Error('Não foi possível interpretar a estrutura XML interna do XLSX.');
   return document;
 }
@@ -313,7 +334,7 @@ function customFormatIsCalendarDate(formatCode: string): boolean {
   return state === 'plain' && hasCalendarToken;
 }
 
-function readDateStyleIndexes(document: Document): ReadonlySet<number> {
+function readDateStyleIndexes(document: WorkbookXmlDocument): ReadonlySet<number> {
   const customDateFormats = new Set<number>();
   for (const format of nodes(document, 'numFmt')) {
     const id = format.getAttribute('numFmtId') || '';
@@ -347,34 +368,36 @@ async function readWorksheet(
   name: string,
   previous: { rows: number; cells: number },
   dateContext: XlsxDateContext,
+  limits: ImportLimits,
+  parser: WorkbookXmlParser,
 ): Promise<WorkbookTable> {
-  const document = parseXml(text, 'worksheet', previous);
+  const document = parseXml(text, 'worksheet', limits, parser, previous);
   const shared = nodes(document, 'c').some((cell) => cell.getAttribute('t') === 's') ? await getShared() : [];
   const dimensions = nodes(document, 'dimension')[0]?.getAttribute('ref');
   if (dimensions) {
     const range = /^([A-Z]{1,3}[1-9]\d{0,6})(?::([A-Z]{1,3}[1-9]\d{0,6}))?$/.exec(dimensions);
     if (!range) throw new Error('Referência de dimensão XLSX inválida.');
-    cellPosition(range[1]);
-    if (range[2]) cellPosition(range[2]);
+    cellPosition(range[1], limits);
+    if (range[2]) cellPosition(range[2], limits);
   }
   const sparse = new Map<number, Map<number, string>>(), importWarnings: ImportWarning[] = [];
   let maxRow = 0, columns = 0, convertedDates = 0;
   const validateSize = () => {
-    validateTableSize(Math.max(0, maxRow - 1), columns);
-    validateImportLimit('dataRows', previous.rows + Math.max(0, maxRow - 1));
-    validateImportLimit('cells', previous.cells + maxRow * columns);
+    validateTableSize(Math.max(0, maxRow - 1), columns, limits);
+    validateImportLimit('dataRows', previous.rows + Math.max(0, maxRow - 1), limits);
+    validateImportLimit('cells', previous.cells + maxRow * columns, limits);
   };
   for (const rowNode of nodes(document, 'row')) {
     const rowString = rowNode.getAttribute('r') ?? String(maxRow + 1);
     if (!/^[1-9]\d{0,6}$/.test(rowString)) throw new Error('Referência de linha XLSX inválida.');
     const row = Number(rowString);
     if (row <= maxRow) throw new Error('Referências de linhas XLSX duplicadas ou fora de ordem.');
-    validateImportLimit('dataRows', row - 1);
+    validateImportLimit('dataRows', row - 1, limits);
     maxRow = row;
     const cells = new Map<number, string>();
     for (const cell of nodes(rowNode, 'c')) {
       const reference = cell.getAttribute('r') || '';
-      const position = cellPosition(reference);
+      const position = cellPosition(reference, limits);
       if (position.row !== row || cells.has(position.column)) throw new Error('Referência de célula XLSX inconsistente ou duplicada.');
       columns = Math.max(columns, position.column + 1);
       validateSize();
@@ -430,15 +453,15 @@ function relationshipPath(target: string): string {
 }
 
 /** Local-only OOXML reader: reads cached values, never evaluates formulas or fetches relationships. */
-export async function readXlsxTables(file: File): Promise<WorkbookTable[]> {
-  validateImportLimit('fileBytes', file.size);
+async function readTables(file: File, limits: ImportLimits, parser: WorkbookXmlParser): Promise<WorkbookTable[]> {
+  validateImportLimit('fileBytes', file.size, limits);
   const buffer = await file.arrayBuffer();
-  validateImportLimit('fileBytes', buffer.byteLength);
-  const entries = indexZip(buffer), readXml = xmlReader(buffer, entries);
-  const workbook = parseXml(await readXml('xl/workbook.xml'), 'workbook');
-  const sheets = nodes(workbook, 'sheet'); validateImportLimit('sheets', sheets.length);
-  const relationships = parseXml(await readXml('xl/_rels/workbook.xml.rels'), 'Relationships');
-  const relations = new Map<string, Element>();
+  validateImportLimit('fileBytes', buffer.byteLength, limits);
+  const entries = indexZip(buffer, limits), readXml = xmlReader(buffer, entries, limits);
+  const workbook = parseXml(await readXml('xl/workbook.xml'), 'workbook', limits, parser);
+  const sheets = nodes(workbook, 'sheet'); validateImportLimit('sheets', sheets.length, limits);
+  const relationships = parseXml(await readXml('xl/_rels/workbook.xml.rels'), 'Relationships', limits, parser);
+  const relations = new Map<string, WorkbookXmlNode>();
   for (const relation of nodes(relationships, 'Relationship')) {
     const id = relation.getAttribute('Id');
     if (!id || relations.has(id)) throw new Error('Relacionamento XLSX inválido ou duplicado.');
@@ -452,13 +475,13 @@ export async function readXlsxTables(file: File): Promise<WorkbookTable[]> {
     const relation = styleRelations[0];
     if (relation.getAttribute('TargetMode') === 'External') throw new Error('Relacionamento externo XLSX não é suportado.');
     const path = relationshipPath(relation.getAttribute('Target') || '');
-    dateStyleIndexes = readDateStyleIndexes(parseXml(await readXml(path), 'styleSheet'));
+    dateStyleIndexes = readDateStyleIndexes(parseXml(await readXml(path), 'styleSheet', limits, parser));
   }
   const dateContext: XlsxDateContext = { date1904: date1904Value === '1' || date1904Value === 'true', dateStyleIndexes };
   let shared: string[] | undefined;
   const getShared = async () => {
     if (!shared) shared = entries.has('xl/sharedStrings.xml')
-      ? nodes(parseXml(await readXml('xl/sharedStrings.xml'), 'sst'), 'si').map((item) => nodes(item, 't').map((part) => part.textContent || '').join(''))
+      ? nodes(parseXml(await readXml('xl/sharedStrings.xml'), 'sst', limits, parser), 'si').map((item) => nodes(item, 't').map((part) => part.textContent || '').join(''))
       : [];
     return shared;
   };
@@ -473,10 +496,18 @@ export async function readXlsxTables(file: File): Promise<WorkbookTable[]> {
     const path = relationshipPath(relation.getAttribute('Target') || '');
     if (sheetPaths.has(path)) throw new Error('Referência de aba XLSX duplicada.');
     sheetPaths.add(path);
-    const table = await readWorksheet(await readXml(path), getShared, sheet.getAttribute('name') || 'Planilha', totals, dateContext);
+    const table = await readWorksheet(await readXml(path), getShared, sheet.getAttribute('name') || 'Planilha', totals, dateContext, limits, parser);
     totals.cells += table.rows.length * (table.rows[0]?.length ?? 0);
     totals.rows += Math.max(0, table.rows.length - 1);
     tables.push(table);
   }
   return tables;
+}
+
+export function readXlsxTables(file: File): Promise<WorkbookTable[]> {
+  return readTables(file, IMPORT_LIMITS, nativeXml);
+}
+
+export function readAdvancedXlsxTables(file: File, parser: WorkbookXmlParser = nativeXml): Promise<WorkbookTable[]> {
+  return readTables(file, ADVANCED_XLSX_LIMITS, parser);
 }

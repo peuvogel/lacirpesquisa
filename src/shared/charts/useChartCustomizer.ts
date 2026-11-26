@@ -131,6 +131,7 @@ function applyAxisLabels(
 }
 
 export interface UseChartCustomizerOptions<T> {
+  enabled?: boolean;
   presets: ChartPreset<T>[];
   defaultPresetId: string;
   engineOutput: T;
@@ -160,6 +161,7 @@ export function useChartCustomizer<T>({
   defaultPresetId,
   engineOutput,
   annotations = [],
+  enabled = true,
 }: UseChartCustomizerOptions<T>): UseChartCustomizerResult<T> {
   const defaultPreset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
 
@@ -208,6 +210,7 @@ export function useChartCustomizer<T>({
   );
 
   const charts: BuiltChart<T>[] = useMemo(() => {
+    if (!enabled) return [];
     return presets.map((preset) => {
       const base = preset.buildChart(engineOutput);
       const controlled = applyChartCapabilities(
@@ -232,7 +235,7 @@ export function useChartCustomizer<T>({
         },
       };
     });
-  }, [presets, engineOutput, state.axisLabelsByPreset, state.annotationToggles, mergeCustomizerIntoOptions]);
+  }, [enabled, presets, engineOutput, state.axisLabelsByPreset, state.annotationToggles, mergeCustomizerIntoOptions]);
 
   const visibleCharts = useMemo(
     () => charts.filter((item) => state.visiblePresetIds[item.id] !== false),
@@ -240,12 +243,13 @@ export function useChartCustomizer<T>({
   );
 
   const chart: ChartProps = useMemo(() => {
+    if (!enabled) return { type: 'bar', data: { datasets: [] }, ariaLabel: 'Gráfico não selecionado' };
     const focused =
       visibleCharts.find((c) => c.id === state.chartTypePreset) ??
       visibleCharts[0] ??
       charts[0];
     return focused.chart;
-  }, [charts, visibleCharts, state.chartTypePreset]);
+  }, [enabled, charts, visibleCharts, state.chartTypePreset]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);

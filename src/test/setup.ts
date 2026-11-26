@@ -74,3 +74,16 @@ class IntersectionObserverStub implements IntersectionObserver {
 
 globalThis.IntersectionObserver =
   IntersectionObserverStub as unknown as typeof IntersectionObserver;
+
+// O painel padronizado de seleção (SelectMenu, sobre o Radix Select) usa
+// captura de ponteiro — API que o jsdom não tem. Stubs inertes. A rolagem até
+// o item ativo (scrollIntoView) NÃO entra aqui: há testes que dependem de ela
+// faltar; os helpers de src/test/selectMenu.ts a emprestam só com o painel aberto.
+const elementProto = Element.prototype as Element & {
+  hasPointerCapture?: (pointerId: number) => boolean;
+  setPointerCapture?: (pointerId: number) => void;
+  releasePointerCapture?: (pointerId: number) => void;
+};
+elementProto.hasPointerCapture ??= () => false;
+elementProto.setPointerCapture ??= () => {};
+elementProto.releasePointerCapture ??= () => {};

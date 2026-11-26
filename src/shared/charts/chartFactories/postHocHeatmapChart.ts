@@ -1,6 +1,6 @@
 import type { ChartData, ChartOptions } from 'chart.js';
 import { BASE_OPTS, mergeChartOptions } from '../chartTheme';
-import { fmtP } from '@/shared/format';
+import { fmtP, fmtPEq } from '@/shared/format';
 import type { PairwiseRow } from '@/shared/stats/statsEngine';
 
 function pAdjMatrix(groupOrder: string[], pairwise: PairwiseRow[]): (number | null)[][] {
@@ -80,7 +80,7 @@ export function buildPostHocHeatmapChartData(
             const raw = item.raw as { x: number; y: number };
             if (p === null || p === undefined) return 'Sem comparação';
             if (raw.x === raw.y) return 'Mesmo grupo (p = 1,0000)';
-            return `p ajustado = ${fmtP(p)}`;
+            return `p ajustado ${fmtPEq(p)}`;
           },
         },
       },

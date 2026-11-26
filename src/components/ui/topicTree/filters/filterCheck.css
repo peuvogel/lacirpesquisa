@@ -1,0 +1,89 @@
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check {
+    --fc-size: 16px;
+    --fc-idle-border: rgba(255, 255, 255, 0.2);
+    --fc-idle-fill: rgba(0, 0, 0, 0.4);
+    --fc-active: #ffffff;
+    --fc-active-border: #ffffff;
+    --fc-tick: #ffffff;
+    --fc-mark: #0a0a0e;
+    --fc-partial-fill: rgba(255, 255, 255, 0.12);
+    --fc-partial-border: rgba(255, 255, 255, 0.6);
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--fc-size);
+    height: var(--fc-size);
+    pointer-events: none;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check svg {
+    position: absolute;
+    display: block;
+    overflow: hidden;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check .fc-box {
+    left: 0;
+    top: 0;
+    height: var(--fc-size);
+    width: var(--fc-size);
+    color: var(--fc-active);
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check .fc-shape {
+    stroke-width: 1.5px;
+    stroke: var(--fc-idle-border);
+    fill: var(--fc-idle-fill);
+    transition: fill 0.25s linear, stroke 0.25s linear;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check .fc-tick {
+    stroke: var(--fc-mark);
+    stroke-dasharray: 20;
+    stroke-dashoffset: var(--fc-tick-offset, 20px);
+    transition: stroke-dashoffset var(--fc-tick-duration, 0.15s) var(--fc-tick-easing, ease);
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check[data-checked='true'] .fc-box {
+    --fc-tick-duration: 0.2s;
+    --fc-tick-easing: cubic-bezier(0, 0.45, 1, 0.5);
+    --fc-tick-offset: 0;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check[data-checked='true'] .fc-shape {
+    stroke: var(--fc-active-border);
+    fill: var(--fc-active);
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check[data-checked='mixed'] .fc-box {
+    --fc-tick-duration: 0.2s;
+    --fc-tick-easing: cubic-bezier(0, 0.45, 1, 0.5);
+    --fc-tick-offset: 0;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check[data-checked='mixed'] .fc-shape {
+    stroke: var(--fc-partial-border);
+    fill: var(--fc-partial-fill);
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check[data-checked='mixed'] .fc-tick {
+    stroke: #ffffff;
+}
+
+/* Quando a caixa de filtro é marcada com specular, o arco acende no hover do pai. */
+.group:hover .filter-check.mn-spec-arc,
+.mn-filter-toggle:hover .filter-check.mn-spec-arc {
+    --spec-shine: 1;
+}
+
+:where(.mn-topic-picker, .mn-topic-trigger, .mn-chart-editor) .filter-check.mn-spec-arc {
+    --spec-strength: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-check .fc-shape,
+    .filter-check .fc-tick {
+        transition-duration: 0ms !important;
+    }
+}

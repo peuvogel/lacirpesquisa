@@ -1,0 +1,14 @@
+{
+  "name": "maplibre-gl",
+  "version": "5.24.0",
+  "license": "BSD-3-Clause",
+  "main": "dist/maplibre-gl.js",
+  "types": "dist/maplibre-gl.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/maplibre-gl.d.ts",
+      "default": "./dist/maplibre-gl.js"
+    },
+    "./dist/maplibre-gl.css": "./dist/maplibre-gl.css"
+  }
+}

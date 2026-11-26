@@ -1,4 +1,4 @@
-import { fmtNumber, fmtP, fmtSigned } from '@/shared/format';
+import { fmtNumber, fmtP, fmtSigned, fmtPEq } from '@/shared/format';
 import { classifyEffect, type TStudentResult } from './tStudentEngine';
 
 function stripHtml(value: string): string {
@@ -24,7 +24,7 @@ export function buildTStudentInterpretation(
     : `Não se observou diferença estatisticamente significativa entre as médias de ${labels[0]} e ${labels[1]}. Ainda assim, ${higherGroup} apresentou média numericamente maior, com diferença média de ${fmtNumber(diffAbs, 2)} unidades.`;
 
   const bullets = [
-    `Resultado principal (${comparisonKind}): t = ${fmtNumber(result.t, 3)}, gl = ${fmtNumber(result.df, 2)}, p = ${fmtP(result.p)}.`,
+    `Resultado principal (${comparisonKind}): t = ${fmtNumber(result.t, 3)}, gl = ${fmtNumber(result.df, 2)}, p ${fmtPEq(result.p)}.`,
     `Tamanho de efeito: ${effectClass}. Em termos práticos, isso indica uma magnitude ${effectClass} da diferença.`,
     `Grupo com maior média: ${higherGroup}.`,
     `Diferença observada: ${fmtSigned(result.diff, 2)} unidades.`,

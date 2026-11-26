@@ -1,0 +1,66 @@
+/* Coletor de variáveis: avisos de campo faltando ao tentar gerar o comando. */
+
+/* Campo que falta: contorno vermelho que pulsa duas vezes e some. */
+.lacir-campo-erro {
+  border-radius: 1rem;
+  animation: lacir-campo-erro 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lacir-campo-erro {
+  0%, 30%, 60% { box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.95), 0 0 0 6px rgba(248, 113, 113, 0.18); background-color: rgba(248, 113, 113, 0.07); }
+  15%, 45% { box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.55), 0 0 0 10px rgba(248, 113, 113, 0.06); background-color: rgba(248, 113, 113, 0.03); }
+  100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); background-color: transparent; }
+}
+
+/* Período com variável que não cobre tudo: o mesmo pulso do erro, em amarelo (parte sem dados). */
+.lacir-campo-alerta {
+  border-radius: 1rem;
+  animation: lacir-campo-alerta 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lacir-campo-alerta {
+  0%, 30%, 60% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 0 6px rgba(251, 191, 36, 0.18); background-color: rgba(251, 191, 36, 0.07); }
+  15%, 45% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 0 0 10px rgba(251, 191, 36, 0.06); background-color: rgba(251, 191, 36, 0.03); }
+  100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); background-color: transparent; }
+}
+
+/* Botão que treme quando ainda falta algo. */
+.lacir-tremer {
+  animation: lacir-tremer 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes lacir-tremer {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lacir-tremer { animation: none; }
+  .lacir-campo-erro { animation-duration: 0.01s; box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.95); }
+}
+
+/* Chegada de uma variável pela busca: o chip (ou a caixa) que acabou de ser marcado quica com um contorno claro que
+   se apaga, o mesmo quique das linhas do passo 1 (diseasePanel.css). */
+.lacir-chegou {
+  animation: lacir-chegou 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lacir-chegou {
+  0% { transform: scale(0.97); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 18px rgba(255, 255, 255, 0.28); }
+  40% { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 14px rgba(255, 255, 255, 0.18); }
+  100% { transform: scale(1); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0), 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+/* Caixa da grade de campos (formato da saída): o nome brilha como o item revelado na árvore. */
+.lacir-chegou-caixa > span:nth-child(2) {
+  animation: mn-tree-reveal 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lacir-chegou,
+  .lacir-chegou-caixa > span:nth-child(2) {
+    animation: none;
+  }
+}

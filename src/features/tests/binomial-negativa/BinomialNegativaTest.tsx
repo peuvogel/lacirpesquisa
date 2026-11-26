@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { AssumptionNudgeInfo } from '@/features/tests/shared/AssumptionNudgeInfo';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
@@ -8,6 +9,7 @@ import { FlowSteps, type FlowStep } from '@/shared/flow/FlowSteps';
 import { useStatisticsSession } from '@/shared/session/StatisticsSessionProvider';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
 import { TabularInputPanel } from '@/routes/estatistica/TabularInputPanel';
+import { AnalysisResultBoundary } from '@/routes/estatistica/AnalysisErrorBoundary';
 import {
   BinomialNegativaConfigPanel,
   BinomialNegativaValidationAlert,
@@ -153,13 +155,13 @@ export function BinomialNegativaTest({ handoffRecognizedColumns }: BinomialNegat
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(
@@ -171,52 +173,36 @@ export function BinomialNegativaTest({ handoffRecognizedColumns }: BinomialNegat
     [loadedInput, confirmedDataset],
   );
 
-  const resultsContent = useMemo(() => {
+  function renderResults() {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const alphaNumber = alpha;
-    const typeErrors = validateColumnTypes(
-      confirmedDataset.headers,
-      confirmedDataset.rows,
-      confirmedDataset.recognizedColumns,
-    );
-    if (typeErrors.length) {
-      return <BinomialNegativaValidationAlert message={typeErrors[0]} />;
-    }
+    return <BasicAnalysisRunner testId="binomial-negativa" input={confirmedDataset} options={{}} alpha={alpha}>
+      {({ dataset, result, engineOutput }) => {
+        const alphaNumber = alpha;
+        const metrics = buildMetrics(result, dataset);
+        const interpretation = buildBinomialNegativaInterpretation(engineOutput, alphaNumber);
 
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-    });
-    const validationErrors = validateDataset(dataset);
-    if (validationErrors.length) {
-      return <BinomialNegativaValidationAlert message={validationErrors[0]} />;
-    }
-
-    const result = runAnalysis(dataset);
-    const engineOutput = toEngineOutput(dataset, result);
-    const metrics = buildMetrics(result, dataset);
-    const interpretation = buildBinomialNegativaInterpretation(engineOutput, alphaNumber);
-
-    return (
-      <>
-        <ResultsPanelWithCustomizer
-          title="Resultados"
-          titleInfo={<AssumptionNudgeInfo nudges={engineOutput.nudges} />}
-          metrics={metrics}
-          engineOutput={engineOutput}
-          presets={binomialNegativaChartPresets}
-          defaultPresetId={getDefaultBinomialNegativaChartPreset()}
-          preferenceScopeId="binomial-negativa"
-          annotations={BINOMIAL_NEGATIVA_CHART_ANNOTATIONS}
-          interpretation={interpretation}
-          exportFilename="binomial-negativa-lacirstat.png"
-          actions={<ClearDataButton onCleared={handleClearData} />}
-        />
-      </>
-    );
-  }, [confirmedDataset, loadedInput, alpha]);
+        return (
+          <>
+            <ResultsPanelWithCustomizer
+              title="Resultados"
+              titleInfo={<AssumptionNudgeInfo nudges={engineOutput.nudges} />}
+              metrics={metrics}
+              alpha={alpha}
+            engineOutput={engineOutput}
+              presets={binomialNegativaChartPresets}
+              defaultPresetId={getDefaultBinomialNegativaChartPreset()}
+              preferenceScopeId="binomial-negativa"
+              annotations={BINOMIAL_NEGATIVA_CHART_ANNOTATIONS}
+              interpretation={interpretation}
+              exportFilename="binomial-negativa-lacirstat.png"
+              actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+            />
+          </>
+        );
+      }}
+    </BasicAnalysisRunner>;
+  }
 
   return (
     <FlowSteps
@@ -228,7 +214,7 @@ export function BinomialNegativaTest({ handoffRecognizedColumns }: BinomialNegat
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -240,6 +226,7 @@ export function BinomialNegativaTest({ handoffRecognizedColumns }: BinomialNegat
       configurar={
         loadedInput ? (
           <BinomialNegativaConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             alpha={alpha}
             onAlphaChange={setAlpha}
@@ -256,11 +243,14 @@ export function BinomialNegativaTest({ handoffRecognizedColumns }: BinomialNegat
         )
       }
       resultados={
-        resultsContent ?? (
-          <p className="text-sm text-muted-foreground">
-            Confirme a tabela em Configurar para ver métricas, avisos de pressupostos e gráficos.
-          </p>
-        )
+        <AnalysisResultBoundary
+          resetKey="binomial-negativa"
+          render={() => renderResults() ?? (
+            <p className="text-sm text-muted-foreground">
+              Confirme a tabela em Configurar para ver métricas, avisos de pressupostos e gráficos.
+            </p>
+          )}
+        />
       }
     />
   );

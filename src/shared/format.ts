@@ -23,6 +23,12 @@ export function fmtP(value: number): string {
   });
 }
 
+/** p-valor com o sinal certo para texto corrido: "< 0,001" ou "= 0,0123" (evita "p = < 0,001"). */
+export function fmtPEq(value: number): string {
+  const texto = fmtP(value);
+  return texto.startsWith('<') || texto === MISSING ? texto : `= ${texto}`;
+}
+
 export function fmtSigned(value: number, digits = 3): string {
   if (!Number.isFinite(value)) return MISSING;
   const sign = value > 0 ? '+' : '';

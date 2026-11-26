@@ -45,3 +45,24 @@ describe('AnalysisErrorBoundary', () => {
     expect(screen.getByRole('textbox', { name: 'Dados' })).toHaveValue('grupo;valor\nA;1');
   });
 });
+
+describe('saída quando o mesmo erro volta', () => {
+  it('"Limpar dados e recomeçar" apaga os dados e tenta o módulo de novo', async () => {
+    const { render: renderizar, screen: tela } = await import('@testing-library/react');
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const { AnalysisErrorBoundary } = await import('./AnalysisErrorBoundary');
+    let quebrar = true;
+    function Modulo() {
+      if (quebrar) throw new Error('quebrou');
+      return <p>módulo ok</p>;
+    }
+    const limpar = vi.fn(() => { quebrar = false; });
+    const errosDoConsole = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderizar(<AnalysisErrorBoundary resetKey="t" onClearData={limpar}><Modulo /></AnalysisErrorBoundary>);
+    expect(tela.getByText(/se o erro voltar, limpe os dados e recomece/)).toBeInTheDocument();
+    await userEvent.setup().click(tela.getByRole('button', { name: 'Limpar dados e recomeçar' }));
+    expect(limpar).toHaveBeenCalledTimes(1);
+    expect(tela.getByText('módulo ok')).toBeInTheDocument();
+    errosDoConsole.mockRestore();
+  });
+});

@@ -7,7 +7,7 @@ import {
 import { buildBoxPlotChartData } from '@/shared/charts/chartFactories/boxPlotChart';
 import { buildPairedComparisonChartData } from '@/shared/charts/chartFactories/pairedComparisonChart';
 import { CHART_FONT_FAMILY, mergeChartOptions } from '@/shared/charts/chartTheme';
-import { fmtNumber, fmtP, fmtSigned } from '@/shared/format';
+import { fmtNumber, fmtP, fmtSigned, fmtPEq } from '@/shared/format';
 import { CHART_PRESET_LABELS, T_STUDENT_ANNOTATIONS, type TStudentMode } from './tStudentConfig';
 import type { TStudentEngineOutput } from './tStudentEngine';
 
@@ -102,7 +102,7 @@ export function buildTStudentChartPresets(
                     type: 'label',
                     xValue: result.diff,
                     yValue: 0,
-                    content: `p = ${fmtP(result.p)}`,
+                    content: `p ${fmtPEq(result.p)}`,
                     color: '#334155',
                     backgroundColor: 'rgba(255,255,255,0.9)',
                     borderRadius: 4,
@@ -151,7 +151,7 @@ export function buildTStudentChartPresets(
               annotation: {
                 annotations: {
                   showPValue: pValueAnnotation(
-                    `p = ${fmtP(result.p)}`,
+                    `p ${fmtPEq(result.p)}`,
                     0.5,
                     peak,
                   ),
@@ -197,7 +197,7 @@ export function buildTStudentChartPresets(
                 annotations: {
                   ...meanValueAnnotations(means, [labels[0], labels[1]]),
                   showPValue: pValueAnnotation(
-                    `p = ${fmtP(result.p)}`,
+                    `p ${fmtPEq(result.p)}`,
                     0.5,
                     peak,
                   ),

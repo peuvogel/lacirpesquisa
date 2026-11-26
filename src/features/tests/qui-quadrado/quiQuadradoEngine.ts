@@ -1,4 +1,5 @@
 import type { AssumptionNudge } from '@/features/tests/shared/assumptionNudges';
+import { profileUfColumn, ufCategory } from '@/geo/brazilianUf';
 import { fmtNumber, fmtP } from '@/shared/format';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import {
@@ -51,7 +52,7 @@ function isNumericOnlyColumn(values: string[]): boolean {
 }
 
 /**
- * Builds a contingency table from two categorical columns — string coercion only.
+ * Builds a contingency table from categorical values. Recognized UF aliases share one level.
  */
 export function buildDatasetFromConfirmed(input: BuildDatasetInput): QuiQuadradoBuiltDataset {
   const { headers, rows, recognizedColumns } = input;
@@ -74,11 +75,13 @@ export function buildDatasetFromConfirmed(input: BuildDatasetInput): QuiQuadrado
   const colLabels: string[] = [];
   const rowIndexByLabel = new Map<string, number>();
   const colIndexByLabel = new Map<string, number>();
+  const geographyA = profileUfColumn(columnHeaders[0], rows, indexA);
+  const geographyB = profileUfColumn(columnHeaders[1], rows, indexB);
   let categoryLimitExceeded = false;
 
   for (const row of rows) {
-    const valueA = String(row[indexA] ?? '').trim();
-    const valueB = String(row[indexB] ?? '').trim();
+    const valueA = ufCategory(String(row[indexA] ?? ''), geographyA);
+    const valueB = ufCategory(String(row[indexB] ?? ''), geographyB);
     if (valueA && valueB) {
       if (!rowIndexByLabel.has(valueA)) {
         rowIndexByLabel.set(valueA, rowLabels.length);
@@ -194,13 +197,13 @@ export function validateColumnTypes(
   }
 
   const categoricalIndexes = new Set(explicitlyCategoricalIndexes);
-  if (isNumericOnlyColumn(valuesA) && !categoricalIndexes.has(indexA)) {
+  if (isNumericOnlyColumn(valuesA) && !categoricalIndexes.has(indexA) && !profileUfColumn(headers[indexA] ?? '', rows, indexA)?.matched) {
     errors.push(
       `A coluna "${headers[indexA] || 'categoria_a'}" parece numérica. Use categorias em texto (ex.: sim/não, A/B/C).`,
     );
   }
 
-  if (isNumericOnlyColumn(valuesB) && !categoricalIndexes.has(indexB)) {
+  if (isNumericOnlyColumn(valuesB) && !categoricalIndexes.has(indexB) && !profileUfColumn(headers[indexB] ?? '', rows, indexB)?.matched) {
     errors.push(
       `A coluna "${headers[indexB] || 'categoria_b'}" parece numérica. Use categorias em texto (ex.: sim/não, A/B/C).`,
     );
@@ -238,7 +241,7 @@ export function buildMetrics(
     {
       label: 'p-valor',
       helpKey: 'p-valor',
-      value: fmtP(result.p),
+      value: fmtP(result.p), pValue: result.p,
       hint: `χ² = ${fmtNumber(result.chi2, 3)} · gl = ${result.df}`,
     },
     {

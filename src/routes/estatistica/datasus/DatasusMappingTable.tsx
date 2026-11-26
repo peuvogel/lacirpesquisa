@@ -1,6 +1,7 @@
 import { DATASUS_COLUMN_ROLES } from '@/shared/data-input/useDatasusWizard';
 import type { DatasusSource } from '@/shared/data-input/types';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 const monoStyle = {
   fontFamily: 'var(--font-mono)',
   fontSize: 'var(--text-data)',
@@ -47,7 +48,7 @@ export function DatasusMappingTable({ source, onRoleChange }: DatasusMappingTabl
                   <label className="sr-only" htmlFor={`role-${source.id}-${profile.index}`}>
                     Papel da coluna {profile.header}
                   </label>
-                  <select
+                  <SelectMenu
                     id={`role-${source.id}-${profile.index}`}
                     aria-label={`Papel da coluna ${profile.header}`}
                     value={mapped.role}
@@ -59,7 +60,7 @@ export function DatasusMappingTable({ source, onRoleChange }: DatasusMappingTabl
                         {option.label}
                       </option>
                     ))}
-                  </select>
+                  </SelectMenu>
                 </td>
               </tr>
             );

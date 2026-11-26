@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
 import { ResultsPanelWithCustomizer } from '@/shared/charts/ResultsPanelWithCustomizer';
@@ -7,6 +8,7 @@ import { FlowSteps, type FlowStep } from '@/shared/flow/FlowSteps';
 import { useStatisticsSession } from '@/shared/session/StatisticsSessionProvider';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
 import { TabularInputPanel } from '@/routes/estatistica/TabularInputPanel';
+import { AnalysisResultBoundary } from '@/routes/estatistica/AnalysisErrorBoundary';
 import {
   TStudentConfigPanel,
   TStudentValidationAlert,
@@ -152,13 +154,13 @@ export function TStudentTest() {
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(
@@ -170,41 +172,33 @@ export function TStudentTest() {
     [loadedInput, confirmedDataset],
   );
 
-  const resultsContent = useMemo(() => {
+  function renderResults() {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const alphaNumber = alpha;
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-      mode,
-    });
-    const validationErrors = validateSampleSize(mode, dataset);
-    if (validationErrors.length) {
-      return <TStudentValidationAlert message={validationErrors[0]!} />;
-    }
+    return <BasicAnalysisRunner testId="t-student" input={confirmedDataset} options={{ mode }} alpha={alpha}>
+      {({ dataset, result, engineOutput }) => {
+        const alphaNumber = alpha;
+        const metrics = buildMetrics(engineOutput.result, engineOutput.labels);
+        const interpretation = buildTStudentInterpretation(engineOutput.result, alphaNumber, engineOutput.labels);
 
-    const result = runAnalysis(mode, dataset);
-    const engineOutput = toEngineOutput(dataset, result);
-    const metrics = buildMetrics(engineOutput.result, engineOutput.labels);
-    const interpretation = buildTStudentInterpretation(engineOutput.result, alphaNumber, engineOutput.labels);
-
-    return (
-      <ResultsPanelWithCustomizer
-        title="Resultados"
-        metrics={metrics}
-        engineOutput={engineOutput}
-        presets={buildTStudentChartPresets(mode)}
-        defaultPresetId={getDefaultTStudentChartPreset(mode, engineOutput.result, engineOutput.labels)}
-        preferenceScopeId={`t-student-${mode}`}
-        annotations={T_STUDENT_CHART_ANNOTATIONS}
-        interpretation={interpretation}
-        exportFilename="t-student-lacirstat.png"
-        actions={<ClearDataButton onCleared={handleClearData} />}
-      />
-    );
-  }, [confirmedDataset, loadedInput, mode, alpha]);
+        return (
+          <ResultsPanelWithCustomizer
+            title="Resultados"
+            metrics={metrics}
+            alpha={alpha}
+            engineOutput={engineOutput}
+            presets={buildTStudentChartPresets(mode)}
+            defaultPresetId={getDefaultTStudentChartPreset(mode, engineOutput.result, engineOutput.labels)}
+            preferenceScopeId={`t-student-${mode}`}
+            annotations={T_STUDENT_CHART_ANNOTATIONS}
+            interpretation={interpretation}
+            exportFilename="t-student-lacirstat.png"
+            actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+          />
+        );
+      }}
+    </BasicAnalysisRunner>;
+  }
 
   return (
     <FlowSteps
@@ -216,7 +210,7 @@ export function TStudentTest() {
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -228,6 +222,7 @@ export function TStudentTest() {
       configurar={
         loadedInput ? (
           <TStudentConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             mode={mode}
             onModeChange={handleModeChange}
@@ -246,11 +241,14 @@ export function TStudentTest() {
         )
       }
       resultados={
-        resultsContent ?? (
-          <p className="text-sm text-muted-foreground">
-            Confirme a tabela para ver métricas, gráfico e interpretação.
-          </p>
-        )
+        <AnalysisResultBoundary
+          resetKey="t-student"
+          render={() => renderResults() ?? (
+            <p className="text-sm text-muted-foreground">
+              Confirme a tabela para ver métricas, gráfico e interpretação.
+            </p>
+          )}
+        />
       }
     />
   );

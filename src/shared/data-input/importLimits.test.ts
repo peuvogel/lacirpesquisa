@@ -28,4 +28,11 @@ describe('import resource boundaries', () => {
     expect(() => validateXmlElementLimit(21, profile)).not.toThrow();
     expect(() => validateXmlElementLimit(22, profile)).toThrow(/estrutura XML.*21.*elementos/i);
   });
+
+  it('allows large clinical/DATASUS tables above 200k cells up to 3M cells with grammatical error messages', () => {
+    expect(() => validateTableSize(10_000, 30)).not.toThrow();
+    expect(() => validateTableSize(100_000, 30)).toThrow(
+      /^A tabela excede o limite de 3\.000\.000 células \(incluindo cabeçalho e preenchimento\)\.$/,
+    );
+  });
 });

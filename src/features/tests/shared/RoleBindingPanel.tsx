@@ -7,10 +7,14 @@ import { isSupportedTemporalToken } from '@/shared/data-input/temporalPeriods';
 import {
   clearTableRoleBindings,
   enabledRowEntries,
+  enabledRows,
   setTableRoleBinding,
   type TableDocument,
 } from '@/shared/data-input/tableDocument';
+import { incompatibleTwoLevelColumns, twoLevelRule } from '@/shared/data-input/binaryColumns';
 import type { TabularInputOptions } from '@/shared/data-input/types';
+import { ChoicePoll } from '@/components/ui/ChoicePoll';
+import { SelectMenu } from '@/components/ui/select-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { roleExample, roleHelp, roleLabel } from './roleHelp';
 
@@ -25,7 +29,9 @@ function roleValueIsCompatible(
   temporalKeys: readonly string[],
 ): boolean {
   const trimmed = value.trim();
-  if (!trimmed) return false;
+  // Engines intentionally omit blank cells (for example, independent Welch
+  // samples may have unequal lengths), so absence is not a type mismatch.
+  if (!trimmed) return true;
   if (temporalKeys.includes(role)) return isSupportedTemporalToken(trimmed);
   if (numericKeys.includes(role)) return parseNumber(trimmed) !== null;
   return true;
@@ -67,6 +73,21 @@ export function RoleBindingPanel({
     [document, tabularOptions, testId],
   );
 
+  // Papéis que só aceitam dois valores (desfecho binário, dois grupos): as
+  // colunas importadas que não servem ficam bloqueadas, com o motivo.
+  const incompatibleByRole = useMemo(() => {
+    const result = new Map<string, Map<number, string>>();
+    if (!document || !tabularOptions) return result;
+    let rows: string[][] | undefined;
+    bindingKeys.forEach((role) => {
+      const rule = twoLevelRule(tabularOptions, role);
+      if (!rule) return;
+      rows ??= enabledRows(document);
+      result.set(role, incompatibleTwoLevelColumns(rows, document.columns.length, rule));
+    });
+    return result;
+  }, [bindingKeys, document, tabularOptions]);
+
   if (!bindingKeys.length || !document || !testId) return null;
 
   const requiredBindingKeys = new Set(tabularOptions?.requiredKeys ?? []);
@@ -92,7 +113,7 @@ export function RoleBindingPanel({
   return (
     <section
       aria-label="Vinculações para esta análise"
-      className="rounded-lg border border-border p-3"
+      className="border-t border-border/60 pt-4 lg:border-t-0 lg:border-l lg:border-border/60 lg:pl-6 lg:pt-0"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -171,7 +192,9 @@ export function RoleBindingPanel({
               temporalKeys,
             )
           ));
-          const incompatibleRole = !missingRequiredRole && (explicitlyWrongType || hasIncompatibleValue);
+          const incompatibleColumns = incompatibleByRole.get(role);
+          const twoLevelProblem = selectedIndex === undefined ? undefined : incompatibleColumns?.get(selectedIndex);
+          const incompatibleRole = !missingRequiredRole && (explicitlyWrongType || hasIncompatibleValue || !!twoLevelProblem);
           const invalidRole = missingRequiredRole || incompatibleRole;
           const selectedId = selectedIndex === undefined
             ? ''
@@ -184,38 +207,85 @@ export function RoleBindingPanel({
                 : document.columns.findIndex((column) => column.id === columnId))
               .filter((index): index is number => index !== undefined && index >= 0),
           );
+          const selectId = `${errorIdPrefix}-${role}-select`;
           return (
-            <label key={role} className="flex flex-col gap-1 text-xs font-bold text-foreground">
-              <span>
+            <div key={role} className="flex flex-col gap-1.5 text-xs font-bold text-foreground">
+              <label htmlFor={selectId}>
                 {roleLabel(role)}
                 {requiredBindingKeys.has(role) ? ' (obrigatório)' : ' (opcional)'}
-              </span>
-              <select
+              </label>
+              <SelectMenu
+                id={selectId}
                 aria-label={`Vincular ${roleLabel(role)}`}
                 aria-invalid={invalidRole || undefined}
                 aria-describedby={invalidRole ? errorId : undefined}
                 value={selectedId}
                 onChange={(event) => handleBindingChange(role, event.target.value)}
-                className="rounded-md border border-border bg-background px-2 py-1.5 text-sm font-normal"
+                className={
+                  invalidRole
+                    ? 'h-auto rounded-md border border-destructive/80 bg-background px-2 py-1.5 text-sm font-normal ring-1 ring-destructive/30'
+                    : 'h-auto rounded-md border border-border bg-background px-2 py-1.5 text-sm font-normal'
+                }
               >
                 <option value="">Não selecionada</option>
                 {headers.map((header, index) => {
                   const id = document.columns[index]?.id ?? String(index);
+                  const reason = incompatibleColumns?.get(index);
                   return (
-                    <option key={id} value={id} disabled={usedIndexes.has(index)}>
-                      {columnLabel(header, index)}
+                    <option key={id} value={id} disabled={usedIndexes.has(index) || !!reason}>
+                      {reason ? `${columnLabel(header, index)} — ${reason}` : columnLabel(header, index)}
                     </option>
                   );
                 })}
-              </select>
+              </SelectMenu>
+              {document.columns.length > 0 && document.columns.length <= 10 && (
+                <ChoicePoll.Root
+                  value={selectedId}
+                  onValueChange={(next) => {
+                    const nextId = Array.isArray(next) ? (next[0] ?? '') : next;
+                    handleBindingChange(role, nextId);
+                  }}
+                  className="gap-1 font-normal"
+                >
+                  <ChoicePoll.Options
+                    aria-label={`Escolha rápida de ${roleLabel(role)}`}
+                    className="grid content-start gap-1.5 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]"
+                  >
+                    {headers.map((header, index) => {
+                      const colId = document.columns[index]?.id ?? String(index);
+                      const isUsedElsewhere = usedIndexes.has(index);
+                      const reason = incompatibleColumns?.get(index);
+                      const displayLabel = header || `Coluna ${index + 1}`;
+                      return (
+                        <ChoicePoll.Option
+                          key={colId}
+                          value={colId}
+                          disabled={isUsedElsewhere || !!reason}
+                          title={reason ? `${displayLabel}: ${reason}` : displayLabel}
+                          className="min-w-0 items-start rounded-lg px-2.5 py-2"
+                        >
+                          <ChoicePoll.Indicator className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <ChoicePoll.Label className="block break-words line-clamp-2 text-xs leading-snug">
+                            {displayLabel}
+                          </ChoicePoll.Label>
+                        </ChoicePoll.Option>
+                      );
+                    })}
+                  </ChoicePoll.Options>
+                </ChoicePoll.Root>
+              )}
               {invalidRole ? (
-                <span id={errorId} role="alert" className="font-normal text-destructive">
+                <span id={errorId} role="alert" className="lacir-field-enter font-normal text-destructive">
                   {missingRequiredRole
                     ? `Selecione uma coluna para ${roleLabel(role).toLocaleLowerCase('pt-BR')}.`
+                    : twoLevelProblem
+                    ? `A coluna vinculada a ${roleLabel(role).toLocaleLowerCase('pt-BR')} não serve: ${twoLevelProblem}. Escolha uma coluna com exatamente dois valores${twoLevelRule(tabularOptions, role) === 'binary' ? ' (0/1 ou dois rótulos)' : ''}.`
+                    : explicitlyWrongType && !hasIncompatibleValue
+                    ? `A coluna vinculada a ${roleLabel(role).toLocaleLowerCase('pt-BR')} está marcada com tipo incompatível (exige valores incompatíveis com o tipo atual).`
                     : `A coluna vinculada a ${roleLabel(role).toLocaleLowerCase('pt-BR')} tem valores incompatíveis.`}
                 </span>
               ) : null}
-            </label>
+            </div>
           );
         })}
       </div>

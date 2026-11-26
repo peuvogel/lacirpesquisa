@@ -1,0 +1,158 @@
+.mn-chart-editor {
+  color-scheme: dark;
+  background: #0a0a0e;
+  color: rgb(255 255 255 / 88%);
+  border-color: rgb(255 255 255 / 8%);
+  border-radius: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.mn-chart-editor :where(.mn-chart-editor-header, .mn-chart-editor-footer) {
+  background: transparent;
+  border-color: rgb(255 255 255 / 7%);
+}
+.mn-chart-editor .lacir-figure-editor-tabs {
+  margin: 12px 12px 0;
+  padding: 4px;
+  gap: 3px;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 3%);
+}
+.mn-chart-editor .lacir-figure-editor-tabs button {
+  min-height: 40px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: rgb(255 255 255 / 45%);
+  font-size: 11px;
+  transition: background 160ms, color 160ms;
+}
+.mn-chart-editor .lacir-figure-editor-tabs button:hover { color: rgb(255 255 255 / 80%); }
+.mn-chart-editor .lacir-figure-editor-tabs button[aria-pressed='true'] {
+  color: #fff;
+  background: rgb(255 255 255 / 7%);
+  border-color: rgb(255 255 255 / 9%);
+}
+.mn-chart-editor :where(input:not([type='checkbox'], [type='color'], [type='range']), select, [data-slot='select-trigger']) {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 14px;
+  padding: 9px 11px;
+  background: rgb(0 0 0 / 40%);
+  color: rgb(255 255 255 / 88%);
+  font-size: 13px;
+  box-shadow: none;
+}
+.mn-chart-editor :where(input, select, button):focus-visible {
+  outline: 2px solid rgb(255 255 255 / 30%);
+  outline-offset: 2px;
+}
+.mn-chart-editor :where(label, legend) { color: rgb(255 255 255 / 55%); font-size: 11px; }
+.mn-chart-editor :where(fieldset, .lacir-guide-editor__item) {
+  border-color: rgb(255 255 255 / 8%);
+  border-radius: 16px;
+  background: transparent;
+}
+.mn-chart-editor .lacir-guide-editor { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.mn-chart-editor .lacir-guide-editor > legend { padding: 0 0 10px; }
+.mn-chart-editor .lacir-guide-editor__item { padding: 12px; background: rgb(255 255 255 / 2%); }
+.mn-chart-editor .lacir-guide-editor__add button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 12px;
+  color: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 4%);
+  font-size: 12px;
+}
+.mn-chart-editor .lacir-guide-editor__add { margin-bottom: 14px; }
+.mn-chart-editor .lacir-guide-editor__draft { display: grid; gap: 12px; padding: 14px; margin-bottom: 16px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; background: rgb(255 255 255 / 3%); }
+.mn-chart-editor .lacir-guide-editor__draft > p:first-child { font-size: 13px; font-weight: 500; color: #fff; }
+.mn-chart-editor .lacir-guide-editor__draft > p[role='status'] { font-size: 11px; line-height: 1.5; color: rgb(255 255 255 / 55%); }
+.mn-chart-editor .lacir-guide-editor__draft-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.mn-chart-editor .lacir-guide-editor__draft-actions button { min-height: 36px; padding: 8px 12px; border-radius: 11px; font-size: 12px; color: rgb(255 255 255 / 55%); }
+.mn-chart-editor .lacir-guide-editor__draft-actions button:last-child { background: #fff; color: #0a0a0e; }
+.mn-chart-editor .lacir-guide-editor__draft-actions button:disabled { opacity: .35; cursor: default; }
+.mn-chart-editor .lacir-guide-editor__empty { padding: 14px 0 0; text-align: center; }
+.mn-chart-editor details.lacir-guide-editor__item { padding: 0; overflow: hidden; }
+.mn-chart-editor .lacir-guide-editor__item { min-width: 0; }
+.mn-chart-editor .lacir-guide-editor__item summary { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 12px; list-style: none; cursor: pointer; }
+.mn-chart-editor .lacir-guide-editor__item summary::-webkit-details-marker { display: none; }
+.mn-chart-editor .lacir-guide-editor__item summary > i { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+.mn-chart-editor .lacir-guide-editor__item summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.mn-chart-editor .lacir-guide-editor__item summary small { display: block; margin-top: 3px; color: rgb(255 255 255 / 40%); font-size: 10px; }
+.mn-chart-editor .lacir-guide-editor__item summary > svg { flex: none; color: rgb(255 255 255 / 40%); transition: transform 160ms; }
+.mn-chart-editor .lacir-guide-editor__item[open] summary > svg { transform: rotate(180deg); }
+.mn-chart-editor .lacir-guide-editor__fields { padding: 0 12px 14px; }
+.mn-chart-editor .mn-chart-editor-list-row {
+  min-height: 44px;
+  padding: 3px 4px;
+  border-radius: 12px;
+  transition: background 160ms;
+}
+.mn-chart-editor .mn-chart-editor-list-row:hover { background: rgb(255 255 255 / 3%); }
+.mn-chart-editor .mn-chart-editor-list-row input {
+  min-height: 36px;
+  height: 36px;
+  padding: 6px 8px;
+  border-color: transparent;
+  background: transparent;
+  border-radius: 9px;
+}
+.mn-chart-editor .mn-chart-editor-list-row input:focus { border-color: rgb(255 255 255 / 18%); background: rgb(0 0 0 / 30%); }
+.mn-chart-editor input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 20%);
+  border-radius: 4.5px;
+  background: rgb(0 0 0 / 40%);
+  cursor: pointer;
+  transition: background 180ms, border-color 180ms;
+}
+.mn-chart-editor input[type='checkbox']:checked {
+  border-color: #fff;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8 2.5 2.5L12 5' fill='none' stroke='%230a0a0e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.mn-chart-editor [role='switch'][data-state='checked'] { background: #fff; }
+.mn-chart-editor [role='switch'][data-state='checked'] > span { background: #0a0a0e; }
+.mn-chart-editor .mn-chart-editor-footer button { min-height: 36px; border-radius: 12px; font-size: 12px; }
+.mn-chart-editor .mn-chart-editor-done { background: #fff; color: #0a0a0e; padding-inline: 18px; }
+.mn-chart-editor .mn-chart-editor-done:hover { background: #e4e4e7; }
+.mn-chart-editor :where(.lacir-chart-edit-body, .mn-chart-editor-list) { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 16%) transparent; }
+.mn-chart-editor .mn-chart-section { border: 0; padding: 0 0 16px; border-bottom: 1px solid rgb(255 255 255 / 7%); border-radius: 0; }
+.mn-chart-editor .mn-chart-section > legend { padding: 0 0 12px; color: rgb(255 255 255 / 85%); font-size: 12px; font-weight: 500; }
+.mn-chart-editor .mn-chart-number { padding: 4px 0 8px; background: transparent; border: 0; }
+.mn-chart-editor .mn-chart-number__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mn-chart-editor .mn-chart-number__heading > label { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: rgb(255 255 255 / 65%); }
+.mn-chart-editor .mn-chart-number__value { display: flex; align-items: center; gap: 4px; flex: none; padding: 3px 8px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 9px; background: rgb(255 255 255 / 3%); }
+.mn-chart-editor .mn-chart-number__value input { width: 38px; min-height: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #fff; font-size: 12px; text-align: right; }
+.mn-chart-editor .mn-chart-number__value > span { color: rgb(255 255 255 / 40%); font-size: 11px; }
+.mn-chart-editor .mn-chart-number > input[type='range'] { appearance: none; display: block; width: 100%; height: 3px; min-height: 3px; padding: 0; margin: 12px 0 6px; border: 0; border-radius: 99px; cursor: pointer; }
+.mn-chart-editor .mn-chart-number-group { display: grid; gap: 12px; margin-top: 6px; }
+.mn-chart-editor .mn-chart-toggle { display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 5px 0; font-size: 12px; line-height: 1.5; color: rgb(255 255 255 / 70%); cursor: pointer; }
+.mn-chart-editor .mn-chart-toggle input { margin: 0; }
+.mn-chart-number-group { display: grid; gap: 20px; padding-top: 12px; }
+.mn-chart-number { min-width: 0; display: grid; gap: 12px; }
+.mn-chart-number__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mn-chart-editor .mn-chart-number__heading > label { display: block; flex: 1; min-width: 0; color: rgb(255 255 255 / 65%); font-size: 12px; line-height: 1.4; }
+.mn-chart-number__value { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 0 8px; min-height: 32px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 9px; background: rgb(0 0 0 / 25%); }
+.mn-chart-editor .mn-chart-number__value input { width: 42px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; color: #e4e4e7; }
+.mn-chart-number__value span { font-size: 11px; color: rgb(255 255 255 / 35%); }
+.mn-chart-editor .mn-chart-number input[type='range'] { appearance: none; width: 100%; height: 4px; min-height: 4px; margin: 6px 0; padding: 0; border: 0; border-radius: 99px; cursor: pointer; box-shadow: none; }
+.mn-chart-number input[type='range']::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 25%); }
+.mn-chart-number input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.mn-chart-mode { display: flex; gap: 4px; padding: 4px; background: rgb(255 255 255 / 3%); border-radius: 12px; }
+.mn-chart-mode button { flex: 1; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 9px; color: rgb(255 255 255 / 45%); font-size: 12px; }
+.mn-chart-mode button[aria-pressed='true'] { background: rgb(255 255 255 / 8%); color: #fff; }
+.mn-chart-editor .lacir-guide-editor__draw-help { color: rgb(255 255 255 / 55%); font-size: 12px; line-height: 1.6; }
+
+/* Escolha em pílulas (ex.: onde fica o número da barra), no mesmo estilo dos seletores do coletor de variáveis. */
+.mn-chart-editor .mn-chart-segmented { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid rgb(255 255 255 / 6%); border-radius: 12px; background: rgb(255 255 255 / 2%); }
+.mn-chart-editor .mn-chart-segmented > button { border: 0; border-radius: 9px; background: transparent; padding: 5px 10px; color: rgb(255 255 255 / 50%); font-size: 12px; cursor: pointer; transition: background 150ms, color 150ms; }
+.mn-chart-editor .mn-chart-segmented > button:hover { color: rgb(255 255 255 / 85%); }
+.mn-chart-editor .mn-chart-segmented > button[aria-checked='true'] { background: rgb(255 255 255 / 10%); color: #fff; }
+.mn-chart-editor .mn-chart-segmented > button:focus-visible { outline: 2px solid rgb(255 255 255 / 40%); outline-offset: 1px; }

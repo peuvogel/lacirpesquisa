@@ -81,7 +81,8 @@ describe('binomialNegativaEngine golden parity', () => {
     const slope = result.coefficients.find((coefficient) => coefficient.term !== '(Intercept)')!;
 
     expect(dataset.design.offset).toHaveLength(rows.length);
-    expect(Math.exp(slope.beta)).toBeCloseTo(1, 2);
+    // MASS::glm.nb(contagem ~ grupo + offset(log(populacao)))
+    expect(Math.exp(slope.beta)).toBeCloseTo(0.9871397406, 6);
     const fitted = computeBinomialNegativaFittedValues({ result, dataset, nudges: [] });
     expect(fitted[0]).toBeGreaterThan(0);
     expect(fitted[5]).toBeGreaterThan(fitted[0]);

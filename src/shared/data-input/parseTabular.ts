@@ -4,6 +4,7 @@ import { validateImportLimit, validateTableSize } from './importLimits';
 import { normalizeImportedMatrix } from './importDiagnostics';
 import type { ImportDiagnostic, TabularImportSummary } from './importDiagnostics';
 import { readXlsxTables } from './xlsxReader';
+import { analysisSheets } from '@/features/variables/collectionSchema';
 import { detectTemporalColumn, isSupportedTemporalToken } from './temporalPeriods';
 
 import type {
@@ -510,7 +511,8 @@ export async function readWorkbookTablesFromFile(
   if (extension === 'xlsx') {
     return {
       kind: 'xlsx',
-      tables: await readXlsxTables(file),
+      // Planilha do Coletor de variáveis: as abas de metadados não entram como dados dos testes.
+      tables: analysisSheets(await readXlsxTables(file)),
     };
   }
 

@@ -655,3 +655,43 @@ export function detectTemporalColumn(
       );
   return resolution('invalid', mode, null, 'observed-interval', rawValues.map(() => null), [diagnostic]);
 }
+
+const TEMPORAL_NAME_EXCLUSION_RE =
+  /(idade|permanencia|duracao|tempo_seguimento|dias_uti|dias_seg|dias_internacao|dias_ate|n_dias|qtd_dias|age|duration|length_of_stay|los|followup|follow_up)/i;
+
+const TEMPORAL_NAME_PREFIX_RE =
+  /^(ano|anos|year|years|yr|data|datas|date|dates|dt|mes|meses|month|months|competencia|cmpt|periodo|period|trimestre|quarter|semestre|semana|week|safra|exercicio)(_|\b|\d|$)/i;
+
+const TEMPORAL_NAME_SUFFIX_RE =
+  /(_|\b)(ano|year|data|date|competencia|cmpt|periodo|period)$/i;
+
+/**
+ * Returns true when a column header clearly names a calendar/time dimension
+ * such as `ano_internacao`, `data_obito`, `year_admission`, `dt_inter`, or `competencia`.
+ * Duration and age fields (`idade_anos`, `dias_permanencia`, `tempo_seguimento`) are excluded.
+ */
+export function looksLikeTemporalColumnName(header: string): boolean {
+  const normalized = header
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (!normalized || TEMPORAL_NAME_EXCLUSION_RE.test(normalized)) return false;
+  return TEMPORAL_NAME_PREFIX_RE.test(normalized) || TEMPORAL_NAME_SUFFIX_RE.test(normalized);
+}
+
+/**
+ * Checks whether a cell value is plausible for a column already named as a time/date field
+ * (e.g. `2020`, `202001`, `20200115`, `2020-01-15`, `15/01/2020`, `01/2020`, `2020-S1`, `Jan/2020`).
+ */
+export function looksLikeTemporalValue(raw: string): boolean {
+  const token = raw.trim();
+  if (!token) return false;
+  if (isSupportedTemporalToken(token)) return true;
+  // Compact DATASUS YYYYMM (e.g. 202001) or YYYYMMDD (e.g. 20200115)
+  if (/^(19|20)\d{2}(0[1-9]|1[0-2])((0[1-9]|[12]\d|3[01]))?$/.test(token)) return true;
+  // Additional common date formats: DD-MM-YYYY, YYYY/MM/DD, YYYY/MM, MM-YYYY, Mon/YYYY
+  if (/^(\d{2}-\d{2}-\d{4}|\d{4}\/\d{2}(\/\d{2})?|\d{2}-\d{4}|[A-Za-zÀ-ÿ]{3,9}[/-]\d{4}|\d{4}[/-][A-Za-zÀ-ÿ]{3,9})$/.test(token)) {
+    return true;
+  }
+  return false;
+}

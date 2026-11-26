@@ -139,18 +139,18 @@ describe('IndexedDB session storage', () => {
     ['infinite column count', (summary: Record<string, unknown>) => { summary.columnCount = Infinity; }],
     ['negative row count', (summary: Record<string, unknown>) => { summary.rowCount = -1; }],
     ['negative header row', (summary: Record<string, unknown>) => { summary.headerRowNumber = -1; }],
-    ['too many rows', (summary: Record<string, unknown>) => { summary.rowCount = 10_001; }],
+    ['too many rows', (summary: Record<string, unknown>) => { summary.rowCount = 150_001; }],
     ['too many columns', (summary: Record<string, unknown>) => { summary.columnCount = 129; }],
     ['diagnostic row zero', (summary: Record<string, unknown>) => { (summary.diagnostics as Array<Record<string, unknown>>)[0]!.rowNumbers = [0]; }],
-    ['diagnostic row above limit', (summary: Record<string, unknown>) => { (summary.diagnostics as Array<Record<string, unknown>>)[0]!.rowNumbers = [10_001]; }],
-    ['warning row above limit', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.rowNumber = 10_001; }],
+    ['diagnostic row above limit', (summary: Record<string, unknown>) => { (summary.diagnostics as Array<Record<string, unknown>>)[0]!.rowNumbers = [150_001]; }],
+    ['warning row above limit', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.rowNumber = 150_001; }],
     ['warning row zero', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.rowNumber = 0; }],
     ['warning column outside the import', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.columnIndex = 2; }],
     ['negative warning column', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.columnIndex = -1; }],
     ['too many sheets', (summary: Record<string, unknown>) => { summary.sheetNames = Array.from({ length: 33 }, () => 'Dados'); }],
     ['too many recognition details', (summary: Record<string, unknown>) => { summary.recognitionDetails = Array.from({ length: 129 }, () => 'detalhe'); }],
-    ['too many diagnostics', (summary: Record<string, unknown>) => { summary.diagnostics = new Array(10_001); }],
-    ['too many cell warnings', (summary: Record<string, unknown>) => { summary.importWarnings = new Array(200_001); }],
+    ['too many diagnostics', (summary: Record<string, unknown>) => { summary.diagnostics = new Array(150_001); }],
+    ['too many cell warnings', (summary: Record<string, unknown>) => { summary.importWarnings = new Array(3_000_001); }],
     ['oversized summary string', (summary: Record<string, unknown>) => { summary.fileName = 'a'.repeat(10_001); }],
     ['oversized diagnostic message', (summary: Record<string, unknown>) => { (summary.diagnostics as Array<Record<string, unknown>>)[0]!.message = 'a'.repeat(10_001); }],
     ['oversized warning reference', (summary: Record<string, unknown>) => { (summary.importWarnings as Array<Record<string, unknown>>)[0]!.cellReference = 'a'.repeat(10_001); }],
@@ -198,18 +198,42 @@ describe('IndexedDB session storage', () => {
     await expect(createIndexedDbSessionStorage({ dbName: columnsDbName }).read()).resolves.toEqual(maxColumns);
   });
 
-  it('accepts exactly 200,000 cells and rejects the nearest larger representable matrix', async () => {
-    const exact = coherentDimensionSnapshot(1_599, 125); // (1,599 data rows + header) × 125 = 200,000
-    const exactDbName = nextDatabaseName();
-    await putRaw(exactDbName, exact);
-    await expect(createIndexedDbSessionStorage({ dbName: exactDbName }).read()).resolves.toEqual(exact);
+  it('accepts tables above 200,000 cells up to 3,000,000 cells and rejects matrices above 3,000,000 cells', async () => {
+    const large = coherentDimensionSnapshot(2_500, 100); // (2,500 data rows + header) × 100 = 250,100 cells (>200k)
+    const largeDbName = nextDatabaseName();
+    await putRaw(largeDbName, large);
+    await expect(createIndexedDbSessionStorage({ dbName: largeDbName }).read()).resolves.toEqual(large);
 
-    // 200,001 has no factorization inside the 10,001-row and 128-column caps.
-    // 9,090 data rows + header and 22 columns is the nearest larger valid rectangle: 200,002 cells.
-    const over = coherentDimensionSnapshot(9_090, 22);
-    const overDbName = nextDatabaseName();
-    await putRaw(overDbName, over);
-    await expect(createIndexedDbSessionStorage({ dbName: overDbName }).read()).rejects.toBeInstanceOf(SessionSnapshotValidationError);
+    const makeLightBoundarySnapshot = (dataRows: number, columnCount: number) => {
+      const headers = Array.from({ length: columnCount }, (_, index) => `coluna-${index + 1}`);
+      const sharedRow = Array.from({ length: columnCount }, () => '1');
+      const rows = Array.from({ length: dataRows }, () => sharedRow);
+      const table = {
+        id: 'dimension-table',
+        revision: 1,
+        sourceLabel: 'limite.csv',
+        columns: headers.map((name, index) => ({
+          id: `col-${index + 1}`,
+          name,
+          type: 'numerica' as const,
+          explicitType: false,
+          enabled: true,
+        })),
+        rows,
+        bindings: {},
+      };
+      return {
+        version: 1 as const,
+        savedAt: 123,
+        dataset: { headers, rows, sourceLabel: 'limite.csv', confirmedAt: 100, table },
+        visualPreferences: {},
+      };
+    };
+
+    // Exact 3,000,000 cells: (23,999 data rows + header) × 125 = 3,000,000
+    expect(() => parseSessionSnapshot(makeLightBoundarySnapshot(23_999, 125))).not.toThrow();
+    // Over 3,000,000 cells: (24,000 data rows + header) × 125 = 3,000,125
+    expect(() => parseSessionSnapshot(makeLightBoundarySnapshot(24_000, 125))).toThrow(SessionSnapshotValidationError);
   });
 
   it('rejects summaries with a non-plain prototype at the public parser boundary', () => {

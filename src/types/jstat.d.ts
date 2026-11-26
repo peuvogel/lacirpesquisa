@@ -5,6 +5,7 @@ declare module 'jstat' {
   }
 
   interface JStat {
+    erfc(x: number): number;
     chisquare: Distribution;
     centralF: Distribution;
     normal: Distribution;

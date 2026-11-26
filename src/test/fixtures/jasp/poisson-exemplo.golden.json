@@ -1,5 +1,5 @@
 {
-  "source": "textbook — Poisson GLM IRLS (log link)",
+  "source": "R 4.5.3 stats::glm",
   "inputFixture": "poisson-exemplo.txt",
   "displayPrecision": {
     "p": "fmtP",
@@ -78,12 +78,17 @@
     }
   },
   "expected": {
-    "interceptBeta": 0.7647360348104328,
-    "slopeBeta": 0.6168886889324803,
-    "slopeP": 0.0000306103789560197,
-    "pearsonChi2": 2.599670802408454,
+    "interceptBeta": 0.76473603481046315,
+    "slopeBeta": 0.61688868893246895,
+    "slopeP": 3.061035375006412e-05,
+    "pearsonChi2": 2.5996708024084216,
     "dfResid": 10,
-    "overdispersionRatio": 0.2599670802408454,
-    "converged": true
+    "overdispersionRatio": 0.25996708024084214,
+    "converged": true,
+    "coefficients": [
+      [0.76473603481046315, 0.34030812838847002, 2.2471870960939797, 0.024628072508599878],
+      [0.61688868893246895, 0.14797477240693174, 4.1688774302420981, 3.061035375006412e-05]
+    ],
+    "deviance": 2.7859257646437645
   }
 }

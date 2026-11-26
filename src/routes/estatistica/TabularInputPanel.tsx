@@ -1,8 +1,8 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type ReactElement } from 'react';
-import { Check, Copy, Eraser, FileText, Upload } from 'lucide-react';
+import { AlertTriangle, Copy, Eraser, FileText, LoaderCircle, Upload } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { UseTabularInputResult } from '@/shared/data-input/useTabularInput';
 import { ColumnPreviewTable } from './ColumnPreviewTable';
@@ -48,6 +48,7 @@ export interface TabularInputPanelProps extends UseTabularInputResult {
   onCancelPendingAction?: () => void;
   /** When false, loaded data is acknowledged without rendering ColumnPreviewTable (01-10 flow). */
   showPreview?: boolean;
+  allowParquet?: boolean;
 }
 
 /**
@@ -73,6 +74,7 @@ export function TabularInputPanel({
   onConfirmPendingAction,
   onCancelPendingAction,
   showPreview = true,
+  allowParquet = false,
 }: TabularInputPanelProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   // Enquanto a caixa está focada o usuário está editando o texto, então as
@@ -157,26 +159,30 @@ export function TabularInputPanel({
   }
 
   const loadedOk = status === 'loaded';
+  const hasData =
+    rawText.trim().length > 0 ||
+    status === 'loaded' ||
+    status === 'parsing' ||
+    headers.length > 0;
 
   return (
     <div className="space-y-4">
       {status === 'idle' ? (
-        <div>
+        <div className="lacir-field-enter">
           <div className="flex items-center gap-2">
             <Copy className="size-4 text-foreground shrink-0" aria-hidden />
             <h2 className="text-lg font-bold text-foreground">Cole ou envie seus dados</h2>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             Cole uma tabela copiada do DataSUS/TABNET, digite valores separados por <code>;</code> ou envie um
-            arquivo CSV, TSV, TXT ou XLSX. Detectamos as colunas automaticamente.
+            arquivo {allowParquet ? 'CSV, TSV, TXT, XLSX ou Parquet' : 'CSV, TSV, TXT ou XLSX'}. Detectamos as colunas automaticamente.
           </p>
         </div>
       ) : null}
 
 
-      {/* Colar e enviar arquivo moram na MESMA caixa tracejada: a textarea é o
-          corpo, o rodapé é o atalho de upload e a borda pontilhada envolve os
-          dois. Soltar um arquivo em qualquer ponto da caixa importa os dados. */}
+      {/* Colar e enviar arquivo moram na MESMA caixa tracejada, sem divisória
+          extra: as ações e o atalho de upload ficam agrupados no centro. */}
       <div
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -184,7 +190,7 @@ export function TabularInputPanel({
         data-dropzone="true"
         data-drag-over={isDragOver ? 'true' : undefined}
         className={cn(
-          'overflow-hidden rounded-lg border-2 border-dashed transition-all duration-300',
+          'overflow-hidden rounded-lg border-2 border-dashed transition-colors duration-250',
           status === 'loaded'
             ? 'animate-pulse-input-green border-emerald-500/50 bg-emerald-500/[0.02]'
             : status === 'error'
@@ -217,7 +223,7 @@ export function TabularInputPanel({
           <div
             data-editing={isEditing ? 'true' : undefined}
             className={cn(
-              'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200',
+              'pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4 transition-opacity duration-200',
               isEditing ? 'opacity-0' : 'opacity-100',
             )}
           >
@@ -234,7 +240,7 @@ export function TabularInputPanel({
                 label="Colar dados"
                 onClick={handlePasteClick}
               />
-              {onClear ? (
+              {onClear && hasData ? (
                 <TableActionButton
                   icon={<Eraser />}
                   label="Apagar"
@@ -249,6 +255,31 @@ export function TabularInputPanel({
                 />
               ) : null}
             </div>
+
+            <label
+              className={cn(
+                'group/upload flex cursor-pointer flex-wrap items-center justify-center gap-1.5 text-center text-xs transition-colors duration-200',
+                isEditing ? 'pointer-events-none' : 'pointer-events-auto',
+                isDragOver ? 'text-primary' : 'text-muted-foreground/80 hover:text-foreground',
+              )}
+            >
+              <Upload
+                className={cn(
+                  'size-3.5 shrink-0 transition-transform duration-200 group-hover/upload:scale-105',
+                  isDragOver ? 'text-primary' : 'text-muted-foreground/70 group-hover/upload:text-foreground',
+                )}
+              />
+              <span>
+                Arraste um arquivo {allowParquet ? 'CSV, TSV, TXT, XLSX ou Parquet' : 'CSV, TSV, TXT ou XLSX'} aqui ou clique para selecionar
+              </span>
+              <input
+                type="file"
+                accept={allowParquet ? `${ACCEPTED_FILE_TYPES},.parquet` : ACCEPTED_FILE_TYPES}
+                onChange={handleFileInputChange}
+                className="sr-only"
+                aria-label={allowParquet ? 'Selecionar arquivo de dados (.csv, .txt, .tsv, .xlsx, .parquet)' : 'Selecionar arquivo de dados (.csv, .txt, .tsv, .xlsx)'}
+              />
+            </label>
           </div>
         </div>
 
@@ -257,68 +288,75 @@ export function TabularInputPanel({
             confiar na leitura do parser sem ver nada. Enquanto analisa ou dá
             erro não aparece — o aviso abaixo já diz o que houve. */}
         {loadedOk && headers.length ? (
-          <div className="border-t-2 border-dashed border-inherit">
+          <div className="lacir-field-enter border-t-2 border-dashed border-inherit">
             <PastePreviewTable headers={headers} bodyRows={bodyRows} />
           </div>
         ) : null}
-
-        {/* Divisória pontilhada: separa o corpo do rodapé sem quebrar a caixa
-            em dois cartões. `border-inherit` acompanha a cor de cada estado. */}
-        <label
-          className={cn(
-            'group/upload flex cursor-pointer flex-col items-center justify-center gap-1.5 border-t-2 border-dashed border-inherit px-4 py-4 text-center text-sm transition-colors duration-300',
-            isDragOver ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Upload
-            className={cn(
-              'h-5 w-5 transition-all duration-300 group-hover/upload:scale-105',
-              isDragOver ? 'text-primary' : 'text-muted-foreground/70 group-hover/upload:text-white',
-            )}
-          />
-          <span>Arraste um arquivo CSV, TSV, TXT ou XLSX aqui ou clique para selecionar</span>
-          <input
-            type="file"
-            accept={ACCEPTED_FILE_TYPES}
-            onChange={handleFileInputChange}
-            className="sr-only"
-            aria-label="Selecionar arquivo de dados (.csv, .txt, .tsv, .xlsx)"
-          />
-        </label>
       </div>
 
       {status === 'parsing' ? (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-border px-3 py-4 text-sm text-muted-foreground"
+          className="lacir-field-enter relative overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#0c0c0f]/95 px-4 py-3.5 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.65)]"
         >
-          Analisando os dados…
+          <div className="flex items-center gap-3">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-white/[0.08] bg-white/[0.03] text-zinc-200">
+              <LoaderCircle className="size-4 animate-spin" aria-hidden />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium leading-tight text-zinc-100">
+                Analisando os dados…
+              </p>
+              <p className="mt-0.5 text-[11.5px] leading-snug text-zinc-400">
+                Detectando delimitador, cabeçalhos e tipos das colunas
+              </p>
+            </div>
+          </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/[0.04]"
+          >
+            <div className="lacir-indeterminate-bar h-full w-2/5 bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+          </div>
         </div>
       ) : null}
 
-      {status === 'error' && error ? (
-        <div aria-live="polite">
-          <Alert variant="destructive">
-            <AlertTitle>Não conseguimos reconhecer esses dados</AlertTitle>
-            <AlertDescription>
-              <p className="font-bold">{error.message}</p>
-              <p className="mt-1">
-                Confira se há pelo menos duas colunas e tente novamente. Aceitamos texto colado do DataSUS/TABNET,{' '}
-                <code>;</code>, vírgula decimal, CSV ou Excel.
-              </p>
-              <details className="mt-2">
-                <summary className="cursor-pointer font-bold">Ver detalhes</summary>
-                <ul className="mt-1 list-disc pl-4">
-                  {error.details.map((detail, index) => (
-                    <li key={index}>{detail}</li>
-                  ))}
-                </ul>
-              </details>
-            </AlertDescription>
-          </Alert>
-        </div>
-      ) : null}
+      {status === 'error' && error ? (() => {
+        const isLimitError = /excede o (limite|tamanho)/i.test(error.message);
+        return (
+          <div aria-live="polite" className="lacir-field-enter">
+            <Alert variant="destructive">
+              <AlertTitle>
+                {isLimitError ? 'Os dados excedem o limite suportado' : 'Não conseguimos reconhecer esses dados'}
+              </AlertTitle>
+              <AlertDescription>
+                <p className="font-bold">{error.message}</p>
+                <p className="mt-1">
+                  {isLimitError ? (
+                    'Remova colunas não utilizadas ou filtre o período/recorte antes de exportar e tente novamente.'
+                  ) : (
+                    <>
+                      Confira se há pelo menos duas colunas e tente novamente. Aceitamos texto colado do DataSUS/TABNET,{' '}
+                      <code>;</code>, vírgula decimal, CSV ou Excel.
+                    </>
+                  )}
+                </p>
+                {error.details.length > 0 ? (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer font-bold">Ver detalhes</summary>
+                    <ul className="mt-1 list-disc pl-4">
+                      {error.details.map((detail, index) => (
+                        <li key={index}>{detail}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+              </AlertDescription>
+            </Alert>
+          </div>
+        );
+      })() : null}
 
       {status === 'loaded' && showPreview ? (
         <ColumnPreviewTable
@@ -330,15 +368,47 @@ export function TabularInputPanel({
         />
       ) : null}
       <Dialog open={Boolean(pendingAction)} onOpenChange={(open) => { if (!open) onCancelPendingAction?.(); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{pendingAction}</DialogTitle>
-            <DialogDescription>Há edições na tabela atual. Deseja descartá-las?</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onCancelPendingAction}>Manter tabela</Button>
-            <Button type="button" variant="destructive" onClick={onConfirmPendingAction}>Descartar alterações</Button>
-          </DialogFooter>
+        <DialogContent className="gap-0 overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#0c0c0f] p-0 text-zinc-100 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.8)] ring-0 sm:max-w-[440px] [&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4 [&>[data-slot=dialog-close]]:rounded-lg [&>[data-slot=dialog-close]]:text-zinc-500 [&>[data-slot=dialog-close]]:hover:bg-white/[0.06] [&>[data-slot=dialog-close]]:hover:text-zinc-200">
+          <div className="px-6 pt-6 pb-5">
+            <DialogHeader className="gap-0 pr-8">
+              <div className="flex items-start gap-3.5">
+                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-white/[0.08] bg-white/[0.03] text-zinc-300">
+                  <AlertTriangle className="size-4" aria-hidden />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+                    Alterações não salvas
+                  </p>
+                  <DialogTitle className="text-[16px] leading-snug font-semibold tracking-[-0.015em] text-zinc-100">
+                    {pendingAction}
+                  </DialogTitle>
+                </div>
+              </div>
+              <DialogDescription className="pt-3 text-[13px] leading-[1.6] text-zinc-400">
+                {pendingAction === 'Substituir dados'
+                  ? 'Há edições na tabela atual. Deseja substituí-las?'
+                  : 'Há edições na tabela atual. Deseja descartá-las?'}
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+          <div className="flex flex-col-reverse gap-2 border-t border-white/[0.07] bg-white/[0.015] px-6 py-3.5 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-9 rounded-[10px] border border-red-500/20 bg-red-500/[0.08] px-3.5 text-[13px] font-medium text-red-400 hover:border-red-500/35 hover:bg-red-500/[0.15] hover:text-red-300"
+              onClick={onConfirmPendingAction}
+            >
+              {pendingAction === 'Substituir dados' ? 'Substituir tabela' : 'Descartar alterações'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-9 rounded-[10px] bg-zinc-100 px-4 text-[13px] font-medium text-zinc-950 hover:bg-white hover:text-zinc-950"
+              onClick={onCancelPendingAction}
+            >
+              Manter tabela
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

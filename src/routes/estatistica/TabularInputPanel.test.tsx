@@ -113,7 +113,7 @@ describe('TabularInputPanel', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it('centers the table actions over the textarea and keeps them after load', async () => {
+  it('centers the table actions and upload hint over the textarea, showing Apagar only when data is present', async () => {
     function ActionHarness() {
       const hook = useTabularInput(options);
       return <TabularInputPanel {...hook} onUseExample={vi.fn()} onClear={vi.fn()} />;
@@ -121,14 +121,18 @@ describe('TabularInputPanel', () => {
     render(<ActionHarness />);
 
     const group = screen.getByRole('group', { name: 'Ações da tabela' });
-    for (const name of ['Colar dados', 'Apagar', 'Usar exemplo']) {
-      expect(screen.getByRole('button', { name })).toBeInTheDocument();
-    }
+    expect(screen.getByRole('button', { name: 'Colar dados' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Usar exemplo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apagar' })).not.toBeInTheDocument();
+
+    // O atalho de arrastar/selecionar arquivo fica imediatamente abaixo das ações, no mesmo overlay.
+    const uploadInput = screen.getByLabelText('Selecionar arquivo de dados (.csv, .txt, .tsv, .xlsx)');
+    expect(uploadInput.closest('label')?.parentElement).toBe(group.parentElement);
 
     fireEvent.change(screen.getByLabelText(TEXTAREA_LABEL), { target: { value: 'Município;Taxa por 100k\nBA;10' } });
     await screen.findByRole('button', { name: 'Analisar dados' });
 
-    // Persistem mesmo com dados carregados.
+    // Apagar passa a aparecer assim que há dados colados/carregados.
     expect(group).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Colar dados' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Apagar' })).toBeInTheDocument();
@@ -220,6 +224,17 @@ describe('TabularInputPanel', () => {
     expect(screen.getByLabelText(TEXTAREA_LABEL)).toHaveFocus();
   });
 
+  it('renders a refined parsing status indicator while data is being analyzed', () => {
+    function ParsingHarness() {
+      const hook = useTabularInput(options);
+      return <TabularInputPanel {...hook} status="parsing" rawText="a;b\n1;2" />;
+    }
+    render(<ParsingHarness />);
+    const statusBox = screen.getByRole('status');
+    expect(statusBox).toHaveTextContent('Analisando os dados…');
+    expect(statusBox).toHaveTextContent(/delimitador, cabeçalhos e tipos/i);
+  });
+
   it('uses an accessible confirmation dialog before discarding edited data', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
@@ -239,9 +254,10 @@ describe('TabularInputPanel', () => {
 
     render(<DialogHarness />);
     expect(screen.getByRole('dialog', { name: 'Substituir dados' })).toBeInTheDocument();
+    expect(screen.getByText('Há edições na tabela atual. Deseja substituí-las?')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Manter tabela' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Descartar alterações' }));
+    await user.click(screen.getByRole('button', { name: 'Substituir tabela' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 

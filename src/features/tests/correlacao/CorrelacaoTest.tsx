@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
 import { ResultsPanelWithCustomizer } from '@/shared/charts/ResultsPanelWithCustomizer';
@@ -147,13 +148,13 @@ export function CorrelacaoTest() {
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(
@@ -168,40 +169,33 @@ export function CorrelacaoTest() {
   const resultsContent = useMemo(() => {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const alphaNumber = alpha;
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-      method,
-    });
-    const validationErrors = validatePairs(dataset);
-    if (validationErrors.length) {
-      return <CorrelacaoValidationAlert message={validationErrors[0]!} />;
-    }
+    return <BasicAnalysisRunner testId="correlacao" input={confirmedDataset} options={{ method }} alpha={alpha}>
+      {({ dataset, result, engineOutput }) => {
+        const alphaNumber = alpha;
+        const metrics = buildMetrics(engineOutput.result, method, engineOutput.headers);
+        const interpretation = buildCorrelacaoInterpretation(engineOutput, alphaNumber);
 
-    const engineOutput = toEngineOutput(dataset, method);
-    const metrics = buildMetrics(engineOutput.result, method, engineOutput.headers);
-    const interpretation = buildCorrelacaoInterpretation(engineOutput, alphaNumber);
-
-    return (
-      <ResultsPanelWithCustomizer
-        key={`correlacao-${method}`}
-        title="Resultados"
-        metrics={metrics}
-        engineOutput={engineOutput}
-        presets={buildCorrelacaoChartPresets(
-          method,
-          engineOutput.outlierFlags.some(Boolean),
-        )}
-        defaultPresetId={getDefaultCorrelacaoChartPreset(method)}
-        preferenceScopeId={`correlacao-${method}`}
-        annotations={CORRELACAO_CHART_ANNOTATIONS}
-        interpretation={interpretation}
-        exportFilename="correlacao-lacirstat.png"
-        actions={<ClearDataButton onCleared={handleClearData} />}
-      />
-    );
+        return (
+          <ResultsPanelWithCustomizer
+            key={`correlacao-${method}`}
+            title="Resultados"
+            metrics={metrics}
+            alpha={alpha}
+            engineOutput={engineOutput}
+            presets={buildCorrelacaoChartPresets(
+              method,
+              engineOutput.outlierFlags.some(Boolean),
+            )}
+            defaultPresetId={getDefaultCorrelacaoChartPreset(method)}
+            preferenceScopeId={`correlacao-${method}`}
+            annotations={CORRELACAO_CHART_ANNOTATIONS}
+            interpretation={interpretation}
+            exportFilename="correlacao-lacirstat.png"
+            actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+          />
+        );
+      }}
+    </BasicAnalysisRunner>;
   }, [confirmedDataset, loadedInput, method, alpha]);
 
   return (
@@ -214,7 +208,7 @@ export function CorrelacaoTest() {
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -226,6 +220,7 @@ export function CorrelacaoTest() {
       configurar={
         loadedInput ? (
           <CorrelacaoConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             method={method}
             onMethodChange={handleMethodChange}

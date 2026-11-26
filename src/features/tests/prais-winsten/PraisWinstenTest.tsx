@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
@@ -147,13 +148,13 @@ export function PraisWinstenTest() {
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   function handleTemporalModeChange(mode: TemporalMode) {
@@ -175,67 +176,60 @@ export function PraisWinstenTest() {
   const resultsContent = useMemo(() => {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-      temporalMode,
-    });
+    return <BasicAnalysisRunner testId="prais-winsten" input={confirmedDataset} options={{ temporalMode }} alpha={alpha}>
+      {({ dataset, engineOutput: output, issues }) => {
+        const alphaNumber = alpha;
+        output = { ...output, model: { ...output.model, classification: output.model.p < alpha ? (output.model.beta > 0 ? 'crescente' : 'decrescente') : 'estacionária' } };
+        const metrics = buildMetrics(output.model, dataset);
+        const interpretation = buildPraisInterpretation(output, alphaNumber);
 
-    const issues = validateSeriesIssues(dataset);
-    if (issues.some((issue) => issue.severity === 'error')) {
-      return <PraisWinstenValidationAlert issues={issues} />;
-    }
+        const panelProps = {
+          metrics,
+          alpha,
+          engineOutput: output,
+          interpretation,
+          exportFilename: 'prais-winsten-lacirstat.png' as const,
+          actions: <ClearDataButton onCleared={() => handleClearData(true)} />,
+        };
 
-    const output = runAnalysis(dataset);
-    const alphaNumber = alpha;
-    const metrics = buildMetrics(output.model, dataset);
-    const interpretation = buildPraisInterpretation(output, alphaNumber);
-
-    const panelProps = {
-      metrics,
-      engineOutput: output,
-      interpretation,
-      exportFilename: 'prais-winsten-lacirstat.png' as const,
-      actions: <ClearDataButton onCleared={handleClearData} />,
-    };
-
-    return (
-      <div className="space-y-4">
-        <Tabs value={chartTab} onValueChange={(value) => setChartTab(value as 'trend' | 'residual')}>
-          <TabsList aria-label="Gráficos Prais-Winsten">
-            <TabsTrigger value="trend">Tendência</TabsTrigger>
-            <TabsTrigger value="residual">Resíduos</TabsTrigger>
-          </TabsList>
-          <p className="mt-3 text-sm text-muted-foreground">
-            As opções abaixo afetam o gráfico selecionado.
-          </p>
-          <PraisWinstenValidationAlert issues={issues} />
-          <TabsContent value="trend" className="mt-4">
-            <ResultsPanelWithCustomizer
-              key="trend"
-              title="Resultados"
-              presets={buildPraisTrendPresets(output.model.scale === 'log')}
-              defaultPresetId={getDefaultPraisPresetId('trend')}
-              preferenceScopeId="prais-winsten-trend"
-              annotations={PRAIS_TREND_ANNOTATIONS}
-              {...panelProps}
-            />
-          </TabsContent>
-          <TabsContent value="residual" className="mt-4">
-            <ResultsPanelWithCustomizer
-              key="residual"
-              title="Prais-Winsten: resíduos"
-              presets={praisResidualPresets}
-              defaultPresetId={getDefaultPraisPresetId('residual')}
-              preferenceScopeId="prais-winsten-residual"
-              annotations={PRAIS_RESIDUAL_ANNOTATIONS}
-              {...panelProps}
-            />
-          </TabsContent>
-        </Tabs>
-      </div>
-    );
+        return (
+          <div className="space-y-4">
+            <Tabs value={chartTab} onValueChange={(value) => setChartTab(value as 'trend' | 'residual')}>
+              <TabsList aria-label="Gráficos Prais-Winsten">
+                <TabsTrigger value="trend">Tendência</TabsTrigger>
+                <TabsTrigger value="residual">Resíduos</TabsTrigger>
+              </TabsList>
+              <p className="mt-3 text-sm text-muted-foreground">
+                As opções abaixo afetam o gráfico selecionado.
+              </p>
+              <PraisWinstenValidationAlert issues={issues} />
+              <TabsContent value="trend" className="mt-4">
+                <ResultsPanelWithCustomizer
+                  key="trend"
+                  title="Resultados"
+                  presets={buildPraisTrendPresets(output.model.scale === 'log')}
+                  defaultPresetId={getDefaultPraisPresetId('trend')}
+                  preferenceScopeId="prais-winsten-trend"
+                  annotations={PRAIS_TREND_ANNOTATIONS}
+                  {...panelProps}
+                />
+              </TabsContent>
+              <TabsContent value="residual" className="mt-4">
+                <ResultsPanelWithCustomizer
+                  key="residual"
+                  title="Prais-Winsten: resíduos"
+                  presets={praisResidualPresets}
+                  defaultPresetId={getDefaultPraisPresetId('residual')}
+                  preferenceScopeId="prais-winsten-residual"
+                  annotations={PRAIS_RESIDUAL_ANNOTATIONS}
+                  {...panelProps}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
+        );
+      }}
+    </BasicAnalysisRunner>;
   }, [confirmedDataset, loadedInput, alpha, chartTab, temporalMode]);
 
   const resultsBlocked = resultsContent?.type === PraisWinstenValidationAlert;
@@ -251,7 +245,7 @@ export function PraisWinstenTest() {
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -263,6 +257,7 @@ export function PraisWinstenTest() {
       configurar={
         loadedInput ? (
           <PraisWinstenConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             alpha={alpha}
             onAlphaChange={setAlpha}

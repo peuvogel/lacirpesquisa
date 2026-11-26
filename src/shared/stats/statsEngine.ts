@@ -92,10 +92,10 @@ export const statsEngine = {
     return arr.reduce((acc, value) => acc + value, 0);
   },
   min(arr: number[]): number {
-    return Math.min(...arr);
+    return arr.reduce((minimum, value) => Math.min(minimum, value), Infinity);
   },
   max(arr: number[]): number {
-    return Math.max(...arr);
+    return arr.reduce((maximum, value) => Math.max(maximum, value), -Infinity);
   },
   gammaln(x: number): number {
     const cof = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
@@ -163,7 +163,9 @@ export const statsEngine = {
     return 1 - bt * statsEngine.betacf(b, a, 1 - x) / b;
   },
   tcdf(t: number, df: number): number {
-    if (!Number.isFinite(t) || !Number.isFinite(df) || df <= 0) return NaN;
+    if (Number.isNaN(t) || !Number.isFinite(df) || df <= 0) return NaN;
+    if (t === Infinity) return 1;
+    if (t === -Infinity) return 0;
     if (t === 0) return 0.5;
 
     const x = df / (df + (t * t));
@@ -173,8 +175,9 @@ export const statsEngine = {
   tInv(p: number, df: number): number {
     if (p <= 0 || p >= 1 || !Number.isFinite(df) || df <= 0) return NaN;
 
-    let low = -50;
-    let high = 50;
+    let high = 1;
+    while (statsEngine.tcdf(high, df) < Math.max(p, 1 - p) && high < 1e16) high *= 2;
+    let low = -high;
     for (let index = 0; index < 120; index += 1) {
       const mid = (low + high) / 2;
       const cdf = statsEngine.tcdf(mid, df);
@@ -207,7 +210,7 @@ export const statsEngine = {
     const se = Math.sqrt((v1 / n1) + (v2 / n2));
     const t = (m1 - m2) / se;
     const df = (((v1 / n1) + (v2 / n2)) ** 2) / ((((v1 / n1) ** 2) / (n1 - 1)) + (((v2 / n2) ** 2) / (n2 - 1)));
-    const p = 2 * (1 - statsEngine.tcdf(Math.abs(t), df));
+    const p = 2 * statsEngine.tcdf(-Math.abs(t), df);
     const tcrit = statsEngine.tInv(0.975, df);
     const diff = m1 - m2;
     const ci: [number, number] = [diff - (tcrit * se), diff + (tcrit * se)];
@@ -233,7 +236,7 @@ export const statsEngine = {
 
     const r = num / Math.sqrt(sx * sy);
     const t = r * Math.sqrt((n - 2) / (1 - (r * r)));
-    const p = n < 3 ? NaN : 2 * (1 - statsEngine.tcdf(Math.abs(t), n - 2));
+    const p = n < 3 ? NaN : 2 * statsEngine.tcdf(-Math.abs(t), n - 2);
     const ci = statsEngine.fisherCI(r, n);
     const slope = num / sx;
     const intercept = my - (slope * mx);
@@ -343,7 +346,7 @@ export const statsEngine = {
     const beta = fit.beta;
     const df = n - 2;
     const t = beta / fit.seBeta;
-    const p = 2 * (1 - statsEngine.tcdf(Math.abs(t), df));
+    const p = 2 * statsEngine.tcdf(-Math.abs(t), df);
     const tcrit = statsEngine.tInv(0.975, df);
     const ciBeta: [number, number] = [beta - (tcrit * fit.seBeta), beta + (tcrit * fit.seBeta)];
     const apc = scale === 'log' ? (Math.pow(10, beta) - 1) * 100 : Number.NaN;
@@ -581,10 +584,11 @@ export function kruskalWallis(groups: Record<string, number[]>): KruskalWallisRe
   const ranks = statsEngine.rank(pooled);
   const n = pooled.length;
   let h = 0;
+  const rankSums = labels.map(() => 0);
+  ranks.forEach((rank, index) => { rankSums[groupIndices[index]] += rank; });
   labels.forEach((label, groupIndex) => {
-    const groupRanks = ranks.filter((_, index) => groupIndices[index] === groupIndex);
-    const rankSum = statsEngine.sum(groupRanks);
-    const groupN = groupRanks.length;
+    const rankSum = rankSums[groupIndex];
+    const groupN = groups[label].length;
     if (groupN > 0) {
       h += (rankSum ** 2) / groupN;
     }
@@ -651,10 +655,9 @@ export function dunnPostHoc(groups: Record<string, number[]>): PairwiseRow[] {
   const ranks = statsEngine.rank(pooled);
   const n = pooled.length;
   const tieCorrection = pooledRankTieCorrection(ranks);
-  const meanRanks = labels.map((label, groupIndex) => {
-    const groupRankValues = ranks.filter((_, index) => groupIndices[index] === groupIndex);
-    return statsEngine.mean(groupRankValues);
-  });
+  const rankSums = labels.map(() => 0);
+  ranks.forEach((rank, index) => { rankSums[groupIndices[index]] += rank; });
+  const meanRanks = labels.map((label, groupIndex) => rankSums[groupIndex] / groups[label].length);
   const groupNs = labels.map((label) => groups[label].length);
 
   const rows: PairwiseRow[] = [];
@@ -664,7 +667,7 @@ export function dunnPostHoc(groups: Record<string, number[]>): PairwiseRow[] {
       const varianceTerm = ((n * (n + 1)) / 12) * tieCorrection;
       const se = Math.sqrt(varianceTerm * ((1 / groupNs[i]) + (1 / groupNs[j])));
       const z = se > 0 ? (meanRanks[i] - meanRanks[j]) / se : 0;
-      const p = 2 * (1 - jStat.normal.cdf(Math.abs(z), 0, 1));
+      const p = jStat.erfc(Math.abs(z) / Math.SQRT2);
       rawP.push(p);
       rows.push({
         contrast: `${labels[i]} − ${labels[j]}`,

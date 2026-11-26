@@ -68,7 +68,7 @@ describe('QuiQuadradoTest', () => {
     const resultados = await runToResultados(user);
 
     expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
     await user.click(within(resultados).getByTestId('assumption-nudge-info'));
     expect(await screen.findByText('Pressupostos')).toBeInTheDocument();
 

@@ -1,4 +1,5 @@
 import jStat from 'jstat';
+import { profileUfColumn, ufCategory } from '@/geo/brazilianUf';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import { fmtNumber, fmtP } from '@/shared/format';
 import { statsEngine } from '@/shared/stats/statsEngine';
@@ -6,7 +7,7 @@ import type { AnalysisIssue } from '@/shared/data-input/analysisIssues';
 import type { PreparedGroupedSamples } from '@/shared/data-input/groupedSamples';
 
 export const MAX_EXACT_PRODUCT = 200;
-export const MAX_TOTAL_OBSERVATIONS = 10_000;
+export const MAX_TOTAL_OBSERVATIONS = 150_000;
 export const MIN_GROUP_OBSERVATIONS = 3;
 
 export type MannWhitneyMethod = 'auto' | 'exact' | 'asymptotic';
@@ -244,8 +245,9 @@ export function buildDatasetFromConfirmed(input: BuildDatasetInput): MannWhitney
     return { groupA: [], groupB: [], labels: ['Grupo A', 'Grupo B'], headers, groupOrder: [] };
   }
   const groups = new Map<string, number[]>();
+  const geography = profileUfColumn(headers.group, input.rows, groupIndex);
   for (const row of input.rows) {
-    const label = (row[groupIndex] ?? '').trim();
+    const label = ufCategory(row[groupIndex] ?? '', geography);
     const value = statsEngine.parseNumber(row[outcomeIndex]);
     if (!label || value === null) continue;
     const values = groups.get(label) ?? [];
@@ -344,7 +346,7 @@ export function buildMetrics(result: MannWhitneyResult, labels: [string, string]
   const method = result.method === 'exact' ? 'Exato' : 'Aproximação normal com correção de empates';
   return [
     { label: 'Estatística U', helpKey: 'estatistica-u', value: fmtNumber(result.u, 2), hint: `U1 = ${fmtNumber(result.u1, 2)} · U2 = ${fmtNumber(result.u2, 2)}` },
-    { label: 'p-valor', helpKey: 'p-valor', value: fmtP(result.pValue), hint: method },
+    { label: 'p-valor', helpKey: 'p-valor', value: fmtP(result.pValue), pValue: result.pValue, hint: method },
     { label: 'Efeito por postos', helpKey: 'efeito-postos', value: fmtNumber(result.rankBiserial, 3), hint: `P(${labels[0]} > ${labels[1]}) + 0,5×empates = ${fmtNumber(result.probabilityOfSuperiority * 100, 1)}%` },
   ];
 }

@@ -1,9 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { History, Lock, Plus, Trash2, Unlock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SpecularButton } from '@/components/ui/specularButton/SpecularButton';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  buildPaginationItems,
+} from '@/components/ui/pagination';
+import { AnalyzeDataAction } from '@/features/tests/shared/AnalyzeDataAction';
+import { IdentifiedGeographyPanel } from '@/features/tests/advanced/components/IdentifiedGeographyPanel';
+import { buildBasicGeographyProfile } from '@/features/tests/advanced/components/geoCoverage';
 import { cn } from '@/lib/utils';
 import { FilterCheck } from '@/components/ui/filterCheck/FilterCheck';
+import { usePostDataControls } from '@/shared/flow/FlowSteps';
 import {
   deriveRecognizedColumnsFromDocument,
   tableValiditySummary,
@@ -11,6 +24,8 @@ import {
 import {
   addTableColumn,
   addTableRow,
+  enabledRows,
+  isColumnActive,
   isRowEnabled,
   removeTableColumn,
   removeTableRow,
@@ -55,7 +70,7 @@ export interface ColumnPreviewTableProps {
   tabularOptions?: TabularInputOptions;
   confirmMode?: ColumnPreviewConfirmMode;
   onRoleAdjust?: () => void;
-  onConfirm: (confirmed: {
+  onConfirm?: (confirmed: {
     headers: string[];
     rows: string[][];
     recognizedColumns: Record<string, number>;
@@ -71,6 +86,26 @@ export interface ColumnPreviewTableProps {
   onDocumentChange?: (document: TableDocument) => void;
   importWarnings?: ImportWarning[];
   onClear?: () => void;
+  /** Hides the bottom AnalyzeDataAction footer when hosted inside a workbench with its own submit bar. */
+  showActions?: boolean;
+  /** Optional source label fallback for read-only/sampled previews without a full TableDocument. */
+  sourceLabel?: string;
+  /** Optional total row count when `bodyRows` is only a sampled preview slice (e.g., Parquet). */
+  totalRowsCount?: number;
+  /** Optional baseline detected column roles when `document` is absent. */
+  detectedColumnRoles?: ColumnRole[];
+  /** Optional controlled column roles when `document` is absent. */
+  columnRoles?: ColumnRole[];
+  /** Optional controlled column inclusion flags when `document` is absent. */
+  columnEnabledFlags?: boolean[];
+  /** Called when a column role changes in preview-only mode (without `document`). */
+  onColumnRoleChange?: (index: number, role: ColumnRole) => void;
+  /** Called when a column inclusion flag toggles in preview-only mode (without `document`). */
+  onColumnEnabledChange?: (index: number, enabled: boolean) => void;
+  /** Called when "Redefinir tipos" is clicked in preview-only mode (without `document`). */
+  onResetColumnRoles?: () => void;
+  /** Optional configuration controls rendered after the data table and before the AnalyzeDataAction footer. */
+  beforeActions?: ReactNode;
 }
 
 
@@ -99,7 +134,18 @@ export function ColumnPreviewTable({
   onDocumentChange,
   importWarnings = [],
   onClear,
+  showActions = true,
+  sourceLabel,
+  totalRowsCount,
+  detectedColumnRoles,
+  columnRoles,
+  columnEnabledFlags,
+  onColumnRoleChange,
+  onColumnEnabledChange,
+  onResetColumnRoles,
+  beforeActions,
 }: ColumnPreviewTableProps) {
+  const postDataControls = usePostDataControls();
   const [legacyHeaders, setLegacyHeaders] = useState(initialHeaders);
   const [legacyRows, setLegacyRows] = useState(initialRows);
   const [page, setPage] = useState(0);
@@ -120,14 +166,20 @@ export function ColumnPreviewTable({
   const importSummary = document?.importSummary;
   const effectiveImportWarnings = importSummary ? importSummary.importWarnings : importWarnings;
   const detectedRoles = useMemo(
-    () => headers.map((_, index) => suggestColumnType(index, bodyRows)),
-    [headers, bodyRows],
+    () => (
+      detectedColumnRoles && detectedColumnRoles.length === headers.length
+        ? detectedColumnRoles
+        : headers.map((_, index) => suggestColumnType(index, bodyRows))
+    ),
+    [bodyRows, detectedColumnRoles, headers],
   );
   const [legacyRoles, setLegacyRoles] = useState<ColumnRole[]>(detectedRoles);
   const [unlockedTypes, setUnlockedTypes] = useState<ReadonlySet<number>>(() => new Set());
   // Um cadeado para a tabela inteira, fechado por padrão, guardando só o que
   // apaga: os checks de incluir/excluir são reversíveis e seguem livres.
   const [deleteUnlocked, setDeleteUnlocked] = useState(false);
+  const [addUnlocked, setAddUnlocked] = useState(false);
+  useEffect(() => setAddUnlocked(false), [document?.id]);
   const [lockShaking, setLockShaking] = useState(false);
   // Qual linha a lixeira está prestes a apagar, e qual coluna está saindo de cena.
   const [rowPendingRemoval, setRowPendingRemoval] = useState<number | null>(null);
@@ -198,10 +250,14 @@ export function ColumnPreviewTable({
 
   const columnEnabled = (index: number): boolean => (document
     ? document.columns[index]?.enabled !== false
+    : columnEnabledFlags && columnEnabledFlags.length === headers.length
+    ? columnEnabledFlags[index] !== false
     : legacyColumnEnabled[index] !== false);
 
   const roles = document
     ? document.columns.map((column) => column.type)
+    : columnRoles && columnRoles.length === headers.length
+    ? columnRoles
     : legacyRoles;
 
   const recognizedColumns = useMemo(() => {
@@ -264,13 +320,26 @@ export function ColumnPreviewTable({
   const columnLimitReached = !document
     || exceedsLimits(document.rows.length, document.columns.length + 1);
 
+  const hasExplicitTypeMismatch = useMemo(() => {
+    if (!document || !tabularOptions) return false;
+    const numericKeys = tabularOptions.numericKeys ?? [];
+    const temporalKeys = tabularOptions.temporalKeys ?? [];
+    return Object.entries(recognizedColumns).some(([role, index]) => {
+      const column = document.columns[index];
+      if (!column?.explicitType) return false;
+      if (numericKeys.includes(role) && column.type !== 'numerica') return true;
+      if (temporalKeys.includes(role) && column.type !== 'tempo') return true;
+      return false;
+    });
+  }, [document, recognizedColumns, tabularOptions]);
+
   const isValid = useMemo(() => {
     if (headers.length < 2) return false;
     if (tabularOptions && (document || confirmMode === 'categorical-pair')) {
-      return requiredMappingsComplete && (!validity || validity.valid > 0);
+      return requiredMappingsComplete && !hasExplicitTypeMismatch && (!validity || validity.valid > 0);
     }
     return roles.some((role) => role === 'numerica');
-  }, [confirmMode, document, headers.length, requiredMappingsComplete, roles, tabularOptions, validity]);
+  }, [confirmMode, document, hasExplicitTypeMismatch, headers.length, requiredMappingsComplete, roles, tabularOptions, validity]);
 
   const effectiveLegacyRoles: ColumnRole[] = roles.map(
     (role, index) => (columnEnabled(index) ? role : 'ignorar'),
@@ -278,8 +347,31 @@ export function ColumnPreviewTable({
 
   const typesChanged = roles.some((role, index) => role !== detectedRoles[index]);
 
+  const basicGeoPreview = useMemo(() => {
+    if (!showActions) return null;
+    if (document) {
+      const activeIndices = document.columns
+        .map((column, index) => (isColumnActive(column) ? index : -1))
+        .filter((index) => index >= 0);
+      if (!activeIndices.length) return null;
+      const activeHeaders = activeIndices.map((index) => document.columns[index]!.name);
+      const activeRows = enabledRows(document).map((row) => activeIndices.map((index) => row[index] ?? ''));
+      const profile = buildBasicGeographyProfile(activeHeaders, activeRows, document.sourceLabel ?? sourceLabel);
+      return profile ? { profile, rows: activeRows } : null;
+    }
+    const activeIndices = headers
+      .map((_, index) => (columnEnabled(index) ? index : -1))
+      .filter((index) => index >= 0);
+    if (!activeIndices.length) return null;
+    const activeHeaders = activeIndices.map((index) => headers[index] ?? '');
+    const activeRows = bodyRows.map((row) => activeIndices.map((index) => row[index] ?? ''));
+    const profile = buildBasicGeographyProfile(activeHeaders, activeRows, sourceLabel);
+    return profile ? { profile, rows: activeRows } : null;
+  }, [bodyRows, columnEnabledFlags, document, headers, legacyColumnEnabled, showActions, sourceLabel]);
+
   function handleResetColumnTypes() {
-    if (document) applyDocument(resetTableColumnTypes(document));
+    if (document) applyDocument(resetTableColumnTypes(document, detectedColumnRoles));
+    else if (onResetColumnRoles) onResetColumnRoles();
     else setLegacyRoles(detectedRoles);
     onRoleAdjust?.();
   }
@@ -313,6 +405,8 @@ export function ColumnPreviewTable({
   function handleColumnTypeChange(index: number, role: ColumnRole) {
     if (document) {
       applyDocument(setTableColumnType(document, document.columns[index]!.id, role));
+    } else if (onColumnRoleChange) {
+      onColumnRoleChange(index, role);
     } else {
       setLegacyRoles((previous) => previous.map(
         (value, position) => (position === index ? role : value),
@@ -347,7 +441,7 @@ export function ColumnPreviewTable({
   }
 
   function handleAddRow() {
-    if (!document || rowLimitReached) return;
+    if (!document || !addUnlocked || rowLimitReached) return;
     // A linha nova é sempre a última: marcá-la antes de aplicar garante que ela
     // já nasça com a classe de entrada no primeiro quadro.
     flagEntering(setRowEntering, document.rows.length);
@@ -358,6 +452,8 @@ export function ColumnPreviewTable({
   function handleColumnEnabledChange(index: number, enabled: boolean) {
     if (document) {
       applyDocument(setTableColumnEnabled(document, document.columns[index]!.id, enabled));
+    } else if (onColumnEnabledChange) {
+      onColumnEnabledChange(index, enabled);
     } else {
       setLegacyColumnEnabled((previous) => {
         const next = headers.map((_, position) => previous[position] !== false);
@@ -388,7 +484,7 @@ export function ColumnPreviewTable({
   }
 
   function handleAddColumn() {
-    if (!document || columnLimitReached) return;
+    if (!document || !addUnlocked || columnLimitReached) return;
     flagEntering(setColumnEntering, document.columns.length);
     applyDocument(addTableColumn(document, `Coluna ${document.columns.length + 1}`));
     onRoleAdjust?.();
@@ -400,7 +496,7 @@ export function ColumnPreviewTable({
   }
 
   function handleConfirm() {
-    onConfirm({
+    onConfirm?.({
       headers,
       rows: bodyRows,
       recognizedColumns: tabularOptions
@@ -416,9 +512,9 @@ export function ColumnPreviewTable({
       {/* Sempre montado, só desabilitado enquanto nada foi ajustado: aparecer e
           sumir empurraria o bloco inteiro. Sem pill, só ícone e texto. */}
       <div className="flex items-center justify-between gap-3">
-        {document ? (
+        {(document?.sourceLabel ?? sourceLabel) ? (
           <p className="text-sm text-muted-foreground">
-            Origem: <strong className="text-foreground">{document.sourceLabel}</strong>
+            Origem: <strong className="text-foreground">{document?.sourceLabel ?? sourceLabel}</strong>
           </p>
         ) : <span />}
         <div className="flex shrink-0 items-center gap-3">
@@ -557,6 +653,7 @@ export function ColumnPreviewTable({
                           ariaLabel={`Tipo da coluna ${label}`}
                           options={COLUMN_ROLE_OPTIONS}
                           value={roles[index]}
+                          confirmOnSelect
                           onChange={(value) => handleColumnTypeChange(index, value as ColumnRole)}
                           disabled={!unlockedTypes.has(index)}
                           width={116}
@@ -676,83 +773,134 @@ export function ColumnPreviewTable({
 
       {/* Fora da <table> de propósito: dentro de um <tfoot><tr> estes botões
           contariam como uma linha a mais na árvore acessível. */}
-      {document ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleAddRow}
-            disabled={rowLimitReached}
-          >
-            <Plus className="size-3.5" aria-hidden />
-            Adicionar linha
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleAddColumn}
-            disabled={columnLimitReached}
-          >
-            <Plus className="size-3.5" aria-hidden />
-            Adicionar coluna
-          </Button>
+      <div className="-mt-1.5 grid grid-cols-1 items-start gap-x-4 gap-y-2 md:grid-cols-[1fr_auto_1fr]">
+        <div className="flex flex-wrap items-center gap-1">
+          {document ? (
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Adicionar linhas e colunas">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="border-0 shadow-none"
+                onClick={handleAddRow}
+                disabled={!addUnlocked || rowLimitReached}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                Adicionar linha
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="border-0 shadow-none"
+                onClick={handleAddColumn}
+                disabled={!addUnlocked || columnLimitReached}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                Adicionar coluna
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="border-0 text-muted-foreground shadow-none"
+                aria-label={addUnlocked ? 'Travar adição de linhas e colunas' : 'Destravar adição de linhas e colunas'}
+                aria-pressed={!addUnlocked}
+                title={addUnlocked ? 'Travar adição de linhas e colunas' : 'Destravar para adicionar linhas e colunas'}
+                onClick={() => setAddUnlocked((unlocked) => !unlocked)}
+              >
+                {addUnlocked ? <Unlock className="size-3.5" aria-hidden /> : <Lock className="size-3.5" aria-hidden />}
+              </Button>
+            </div>
+          ) : null}
         </div>
-      ) : null}
 
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>Mostrando {previewRows.length} de {bodyRows.length} linhas</span>
-        {document ? (
-          <>
-            <span aria-live="polite">Página {currentPage + 1} de {totalPages}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((value) => Math.max(0, value - 1))}
-              disabled={currentPage === 0}
-            >
-              Página anterior
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((value) => Math.min(totalPages - 1, value + 1))}
-              disabled={currentPage >= totalPages - 1}
-            >
-              Próxima página
-            </Button>
-          </>
-        ) : null}
+        <div className="flex flex-col items-center justify-self-center">
+          {document ? (
+            <>
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() => setPage((value) => Math.max(0, value - 1))}
+                      disabled={currentPage === 0}
+                    />
+                  </PaginationItem>
+                  {buildPaginationItems(currentPage, totalPages).map((item, index) => (
+                    <PaginationItem key={item === 'ellipsis' ? `ellipsis-${index}` : item}>
+                      {item === 'ellipsis' ? (
+                        <PaginationEllipsis />
+                      ) : (
+                        <PaginationLink
+                          isActive={item === currentPage}
+                          onClick={() => setPage(item)}
+                        >
+                          {item + 1}
+                        </PaginationLink>
+                      )}
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() => setPage((value) => Math.min(totalPages - 1, value + 1))}
+                      disabled={currentPage >= totalPages - 1}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+              <span className="sr-only" aria-live="polite">
+                Página {currentPage + 1} de {totalPages}
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        <div className="space-y-0.5 pt-1 text-right justify-self-end">
+          {validity ? (
+            <section aria-label="Validade das linhas">
+              <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+                <strong className="font-medium text-foreground">
+                  {validity.valid.toLocaleString('pt-BR')}
+                </strong>{' '}
+                {validity.valid === 1 ? 'linha válida' : 'linhas válidas'} ·{' '}
+                <strong className="font-medium text-foreground">
+                  {validity.incomplete.length.toLocaleString('pt-BR')}
+                </strong>{' '}
+                {validity.incomplete.length === 1 ? 'incompleta' : 'incompletas'} ·{' '}
+                <strong className="font-medium text-foreground">
+                  {validity.invalid.length.toLocaleString('pt-BR')}
+                </strong>{' '}
+                {validity.invalid.length === 1 ? 'inválida' : 'inválidas'}
+              </p>
+              {validity.incomplete.length || validity.invalid.length ? (
+                <details className="mt-1 text-xs text-muted-foreground">
+                  <summary className="cursor-pointer font-medium text-foreground/90">
+                    Ver linhas que precisam de revisão
+                  </summary>
+                  {validity.incomplete.length ? (
+                    <p className="mt-1">Incompletas: {problemRowsText(validity.incomplete)}</p>
+                  ) : null}
+                  {validity.invalid.length ? (
+                    <p className="mt-0.5">Inválidas: {problemRowsText(validity.invalid)}</p>
+                  ) : null}
+                </details>
+              ) : null}
+            </section>
+          ) : null}
+          <p className="text-[11px] text-muted-foreground/80 tabular-nums">
+            Mostrando {previewRows.length.toLocaleString('pt-BR')} de{' '}
+            {(totalRowsCount !== undefined && totalRowsCount > bodyRows.length
+              ? totalRowsCount
+              : bodyRows.length
+            ).toLocaleString('pt-BR')}{' '}
+            linhas · {headers.length.toLocaleString('pt-BR')}{' '}
+            {headers.length === 1 ? 'coluna' : 'colunas'}
+          </p>
+        </div>
       </div>
 
-      {validity ? (
-        <section aria-label="Validade das linhas" className="rounded-lg border border-border p-3">
-          <p className="text-sm text-foreground" aria-live="polite">
-            <strong>{validity.valid}</strong> válidas ·{' '}
-            <strong>{validity.incomplete.length}</strong> incompletas ·{' '}
-            <strong>{validity.invalid.length}</strong> inválidas
-          </p>
-          {validity.incomplete.length || validity.invalid.length ? (
-            <details className="mt-2 text-sm text-muted-foreground">
-              <summary className="cursor-pointer font-bold text-foreground">
-                Ver linhas que precisam de revisão
-              </summary>
-              {validity.incomplete.length ? (
-                <p className="mt-2">Incompletas: {problemRowsText(validity.incomplete)}</p>
-              ) : null}
-              {validity.invalid.length ? (
-                <p className="mt-1">Inválidas: {problemRowsText(validity.invalid)}</p>
-              ) : null}
-            </details>
-          ) : null}
-        </section>
-      ) : null}
-
       {document && tabularOptions && !requiredMappingsComplete ? (
-        <p className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm text-foreground" role="status">
+        <p className="lacir-field-enter rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm text-foreground" role="status">
           Vincule todos os papéis obrigatórios a colunas diferentes para analisar.
         </p>
       ) : null}
@@ -760,7 +908,7 @@ export function ColumnPreviewTable({
       {effectiveImportWarnings.length ? (
         <section
           aria-label="Avisos da importação"
-          className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm"
+          className="lacir-field-enter rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm"
         >
           <p className="font-bold text-foreground">Avisos da importação</p>
           <ul className="mt-1 list-disc pl-5">
@@ -773,34 +921,56 @@ export function ColumnPreviewTable({
         </section>
       ) : null}
 
+      {basicGeoPreview ? (
+        <IdentifiedGeographyPanel
+          profile={basicGeoPreview.profile}
+          rows={basicGeoPreview.rows}
+        />
+      ) : null}
+
+      {showActions && (postDataControls || beforeActions) ? (
+        <div className="space-y-5 border-t border-border/60 pt-5">
+          {postDataControls}
+          {beforeActions}
+        </div>
+      ) : !showActions && beforeActions ? (
+        <div className="space-y-5 pt-4">
+          {beforeActions}
+        </div>
+      ) : null}
+
       {/* A ação principal fica sozinha no eixo da tabela, maior e em verde; o
           descarte vira texto solto embaixo, sem disputar peso com ela. */}
-      <div className="flex flex-col items-center gap-2 pt-1">
-        <SpecularButton
-          type="button"
-          size="lg"
-          tone="accent"
+      {showActions ? (
+        <AnalyzeDataAction
           disabled={!isValid || confirmDisabled}
           onClick={handleConfirm}
-        >
-          Analisar dados
-        </SpecularButton>
-        <button
-          type="button"
-          className="lacir-danger-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => {
-            if (onClear) {
-              onClear();
-            } else if (onRoleAdjust) {
-              onRoleAdjust();
-            } else if (onDocumentChange && document) {
-              onDocumentChange({ ...document, rows: [] });
-            }
-          }}
-        >
-          Limpar tabela
-        </button>
-      </div>
+          blockedHint={
+            hasExplicitTypeMismatch
+              ? 'Ajuste o tipo da coluna marcada acima como incompatível antes de analisar.'
+              : confirmDisabled
+              ? 'Corrija as pendências apontadas acima para liberar a análise.'
+              : null
+          }
+          secondaryActions={(
+            <button
+              type="button"
+              className="lacir-danger-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                if (onClear) {
+                  onClear();
+                } else if (onRoleAdjust) {
+                  onRoleAdjust();
+                } else if (onDocumentChange && document) {
+                  onDocumentChange({ ...document, rows: [] });
+                }
+              }}
+            >
+              Limpar tabela
+            </button>
+          )}
+        />
+      ) : null}
     </div>
   );
 }

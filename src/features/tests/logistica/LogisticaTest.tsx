@@ -1,3 +1,4 @@
+import { BasicAnalysisRunner } from '@/features/tests/shared/BasicAnalysisRunner';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { AssumptionNudgeInfo } from '@/features/tests/shared/AssumptionNudgeInfo';
 import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
@@ -8,6 +9,7 @@ import { FlowSteps, type FlowStep } from '@/shared/flow/FlowSteps';
 import { useStatisticsSession } from '@/shared/session/StatisticsSessionProvider';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
 import { TabularInputPanel } from '@/routes/estatistica/TabularInputPanel';
+import { AnalysisResultBoundary } from '@/routes/estatistica/AnalysisErrorBoundary';
 import {
   LogisticaConfigPanel,
   LogisticaValidationAlert,
@@ -144,13 +146,13 @@ export function LogisticaTest() {
     setActiveStep('resultados');
   }
 
-  function handleClearData() {
+  function handleClearData(confirmado = false) {
     analysisTable.requestClear(() => {
       setLoadedInput(null);
       setConfirmedDataset(null);
       setShowSoftReset(false);
       setActiveStep('dados');
-    });
+    }, { confirmado });
   }
 
   const canAdvance = useMemo(
@@ -162,52 +164,36 @@ export function LogisticaTest() {
     [loadedInput, confirmedDataset],
   );
 
-  const resultsContent = useMemo(() => {
+  function renderResults() {
     if (!confirmedDataset || !loadedInput) return null;
 
-    const alphaNumber = alpha;
-    const typeErrors = validateColumnTypes(
-      confirmedDataset.headers,
-      confirmedDataset.rows,
-      confirmedDataset.recognizedColumns,
-    );
-    if (typeErrors.length) {
-      return <LogisticaValidationAlert message={typeErrors[0]} />;
-    }
+    return <BasicAnalysisRunner testId="logistica" input={confirmedDataset} options={{}} alpha={alpha}>
+      {({ dataset, result, engineOutput }) => {
+        const alphaNumber = alpha;
+        const metrics = buildMetrics(result, dataset);
+        const interpretation = buildLogisticaInterpretation(engineOutput, alphaNumber);
 
-    const dataset = buildDatasetFromConfirmed({
-      headers: confirmedDataset.headers,
-      rows: confirmedDataset.rows,
-      recognizedColumns: confirmedDataset.recognizedColumns,
-    });
-    const validationErrors = validateDataset(dataset);
-    if (validationErrors.length) {
-      return <LogisticaValidationAlert message={validationErrors[0]} />;
-    }
-
-    const result = runAnalysis(dataset);
-    const engineOutput = toEngineOutput(dataset, result);
-    const metrics = buildMetrics(result, dataset);
-    const interpretation = buildLogisticaInterpretation(engineOutput, alphaNumber);
-
-    return (
-      <>
-        <ResultsPanelWithCustomizer
-          title="Resultados"
-          titleInfo={<AssumptionNudgeInfo nudges={engineOutput.nudges} />}
-          metrics={metrics}
-          engineOutput={engineOutput}
-          presets={logisticaChartPresets}
-          defaultPresetId={getDefaultLogisticaChartPreset()}
-          preferenceScopeId="logistica"
-          annotations={LOGISTICA_CHART_ANNOTATIONS}
-          interpretation={interpretation}
-          exportFilename="logistica-lacirstat.png"
-          actions={<ClearDataButton onCleared={handleClearData} />}
-        />
-      </>
-    );
-  }, [confirmedDataset, loadedInput, alpha]);
+        return (
+          <>
+            <ResultsPanelWithCustomizer
+              title="Resultados"
+              titleInfo={<AssumptionNudgeInfo nudges={engineOutput.nudges} />}
+              metrics={metrics}
+              alpha={alpha}
+            engineOutput={engineOutput}
+              presets={logisticaChartPresets}
+              defaultPresetId={getDefaultLogisticaChartPreset()}
+              preferenceScopeId="logistica"
+              annotations={LOGISTICA_CHART_ANNOTATIONS}
+              interpretation={interpretation}
+              exportFilename="logistica-lacirstat.png"
+              actions={<ClearDataButton onCleared={() => handleClearData(true)} />}
+            />
+          </>
+        );
+      }}
+    </BasicAnalysisRunner>;
+  }
 
   return (
     <FlowSteps
@@ -219,7 +205,7 @@ export function LogisticaTest() {
             {...tabular}
             showPreview={false}
             onUseExample={handleUseExample}
-            onClear={handleClearData}
+            onClear={() => handleClearData()}
             onRawTextChange={analysisTable.requestPaste}
             onFileSelect={analysisTable.requestFile}
             pendingAction={analysisTable.pendingAction}
@@ -231,6 +217,7 @@ export function LogisticaTest() {
       configurar={
         loadedInput ? (
           <LogisticaConfigPanel
+            onClear={() => handleClearData()}
             loadedInput={loadedInput}
             alpha={alpha}
             onAlphaChange={setAlpha}
@@ -247,11 +234,14 @@ export function LogisticaTest() {
         )
       }
       resultados={
-        resultsContent ?? (
-          <p className="text-sm text-muted-foreground">
-            Confirme a tabela em Configurar para ver métricas, avisos de pressupostos e gráficos.
-          </p>
-        )
+        <AnalysisResultBoundary
+          resetKey="logistica"
+          render={() => renderResults() ?? (
+            <p className="text-sm text-muted-foreground">
+              Confirme a tabela em Configurar para ver métricas, avisos de pressupostos e gráficos.
+            </p>
+          )}
+        />
       }
     />
   );

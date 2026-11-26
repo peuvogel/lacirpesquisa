@@ -1,3 +1,4 @@
+import { profileUfColumn, ufCategory } from '@/geo/brazilianUf';
 import { parseNumber } from './legacyAdapters';
 import { enabledRowEntries, resolveBindings, type TableDocument } from './tableDocument';
 import type { AnalysisIssue } from './analysisIssues';
@@ -19,7 +20,7 @@ export interface PreparedGroupedSamples {
 }
 
 const MIN_GROUP_OBSERVATIONS = 3;
-const MAX_TOTAL_OBSERVATIONS = 10_000;
+const MAX_TOTAL_OBSERVATIONS = 150_000;
 
 function uniqueRowNumbers(rows: number[]): number[] {
   return [...new Set(rows)].sort((left, right) => left - right);
@@ -127,18 +128,25 @@ export function prepareGroupedSamples(
       };
     }
 
-    indexes.forEach((index, groupIndex) => {
-      groups.push({
-        label: document.columns[index]?.name.trim() || `Grupo ${groupIndex === 0 ? 'A' : 'B'}`,
+    const labels = indexes.map((index, groupIndex) => document.columns[index]?.name.trim() || `Grupo ${groupIndex === 0 ? 'A' : 'B'}`);
+    const geography = profileUfColumn('grupo', labels.map((label) => [label]), 0);
+    const groupsByColumn = indexes.map((index, groupIndex) => {
+      const label = ufCategory(labels[groupIndex], geography);
+      const existing = geography && groups.find((group) => group.label === label);
+      if (existing) return existing;
+      const group: PreparedSampleGroup = {
+        label,
         values: [],
         columnId: document.columns[index]?.id,
-      });
+      };
+      groups.push(group);
+      return group;
     });
     enabledRowEntries(document).forEach(({ row, index: rowIndex }) => {
       indexes.forEach((columnIndex, groupIndex) => {
         const value = parseNumber(row[columnIndex] ?? '');
         if (value === null) invalidRows.push(rowIndex + 1);
-        else groups[groupIndex]!.values.push(value);
+        else groupsByColumn[groupIndex].values.push(value);
       });
     });
   } else {
@@ -163,8 +171,10 @@ export function prepareGroupedSamples(
       };
     }
     const byLabel = new Map<string, PreparedSampleGroup>();
-    enabledRowEntries(document).forEach(({ row, index: rowIndex }) => {
-      const label = String(row[groupIndex] ?? '').trim();
+    const entries = enabledRowEntries(document);
+    const geography = profileUfColumn(document.columns[groupIndex]?.name ?? 'grupo', entries.map(({ row }) => row), groupIndex);
+    entries.forEach(({ row, index: rowIndex }) => {
+      const label = ufCategory(String(row[groupIndex] ?? ''), geography);
       const value = parseNumber(row[outcomeIndex] ?? '');
       if (!label || value === null) {
         invalidRows.push(rowIndex + 1);

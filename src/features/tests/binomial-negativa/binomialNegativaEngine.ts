@@ -1,5 +1,5 @@
 import type { AssumptionNudge } from '@/features/tests/shared/assumptionNudges';
-import { fmtNumber, fmtP } from '@/shared/format';
+import { fmtNumber, fmtP, fmtPEq } from '@/shared/format';
 import type { ResultMetric } from '@/routes/estatistica/ResultsPanel';
 import {
   fitNegativeBinomial,
@@ -9,7 +9,7 @@ import {
 } from '@/shared/stats/glmEngine';
 import { statsEngine } from '@/shared/stats/statsEngine';
 
-export const MAX_OBS = 10_000;
+export const MAX_OBS = 150_000;
 
 export interface BinomialNegativaBuiltDataset {
   y: number[];
@@ -274,7 +274,7 @@ function formatCoefSummary(coefficients: GlmCoefficient[]): string {
   if (!terms.length) return 'Intercepto apenas';
   return terms
     .slice(0, 3)
-    .map((coef) => `${coef.term}: β = ${fmtNumber(coef.beta, 3)}, p = ${fmtP(coef.p)}`)
+    .map((coef) => `${coef.term}: β = ${fmtNumber(coef.beta, 3)}, p ${fmtPEq(coef.p)}`)
     .join(' · ');
 }
 
@@ -308,7 +308,7 @@ export function buildMetrics(
       label: slope ? `Coeficiente (${slope.term})` : 'Coeficientes',
       helpKey: 'coeficiente-taxa',
       value: slope ? fmtNumber(slope.beta, 3) : formatCoefSummary(result.coefficients),
-      hint: slope ? `p = ${fmtP(slope.p)} · efeito log-linear` : formatCoefSummary(result.coefficients),
+      hint: slope ? `p ${fmtPEq(slope.p)} · efeito log-linear` : formatCoefSummary(result.coefficients),
     },
     {
       label: 'Observações',

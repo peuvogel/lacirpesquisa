@@ -81,8 +81,8 @@ describe('CorrelacaoTest', () => {
       expect(screen.getByText('O que isso significa?')).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('button', { name: 'Baixar todos' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Baixar / }).length).toBeGreaterThanOrEqual(2);
+    expect((await screen.findAllByRole('button', { name: 'Escolher gráficos' })).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Exportar / }).length).toBeGreaterThanOrEqual(2);
 
     const prose = screen.getAllByText(/Pearson indicou associação linear|Pearson não encontrou evidência estatística robusta/i);
     expect(prose.length).toBeGreaterThan(0);

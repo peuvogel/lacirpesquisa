@@ -2,7 +2,8 @@ import { deflateRawSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { legacyStats, legacyUtils, readFileText } from './legacyAdapters';
 import { readTabularFileState, readWorkbookTablesFromFile } from './parseTabular';
-import { preflightXml } from './xlsxReader';
+import { preflightXml, readAdvancedXlsxTables } from './xlsxReader';
+import { parseWorkerXml } from './workerXml';
 
 // Real tiny ZIP fixtures, including the data descriptors emitted by Excel writers.
 interface Entry { name: string; text: string; deflate?: boolean; descriptor?: boolean; flags?: number; declaredSize?: number }
@@ -90,6 +91,21 @@ function read(items: Entry[]) { return readWorkbookTablesFromFile(file(zip(items
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('bounded XLSX import', () => {
+  it('allows importing a large clinical sheet (>10,000 rows) in both standard and advanced readers', async () => {
+    const sheet = worksheet.replace('r="2"', 'r="10002"').replace('A2', 'A10002');
+    const standard = await read(entries(sheet));
+    expect(standard.tables[0].rows).toHaveLength(10_002);
+    expect(standard.tables[0].rows.at(-1)).toEqual(['7']);
+    const [table] = await readAdvancedXlsxTables(file(zip(entries(sheet))));
+    expect(table.rows).toHaveLength(10_002);
+    expect(table.rows.at(-1)).toEqual(['7']);
+  });
+
+  it('reads an XLSX without a browser DOMParser so the worker can be terminated during import', async () => {
+    vi.stubGlobal('DOMParser', undefined);
+    const [table] = await readAdvancedXlsxTables(file(zip(entries())), parseWorkerXml);
+    expect(table.rows).toEqual([['Valor'], ['7']]);
+  });
   it('converts a styled date in the 1900 date system and aggregates conversion metadata', async () => {
     const items = datedEntries();
     items[2].text = items[2].text.replace(
@@ -267,17 +283,17 @@ describe('bounded XLSX import', () => {
 
   it.each(['xlsx', 'csv'])('rejects oversized %s before calling file IO', async (extension) => {
     const oversized = new File(['x'], `grande.${extension}`);
-    Object.defineProperty(oversized, 'size', { value: 10 * 1024 * 1024 + 1 });
+    Object.defineProperty(oversized, 'size', { value: 48 * 1024 * 1024 + 1 });
     const readBuffer = vi.spyOn(oversized, 'arrayBuffer');
-    await expect(readWorkbookTablesFromFile(oversized, legacyUtils)).rejects.toThrow(/10.*MiB/);
-    await expect(readFileText(oversized)).rejects.toThrow(/10.*MiB/);
+    await expect(readWorkbookTablesFromFile(oversized, legacyUtils)).rejects.toThrow(/48.*MiB/);
+    await expect(readFileText(oversized)).rejects.toThrow(/48.*MiB/);
     expect(readBuffer).not.toHaveBeenCalled();
   });
 
   it.each(['plain', 'TABNET decimal-comma'])('keeps the file and paste budgets distinct for %s input', async (format) => {
-    const content = format === 'plain' ? 'A\n' + 'x'.repeat(5_000_001) : 'Nome,Valor,Grupo\n' + 'x'.repeat(5_000_001) + ',1,5,A';
+    const content = format === 'plain' ? 'A\n' + 'x'.repeat(25_000_001) : 'Nome,Valor,Grupo\n' + 'x'.repeat(25_000_001) + ',1,5,A';
     const result = await readWorkbookTablesFromFile(new File([content], 'grande.csv'), legacyUtils);
-    expect(result.tables[0].rows[1][0].length).toBe(5_000_001);
+    expect(result.tables[0].rows[1][0].length).toBe(25_000_001);
   });
 
   it.each([
@@ -297,8 +313,8 @@ describe('bounded XLSX import', () => {
   });
 
   it('rejects declared expansion limits, including unused entries', async () => {
-    await expect(read([...entries(), { name: 'unused.bin', text: '', deflate: true, declaredSize: 16 * 1024 * 1024 + 1 }])).rejects.toThrow(/16.*MiB/);
-    await expect(read([...entries(), ...Array.from({ length: 4 }, (_, i) => ({ name: `unused${i}.bin`, text: '', deflate: true, declaredSize: 16 * 1024 * 1024 }))])).rejects.toThrow(/64.*MiB/);
+    await expect(read([...entries(), { name: 'unused.bin', text: '', deflate: true, declaredSize: 64 * 1024 * 1024 + 1 }])).rejects.toThrow(/64.*MiB/);
+    await expect(read([...entries(), ...Array.from({ length: 2 }, (_, i) => ({ name: `unused${i}.bin`, text: '', deflate: true, declaredSize: 50 * 1024 * 1024 }))])).rejects.toThrow(/96.*MiB/);
   });
 
   it('does not inflate unrelated archive entries', async () => {
@@ -311,8 +327,8 @@ describe('bounded XLSX import', () => {
     ['invalid cell', worksheet.replace('A2', 'A0'), /referência/i],
     ['wrong row', worksheet.replace('A2', 'A3'), /referência/i],
     ['column limit', worksheet.replace('A2', 'DY2'), /128.*colunas/],
-    ['row limit', worksheet.replace('r="2"', 'r="10002"').replace('A2', 'A10002'), /10[. ]?000.*linhas/],
-    ['padded cell limit', worksheet.replace('r="2"', 'r="10001"').replace('A2', 'T10001'), /200[. ]?000.*células/],
+    ['row limit', worksheet.replace('r="2"', 'r="150002"').replace('A2', 'A150002'), /150[. ]?000.*linhas/],
+    ['padded cell limit', worksheet.replace('r="2"', 'r="150001"').replace('A2', 'U150001'), /3[. ]?000[. ]?000.*células/],
     ['DTD', '<!DOCTYPE worksheet [<!ENTITY x "unsafe">]>' + worksheet, /DTD|entidades/i],
     ['invalid XML', '<worksheet>', /XML/i],
   ])('rejects %s explicitly', async (_name, sheet, message) => {
@@ -371,9 +387,9 @@ describe('bounded XLSX import', () => {
         cancel() { cancelled = true; },
       }, { highWaterMark: 0 });
     });
-    await expect(read(entries().map((entry) => ({ ...entry, deflate: true })))).rejects.toThrow(/16.*MiB/);
+    await expect(read(entries().map((entry) => ({ ...entry, deflate: true })))).rejects.toThrow(/64.*MiB/);
     expect(cancelled).toBe(true);
-    expect(emitted).toBe(257);
+    expect(emitted).toBe(1025);
   });
 
   it('keeps a row with only an uncached formula as missing in the editable table', async () => {
@@ -383,12 +399,12 @@ describe('bounded XLSX import', () => {
   });
 
   it('rejects cumulative workbook rows before allocating the next worksheet matrix', async () => {
-    const items = entries(worksheet.replace('r="2"', 'r="6001"').replace('A2', 'A6001'));
+    const items = entries(worksheet.replace('r="2"', 'r="80001"').replace('A2', 'A80001'));
     items[0].text = items[0].text.replace('</sheets>', '<sheet name="Second" r:id="r2"/></sheets>');
     items[1].text = items[1].text.replace('</Relationships>', '<Relationship Id="r2" Target="worksheets/sheet2.xml"/></Relationships>');
     items.push({ name: 'xl/worksheets/sheet2.xml', text: items[2].text });
     const parse = vi.spyOn(DOMParser.prototype, 'parseFromString');
-    await expect(read(items)).rejects.toThrow(/10[. ]?000.*linhas/);
+    await expect(read(items)).rejects.toThrow(/150[. ]?000.*linhas/);
     expect(parse).toHaveBeenCalledTimes(3);
   });
 

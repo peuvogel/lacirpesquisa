@@ -6,6 +6,7 @@ import {
   type GroupTimeConfig,
 } from './mapAnalysisState';
 
+import { SelectMenu } from '@/components/ui/select-menu';
 export interface TemporalidadeControlProps {
   time: GroupTimeConfig;
   onChange: (time: GroupTimeConfig) => void;
@@ -175,7 +176,7 @@ export function TemporalidadeControl({
           <span className="font-sans text-[10px] font-bold uppercase tracking-wide text-text-muted">
             De
           </span>
-          <select
+          <SelectMenu
             value={startOk && startY !== null ? String(startY) : String(years[0])}
             onChange={(e) => setStart(e.target.value)}
             className="h-10 rounded-xl border border-border bg-elevated px-3 font-sans text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -186,13 +187,13 @@ export function TemporalidadeControl({
                 {y}
               </option>
             ))}
-          </select>
+          </SelectMenu>
         </label>
         <label className="flex flex-col gap-1">
           <span className="font-sans text-[10px] font-bold uppercase tracking-wide text-text-muted">
             Até
           </span>
-          <select
+          <SelectMenu
             value={endOk && endY !== null ? String(endY) : String(years[years.length - 1])}
             onChange={(e) => setEnd(e.target.value)}
             className="h-10 rounded-xl border border-border bg-elevated px-3 font-sans text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -203,7 +204,7 @@ export function TemporalidadeControl({
                 {y}
               </option>
             ))}
-          </select>
+          </SelectMenu>
         </label>
       </div>
 

@@ -8,6 +8,7 @@ import {
   type TableDocument,
 } from './tableDocument';
 import { isSupportedTemporalToken } from './temporalPeriods';
+import { twoLevelIssue, twoLevelRule } from './binaryColumns';
 import type { TabularInputOptions } from './types';
 
 export interface TableValiditySummary {
@@ -66,9 +67,21 @@ export function deriveRecognizedColumnsFromDocument(
     ...bound,
   };
 
+  const rows = enabledRows(document);
+  // Papéis de dois níveis (desfecho binário, dois grupos) nunca recebem por
+  // sugestão uma coluna que não sirva: melhor deixar sem vínculo do que
+  // "reconhecer" uma coluna de 5 regiões e só falhar na hora de analisar.
+  const fitsRole = (key: string, index: number) => {
+    const rule = twoLevelRule(options, key);
+    return !rule || !twoLevelIssue(rows, index, rule);
+  };
+  Object.entries(recognized).forEach(([key, index]) => {
+    if (!manuallyBoundRoles.has(key) && !fitsRole(key, index)) delete recognized[key];
+  });
+
   const positional = matchStructuredPositionFallback(
     document.columns.map((column) => column.name),
-    enabledRows(document),
+    rows,
     options,
     legacyStats,
   );
@@ -82,9 +95,21 @@ export function deriveRecognizedColumnsFromDocument(
       && index < document.columns.length
       && !ignoredIndexes.has(index)
       && !usedByAnotherRole
+      && fitsRole(key, index)
     ) {
       recognized[key] = index;
     }
+  });
+
+  // Sem sugestão pelo nome ou pela posição: se só uma coluna livre serve ao
+  // papel de dois níveis, ela é a escolha óbvia.
+  [...(options.binaryKeys ?? []), ...(options.twoGroupKeys ?? [])].forEach((key) => {
+    if (recognized[key] !== undefined || manuallyBoundRoles.has(key)) return;
+    const used = new Set(Object.values(recognized));
+    const candidates = document.columns
+      .map((_, index) => index)
+      .filter((index) => !ignoredIndexes.has(index) && !used.has(index) && fitsRole(key, index));
+    if (candidates.length === 1) recognized[key] = candidates[0]!;
   });
 
   const knownKeys = new Set([
