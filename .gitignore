@@ -52,3 +52,6 @@ Site LACIR.html
 
 __pycache__/
 *.pyc
+
+# Vendored packages ship their built files (installed via file:vendor/...).
+!vendor/**/dist/
