@@ -59,6 +59,8 @@ export interface StatisticalFigure {
   categoricalLegend?: Array<{ label: string; color: string }>;
   heatmapPValues?: boolean;
   colorDomain?: [number, number];
+  /** Teto fixo do eixo de valores (ex.: 100 em barras de composição que somam 100%; sem ele o Apex arredonda para 120). */
+  valueMax?: number;
   descriptiveSpec?: DescriptiveChartSpec;
 }
 export interface FigureObservation {
@@ -169,7 +171,10 @@ export function descriptiveFigures(context: FigureContext, rows: FigureObservati
       nota_metodologica: 'Faixas calculadas com todas as observações incluídas. O limite superior entra apenas na última faixa.',
     }),
   ];
-  const boxGroups = groups.length <= 30 ? groups : [['Total', rows] as const];
+  // Caixa por grupo só quando cada grupo tem ao menos 3 valores: com 1 por grupo (ex.: uma taxa por UF) cada "caixa" vira
+  // um traço e os nomes não cabem. Nesse caso, e com mais de 30 grupos, uma caixa só para a coorte.
+  const boxPerGroup = groups.length <= 30 && groups.every(([, data]) => data.length >= 3);
+  const boxGroups = boxPerGroup ? groups : [['Total', rows] as const];
   const boxes = boxGroups.map(([name, data]) => {
     const summary = summarizeBoxPlot(data.map(({ y }) => y));
     return { x: name, y: [summary.low, summary.q1, summary.median, summary.q3, summary.high], n: data.length };
@@ -178,7 +183,7 @@ export function descriptiveFigures(context: FigureContext, rows: FigureObservati
   figures.push(figure(context, 'outcome-boxplot', 'boxPlot', 'Boxplot do desfecho', rows.length, {
     ...metadata, descricao: 'A caixa contém os 50% centrais dos valores. O traço no meio é a mediana.',
     exemplo: 'Uma caixa mais alta mostra maior variação entre os valores centrais de um grupo.',
-    xLabel: groups.length > 30 ? 'Coorte' : plan.group ?? 'Coorte', yLabel: plan.outcome,
+    xLabel: boxPerGroup ? plan.group ?? 'Coorte' : 'Coorte', yLabel: plan.outcome,
     series: [{ name: 'Distribuição', type: 'boxPlot', data: boxes }, { name: 'Valores extremos', type: 'scatter', data: limited(outliers) }],
     nota_metodologica: ['Quartis obtidos dos dados individuais. Bigodes até 1,5 vezes o intervalo interquartil.', displayNote(Math.min(outliers.length, MAX_FIGURE_POINTS), outliers.length)].filter(Boolean).join(' '),
   }));
@@ -396,6 +401,8 @@ export function temporalFigures(context: FigureContext, rows: FigureObservation[
   if (!dated.length) return [];
   const groups = groupRows(dated);
   const periods = [...new Set(dated.map(({ time }) => time!))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  // Um período só (ex.: 24 países em 2021): a "evolução" seria um ponto solto e o heatmap uma coluna; não há série.
+  if (periods.length < 2) return [];
   const sparse = groups.length * periods.length > 100_000;
   const totalsByTime = new Map<string, FigureObservation[]>();
   for (const row of dated) {
@@ -517,7 +524,7 @@ export function contingencyFigures(context: FigureContext, table: number[][], ro
     figure(context, 'contingency-percent', 'bar', 'Proporções dentro dos grupos', total, {
       ...meta, descricao: 'Cada barra soma 100% e mostra a composição do grupo.',
       exemplo: 'Um segmento de 30% representa três de cada dez observações daquele grupo.',
-      xLabel: names[0], yLabel: 'Observações (%)', series: percentages, stacked: true,
+      xLabel: names[0], yLabel: 'Observações (%)', series: percentages, stacked: true, valueMax: 100,
       nota_metodologica: 'Cada proporção usa o total do próprio grupo como denominador.',
     }),
     figure(context, 'contingency-heatmap', 'heatmap', 'Heatmap das contagens', total, {

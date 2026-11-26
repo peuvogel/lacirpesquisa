@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyFigureAppearance, figurePreferenceKey, invertFigureAxes, isAxisFlippableFigure, readFigureAppearance, serializableFigureAppearance } from './figureAppearance';
 import { descriptiveFigures } from './statisticalFigures';
-import { apexOptions, niceCeil } from './ApexFigure';
+import { apexOptions, niceAxis, niceCeil } from './ApexFigure';
 import { isSerializableVisualPreferences } from '@/shared/session/sessionStorage';
 import { ufMapScale } from './BrazilUfFigure';
 
@@ -49,6 +49,39 @@ describe('edição visual independente dos resultados', () => {
     const options = apexOptions({ ...source, tipo_apexcharts: 'heatmap', heatmapPValues: true } as typeof source, 'p', 320, {});
     const ranges = options.plotOptions?.heatmap?.colorScale?.ranges ?? [];
     expect(ranges.map((r) => r.name)).toEqual(['p < 0,001', '0,001–0,01', '0,01–0,05', '≥ 0,05']);
+    expect(ranges.map((r) => r.foreColor)).toEqual(['#ffffff', '#ffffff', '#0f172a', '#0f172a']);
+  });
+
+  it('barras de composição param em 100% (sem o 120 do arredondamento do Apex)', () => {
+    const options = apexOptions({ ...source, stacked: true, valueMax: 100 }, 'pct', 320, {});
+    expect((options.yaxis as { max?: number }).max).toBe(100);
+  });
+
+  it('mapa de calor escreve os valores com vírgula e a série por data não corta os rótulos', () => {
+    const heat = apexOptions({ ...source, tipo_apexcharts: 'heatmap' } as typeof source, 'h', 320, {});
+    const formatter = heat.dataLabels?.formatter as (value: number) => string;
+    expect(formatter(120.4)).toBe('120,40');
+    const serie = apexOptions({ ...source, tipo_apexcharts: 'line' } as typeof source, 'l', 320, {});
+    expect(serie.xaxis?.labels?.trim).toBe(false);
+    // 60 meses: menos marcas no eixo, para as datas caberem inteiras.
+    const meses = Array.from({ length: 60 }, (_, i) => `${2017 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`);
+    const longa = apexOptions({ ...source, tipo_apexcharts: 'line', series: [{ name: 'Observado', data: meses.map((x, i) => ({ x, y: i })) }] } as typeof source, 'm', 320, {});
+    expect(longa.xaxis?.tickAmount).toBe(6);
+  });
+
+  it('eixo numérico com marcas redondas (sem 11,67 · 22,33 dias)', () => {
+    expect(niceAxis([1, 65])).toEqual({ min: 0, max: 70, step: 10 });
+    expect(niceAxis([3.52, 7.18])).toEqual({ min: 3, max: 8, step: 1 });
+    expect(niceAxis([58.6, 85.3])).toEqual({ min: 55, max: 90, step: 5 });
+    expect(niceAxis([0.48, 0.92])).toEqual({ min: 0.4, max: 1, step: 0.1 });
+    expect(niceAxis([5, 5])).toBeNull();
+  });
+
+  it('forest inclui a razão 1 no eixo mesmo quando o IC não a cruza', () => {
+    const forest = apexOptions({ ...source, tipo_apexcharts: 'forest', exponentiateX: true, reference: 0, rowLabels: ['exposicao'],
+      series: [{ name: 'exposicao', data: [{ x: 0.33, y: 0 }, { x: 0.62, y: 0 }, { x: 0.91, y: 0 }] }] } as typeof source, 'f', 320, {});
+    expect(forest.xaxis?.min).toBeLessThan(0);
+    expect(forest.xaxis?.max).toBeGreaterThan(0.91);
   });
 
   it('arredonda o limite do eixo para um número redondo', () => {

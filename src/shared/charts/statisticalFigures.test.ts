@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apexOptions } from './ApexFigure';
-import { descriptiveFigures, regressionDiagnosticFigures, type FigureContext } from './statisticalFigures';
+import { descriptiveFigures, regressionDiagnosticFigures, temporalFigures, type FigureContext } from './statisticalFigures';
 import { figureCsv } from './StatisticalFigureGallery';
 import { basicStatisticalFigures } from './basicStatisticalFigures';
 
@@ -15,6 +15,20 @@ describe('figuras estatísticas rastreáveis', () => {
     expect(box.series[0].data[0].y).toEqual([0, 1, 2, 3, 3]);
     expect(box.series[1].data[0].y).toBe(100);
     expect(box.data_version).toBe(context.version);
+  });
+
+  it('boxplot por grupo só com 3+ valores por grupo; uma taxa por UF vira uma caixa da coorte', () => {
+    const umPorUf = descriptiveFigures(context, ['BA', 'PE', 'SP', 'RJ'].map((group, i) => ({ group, y: 10 + i })), { outcome: 'taxa', group: 'UF' });
+    const coorte = umPorUf.find(({ figure_id }) => figure_id === 'outcome-boxplot')!;
+    expect(coorte.series[0].data.map(({ x }) => x)).toEqual(['Total']);
+    expect(coorte.xLabel).toBe('Coorte');
+    const porGrupo = descriptiveFigures(context, [1, 2, 3, 4, 5, 6].map((y) => ({ group: y <= 3 ? 'A' : 'B', y })), { outcome: 'dias', group: 'grupo' });
+    expect(porGrupo.find(({ figure_id }) => figure_id === 'outcome-boxplot')!.series[0].data.map(({ x }) => x)).toEqual(['A', 'B']);
+  });
+
+  it('sem série temporal quando há um período só', () => {
+    expect(temporalFigures(context, ['BR', 'AR', 'CL'].map((group, i) => ({ group, time: '2021', y: 30 + i })), { outcome: 'mortalidade', group: 'País', time: 'ano' })).toEqual([]);
+    expect(temporalFigures(context, [{ time: '2020', y: 1 }, { time: '2021', y: 2 }], { outcome: 'casos', time: 'ano' }).length).toBeGreaterThan(0);
   });
 
   it('calcula taxa agregada com eventos e denominadores completos', () => {

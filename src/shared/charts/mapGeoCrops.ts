@@ -201,11 +201,22 @@ export function resolveHeatmapScale(input: HeatmapScaleInput): ResolvedHeatmapSc
 }
 
 /** Builds fine-grained ApexCharts heatmap ranges across any multi-stop palette. */
+/** Texto legível sobre um fundo hex: escuro nas cores claras (luminância relativa WCAG > 0,45), branco nas escuras. */
+export function readableTextOn(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  if (!m) return '#ffffff';
+  const [r, g, b] = m.slice(1).map((c) => {
+    const v = parseInt(c, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.45 ? '#0f172a' : '#ffffff';
+}
+
 export function buildHeatmapColorRanges(
   values: readonly number[],
   stops: readonly string[],
   mode: HeatmapScaleMode = 'gradient',
-): Array<{ from: number; to: number; color: string; name: string }> {
+): Array<{ from: number; to: number; color: string; name: string; foreColor: string }> {
   // A legenda do Apex usa `name`; sem ele escreve "0.0123 - 0.0456" (ponto decimal e casas demais).
   const num = (v: number) => v.toLocaleString('pt-BR', { maximumSignificantDigits: 3 });
   const finite = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
@@ -215,7 +226,8 @@ export function buildHeatmapColorRanges(
   const min = Math.min(...finite);
   const max = Math.max(...finite);
   if (min === max) {
-    return [{ from: min, to: max, color: sampleGradientColor(validStops, 0.5, mode), name: num(min) }];
+    const color = sampleGradientColor(validStops, 0.5, mode);
+    return [{ from: min, to: max, color, name: num(min), foreColor: readableTextOn(color) }];
   }
 
   const steps = mode === 'gradient'
@@ -227,11 +239,13 @@ export function buildHeatmapColorRanges(
     const from = min + (span * i) / steps;
     const to = i === steps - 1 ? max + 1e-9 : min + (span * (i + 1)) / steps;
     const t = steps === 1 ? 0 : i / (steps - 1);
+    const color = sampleGradientColor(validStops, t, 'gradient');
     return {
       from,
       to,
-      color: sampleGradientColor(validStops, t, 'gradient'),
+      color,
       name: `${num(from)}–${num(i === steps - 1 ? max : to)}`,
+      foreColor: readableTextOn(color),
     };
   });
 }

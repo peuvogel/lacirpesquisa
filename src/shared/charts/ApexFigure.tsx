@@ -34,11 +34,12 @@ async function renderer(kind: StatisticalFigure['tipo_apexcharts']) {
 }
 
 /** Faixas de p do mapa de calor; o nome é o que a legenda mostra (sem ele o Apex escreve "0.001 - 0.01"). */
+// `foreColor`: o texto da célula; nas faixas claras ele precisa ser escuro (branco sobre #edf2f8 não se lê).
 const P_VALUE_RANGES = [
-  { from: 0, to: .001, color: '#0064b8', name: 'p < 0,001' },
-  { from: .001, to: .01, color: '#008ffb', name: '0,001–0,01' },
-  { from: .01, to: .05, color: '#83c9ff', name: '0,01–0,05' },
-  { from: .05, to: 1, color: '#edf2f8', name: '≥ 0,05' },
+  { from: 0, to: .001, color: '#0064b8', name: 'p < 0,001', foreColor: '#ffffff' },
+  { from: .001, to: .01, color: '#008ffb', name: '0,001–0,01', foreColor: '#ffffff' },
+  { from: .01, to: .05, color: '#83c9ff', name: '0,01–0,05', foreColor: '#0f172a' },
+  { from: .05, to: 1, color: '#edf2f8', name: '≥ 0,05', foreColor: '#0f172a' },
 ];
 
 /** Menor número "redondo" (1, 1,5, 2, 2,5, 3, 4, 5, 6, 8 × 10ⁿ) que não fica abaixo de `value`: limites do eixo sem 28,06. */
@@ -47,6 +48,25 @@ export function niceCeil(value: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(value));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => s * magnitude >= value - 1e-9) ?? 10;
   return Number((step * magnitude).toPrecision(12));
+}
+
+/**
+ * Eixo numérico com marcas redondas: passo 1, 2, 2,5 ou 5 × 10ⁿ (~7 intervalos) e limites múltiplos dele. Sem isso o Apex
+ * divide o intervalo em partes iguais e escreve "11,67 · 22,33" dias. null quando não há intervalo.
+ */
+export function niceAxis(values: readonly number[]): { min: number; max: number; step: number } | null {
+  const finite = values.filter((v) => Number.isFinite(v));
+  if (finite.length < 2) return null;
+  const lo = Math.min(...finite);
+  const hi = Math.max(...finite);
+  if (!(hi > lo)) return null;
+  const raw = (hi - lo) / 7;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = Number(([1, 2, 2.5, 5, 10].find((s) => s * magnitude >= raw - 1e-12) ?? 10) * magnitude);
+  const round = (v: number) => Number(v.toPrecision(12));
+  const min = round(Math.floor(lo / step + 1e-9) * step);
+  const max = round(Math.ceil(hi / step - 1e-9) * step);
+  return { min, max, step: round(step) };
 }
 
 export function apexOptions(figure: StatisticalFigure, id: string, height: number, style: FigureAppearance = {}, onPoint?: (series: number, point: number) => void, onLayout?: (chart: ApexCharts) => void): ApexOptions {
@@ -58,6 +78,24 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
   const horizontalBar = kind === 'bar' && figure.horizontal;
   const numericX = figure.series.every(({ data }) => data.every(({ x }) => typeof x === 'number'));
   const coordinateX = kind === 'forest' || kind === 'scatter' || kind === 'line' || kind === 'rangeArea';
+  // Série com datas como categoria (ex.: 60 meses): menos marcas no eixo, para as datas caberem inteiras.
+  // Forest fica de fora: o eixo dele é log (exponentiateX), e marcas redondas no log não são redondas na razão.
+  const niceX = coordinateX && numericX && kind !== 'forest' && !figure.exponentiateX
+    ? niceAxis(figure.series.flatMap(({ data }) => data.map(({ x }) => Number(x)))) : null;
+  // Forest: o eixo inclui a referência (razão 1) e uma folga, para a linha tracejada aparecer e os IC não tocarem a borda.
+  const forestRange = kind === 'forest' && figure.reference !== undefined ? (() => {
+    const xs = figure.series.flatMap(({ data }) => data.map(({ x }) => Number(x))).filter(Number.isFinite);
+    if (!xs.length) return null;
+    const lo = Math.min(...xs, figure.reference!);
+    const hi = Math.max(...xs, figure.reference!);
+    const pad = (hi - lo || 1) * 0.08;
+    return { min: lo - pad, max: hi + pad };
+  })() : null;
+  // Largura estimada do maior rótulo de categoria das barras deitadas (≈0,6 da fonte por caractere), até 240 px.
+  const horizontalLabelWidth = horizontalBar ? Math.min(240, Math.ceil(Math.max(0, ...figure.series.flatMap(({ data }) =>
+    data.map(({ x }) => compactFigureLabel(categoryLabel(x as string | number)).length))) * (style.fontSize ?? 11) * 0.6) + 8) : 0;
+  const lineCategoryCount = (kind === 'line' || kind === 'rangeArea') && !numericX
+    ? new Set(figure.series.flatMap(({ data }) => data.map(({ x }) => String(x)))).size : 0;
   const type = kind === 'forest' ? 'line' : kind === 'dumbbell' ? 'rangeBar' : kind === 'brazilMap' || kind === 'worldMap' || kind === 'brazilTerritoryMap' ? 'bar' : kind;
   const visibleIndexes = figure.series.flatMap(({ data }, index) => data.length ? [index] : []);
   const series = visibleIndexes.map((originalIndex) => { const series = figure.series[originalIndex]; return ({
@@ -120,6 +158,8 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
         style: { fontSize, fontWeight: 600, colors: [insideLabels ? '#ffffff' : '#CBD5E1'] },
         background: { enabled: false }, dropShadow: { enabled: insideLabels, top: 0, left: 0, blur: 2, color: '#000000', opacity: .35 },
       } : {}),
+      // Células do mapa de calor no formato brasileiro (sem ele o Apex escreve "120.4").
+      ...(kind === 'heatmap' && !figure.heatmapPValues ? { formatter: (value) => typeof value === 'number' ? format(value) : '' } : {}),
       ...(figure.heatmapPValues ? { formatter: (value) => typeof value === 'number' ? fmtP(value) : '—' } : {}) },
     grid: { show: style.showGrid ?? true, borderColor: 'rgba(255,255,255,0.08)', strokeDashArray: 0, padding: { top: outsideLabels ? 28 : 4, right: outsideLabels && horizontalBar ? 48 : 12, bottom: outsideLabels ? 20 : 0, left: 4 },
       xaxis: { lines: { show: Boolean(horizontalBar) } }, yaxis: { lines: { show: !horizontalBar } } },
@@ -154,13 +194,16 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
     },
     xaxis: {
       type: coordinateX && numericX ? 'numeric' : 'category',
-      tickAmount: coordinateX && numericX ? 6 : 10,
+      ...(niceX ? { min: niceX.min, max: niceX.max, stepSize: niceX.step }
+        : { ...(forestRange ?? {}), tickAmount: coordinateX && numericX ? 6 : lineCategoryCount > 12 ? 6 : 10 }),
       axisBorder: { show: false }, axisTicks: { show: false },
       title: { text: style.axisX !== undefined ? (horizontalBar ? figure.yLabel : figure.xLabel) : readableAxisTitle(horizontalBar ? figure.yLabel : figure.xLabel), style: { fontSize, fontWeight: 400, color: '#A1A1AA' } },
       labels: {
         rotate: verticalBarCategories > 6 ? -35 : 0,
         rotateAlways: verticalBarCategories > 10,
-        trim: verticalBarCategories <= 6,
+        // Série com datas como categoria (60 meses): cortar vira "2…" em todas; sem corte, o Apex esconde as que se sobrepõem.
+        // Valores das barras deitadas também não se cortam ("20" virava ".20" com o eixo estreito).
+        trim: kind === 'line' || kind === 'rangeArea' || horizontalBar ? false : verticalBarCategories <= 6,
         hideOverlappingLabels: true,
         ...(verticalBarCategories > 6 ? { maxHeight: 96 } : {}),
         style: { fontSize, colors: '#A1A1AA' },
@@ -178,10 +221,18 @@ export function apexOptions(figure: StatisticalFigure, id: string, height: numbe
         // "Acima": o Apex prende o número dentro da área do gráfico, então a maior barra precisa de folga no eixo de
         // valores; sem ela o número cai em cima da própria barra.
         ...(outsideLabels && !figure.stacked ? { max: (max: number) => (max > 0 ? niceCeil(max * 1.15) : max), min: (min: number) => (min < 0 ? -niceCeil(-min * 1.15) : min) } : {}),
-        labels: { style: { fontSize, colors: '#A1A1AA' }, formatter: (value) => horizontalBar ? compactFigureLabel(categoryLabel(value)) : kind === 'heatmap' && typeof value === 'string' ? compactFigureLabel(labels.seriesName(value)) : format(value) },
+        ...(figure.valueMax !== undefined ? { max: figure.valueMax } : {}),
+        // Barras deitadas: o eixo de valores (embaixo) usa o tickAmount do yaxis; 5 marcas cabem na metade da tela.
+        ...(horizontalBar ? { tickAmount: 5 } : {}),
+        labels: {
+          style: { fontSize, colors: '#A1A1AA' },
+          ...(horizontalBar ? { minWidth: horizontalLabelWidth, maxWidth: 260 } : {}),
+          formatter: (value) => horizontalBar ? compactFigureLabel(categoryLabel(value)) : kind === 'heatmap' && typeof value === 'string' ? compactFigureLabel(labels.seriesName(value)) : format(value),
+        },
       }),
     },
-    tooltip: { theme: 'dark', shared: false, intersect: kind === 'scatter', style: { fontSize: '12px' }, y: { formatter: figure.heatmapPValues ? (value) => value == null ? '—' : fmtP(value) : format },
+    tooltip: { theme: 'dark', shared: false, intersect: kind === 'scatter', style: { fontSize: '12px' },
+ y: { formatter: figure.heatmapPValues ? (value) => value == null ? '—' : fmtP(value) : format },
       x: { formatter: (value) => figure.exponentiateX ? format(Math.exp(Number(value))) : labels.categories.size ? categoryLabel(value) : typeof value === 'number' ? format(value) : value } },
     annotations: figureAnnotations(figure, style),
     noData: { text: 'Sem valores disponíveis para esta figura' },

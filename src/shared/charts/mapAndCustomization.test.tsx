@@ -285,6 +285,9 @@ describe('Modo gradiente multitons e cores personalizáveis no heatmap', () => {
     expect(bandRanges).toHaveLength(5);
     // Legenda em português: vírgula decimal e travessão curto, sem "0.0123 - 0.0456".
     expect(bandRanges.map((r) => r.name)).toEqual(['10–27', '27–44', '44–61', '61–78', '78–95']);
+    // Texto da célula: escuro no verde-claro do início da paleta, branco no vinho do fim.
+    expect(bandRanges[0]!.foreColor).toBe('#0f172a');
+    expect(bandRanges.at(-1)!.foreColor).toBe('#ffffff');
 
     const opts = apexOptions(heatmapFigure, 'hm-1', 320, {
       heatmapScaleMode: 'gradient',
