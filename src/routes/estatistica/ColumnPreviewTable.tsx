@@ -512,13 +512,14 @@ export function ColumnPreviewTable({
     <div className="space-y-3">
       {/* Sempre montado, só desabilitado enquanto nada foi ajustado: aparecer e
           sumir empurraria o bloco inteiro. Sem pill, só ícone e texto. */}
-      <div className="flex items-center justify-between gap-3">
+      {/* flex-wrap: no celular os botões descem para baixo da origem em vez de alargar a página. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {(document?.sourceLabel ?? sourceLabel) ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="min-w-0 text-sm text-muted-foreground">
             Origem: <strong className="text-foreground">{document?.sourceLabel ?? sourceLabel}</strong>
           </p>
         ) : <span />}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-3">
         {document ? (
           <button
             type="button"
