@@ -5,7 +5,7 @@ import { parseAlpha, type AlphaValue } from '@/features/tests/shared/alpha';
 import { ResultsPanelWithCustomizer } from '@/shared/charts/ResultsPanelWithCustomizer';
 import { deriveRecognizedColumnsFromTabular } from '@/shared/data-input/recognizedColumnsFromTabular';
 import { useAnalysisTable } from '@/shared/data-input/useAnalysisTable';
-import type { TableDocument } from '@/shared/data-input/tableDocument';
+import { enabledRows, isColumnActive, type TableDocument } from '@/shared/data-input/tableDocument';
 import { FlowSteps, type FlowStep } from '@/shared/flow/FlowSteps';
 import { useStatisticsSession } from '@/shared/session/StatisticsSessionProvider';
 import { ClearDataButton } from '@/routes/estatistica/ClearDataButton';
@@ -32,6 +32,8 @@ import {
   toEngineOutput,
   validateColumnTypes,
   validateDataset,
+  resolveQuiQuadradoInputFormat,
+  type QuiQuadradoInputFormat,
 } from './quiQuadradoEngine';
 import { buildQuiQuadradoInterpretation } from './quiQuadradoInterpretation';
 
@@ -91,6 +93,18 @@ export function QuiQuadradoTest() {
     analysisTable.setSettings({ alpha: next });
   }
   const [showSoftReset, setShowSoftReset] = useState(false);
+  const inputFormat = (['individual', 'counts'].includes(String(analysisTable.settings.inputFormat))
+    ? analysisTable.settings.inputFormat : 'auto') as QuiQuadradoInputFormat;
+  const resolvedFormat = resolveQuiQuadradoInputFormat({
+    headers: loadedInput?.headers ?? [], rows: analysisTable.table ? enabledRows(analysisTable.table) : loadedInput?.rows ?? [],
+    recognizedColumns: loadedInput?.recognizedColumns ?? {}, inputFormat,
+    excludedColumnIndexes: analysisTable.table?.columns.flatMap((column, index) => isColumnActive(column) ? [] : [index]),
+  });
+
+  function setInputFormat(format: QuiQuadradoInputFormat) {
+    analysisTable.setSettings({ inputFormat: format });
+    handleRoleAdjust();
+  }
 
   useEffect(() => {
     if (!analysisTable.loadedInput) {
@@ -170,7 +184,7 @@ export function QuiQuadradoTest() {
   function renderResults() {
     if (!confirmedDataset || !loadedInput) return null;
 
-    return <BasicAnalysisRunner testId="qui-quadrado" input={confirmedDataset} options={{}} alpha={alpha}>
+    return <BasicAnalysisRunner testId="qui-quadrado" input={confirmedDataset} options={{ inputFormat: resolvedFormat }} alpha={alpha}>
       {({ dataset, result, engineOutput }) => {
         const alphaNumber = alpha;
         const metrics = buildMetrics(result, dataset);
@@ -221,6 +235,9 @@ export function QuiQuadradoTest() {
         loadedInput ? (
           <QuiQuadradoConfigPanel
             onClear={() => handleClearData()}
+            inputFormat={inputFormat}
+            resolvedFormat={resolvedFormat}
+            onInputFormatChange={setInputFormat}
             loadedInput={loadedInput}
             alpha={alpha}
             onAlphaChange={setAlpha}

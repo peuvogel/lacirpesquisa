@@ -17,6 +17,7 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, './src') },
   },
   test: {
+    // Bound concurrent jsdom instances to avoid memory pressure and UI-test timeouts.
     maxWorkers: 2,
     testTimeout: 15000,
     environment: 'jsdom',

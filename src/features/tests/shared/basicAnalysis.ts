@@ -2,6 +2,7 @@ import * as t from '../t-student/tStudentEngine';
 import * as correlation from '../correlacao/correlacaoEngine';
 import * as prais from '../prais-winsten/praisEngine';
 import * as mann from '../mann-whitney/mannWhitneyEngine';
+import { prepareMannWhitneySamples } from '../mann-whitney/mannWhitneySamples';
 import * as anova from '../anova-tukey/anovaEngine';
 import * as kruskal from '../kruskal-dunn/kruskalEngine';
 import * as chi from '../qui-quadrado/quiQuadradoEngine';
@@ -9,7 +10,7 @@ import * as logistic from '../logistica/logisticaEngine';
 import * as poisson from '../poisson/poissonEngine';
 import * as nb from '../binomial-negativa/binomialNegativaEngine';
 import { prepareGroupedSamples, type GroupedSampleFormat } from '@/shared/data-input/groupedSamples';
-import type { TableDocument } from '@/shared/data-input/tableDocument';
+import { isColumnActive, type TableDocument } from '@/shared/data-input/tableDocument';
 import type { TStudentMode } from '../t-student/tStudentConfig';
 import type { CorrelacaoMethod } from '../correlacao/correlacaoConfig';
 import type { TemporalMode } from '@/shared/data-input/temporalPeriods';
@@ -17,7 +18,11 @@ import type { TemporalMode } from '@/shared/data-input/temporalPeriods';
 export interface BasicInput {
   headers: string[]; rows: string[][]; recognizedColumns: Record<string, number>; document?: TableDocument;
 }
-export interface BasicOptions { mode?: TStudentMode; method?: CorrelacaoMethod; temporalMode?: TemporalMode; format?: GroupedSampleFormat }
+export interface BasicOptions {
+  mode?: TStudentMode; method?: CorrelacaoMethod; temporalMode?: TemporalMode; format?: GroupedSampleFormat;
+  /** Qui-quadrado: tabela de contagens pronta (DATASUS) ou uma observação por linha; sem ele, detecta. */
+  inputFormat?: 'individual' | 'counts';
+}
 const checked = (errors: string[]) => { if (errors.length) throw new Error(errors[0]); };
 function standard<D, R, O>(input: BasicInput, engine: {
   buildDatasetFromConfirmed: (input: BasicInput) => D; validateDataset: (dataset: D) => string[];
@@ -54,7 +59,7 @@ export const basicCalculators = {
   },
   'mann-whitney': (input: BasicInput, options: BasicOptions) => {
     const format = options.format ?? 'long';
-    const prepared = input.document ? prepareGroupedSamples(input.document, 'mann-whitney', format, input.recognizedColumns) : undefined;
+    const prepared = input.document ? prepareMannWhitneySamples(input.document, format, input.recognizedColumns) : undefined;
     const dataset = prepared ? mann.buildDatasetFromPrepared(prepared, {
       outcome: format === 'wide' ? prepared.groups.map(({ label }) => label).join(' / ') || 'valores' : input.headers[input.recognizedColumns.desfecho] || 'desfecho',
       group: format === 'wide' ? 'colunas separadas' : input.headers[input.recognizedColumns.grupo] || 'grupo',
@@ -65,10 +70,18 @@ export const basicCalculators = {
   },
   'anova-tukey': (input: BasicInput) => standard(input, anova),
   'kruskal-dunn': (input: BasicInput) => standard(input, kruskal),
-  'qui-quadrado': (input: BasicInput) => {
-    const categorical = input.document?.columns.flatMap((column, i) => column.explicitType && column.type === 'categorica' ? [i] : []) ?? [];
-    checked(chi.validateColumnTypes(input.headers, input.rows, input.recognizedColumns, categorical));
-    return standard(input, { ...chi, validateColumnTypes: undefined });
+  'qui-quadrado': (input: BasicInput, options: BasicOptions) => {
+    const excludedColumnIndexes = input.document?.columns.flatMap((column, i) => isColumnActive(column) ? [] : [i]) ?? [];
+    const inputFormat = options.inputFormat ?? chi.resolveQuiQuadradoInputFormat({ ...input, inputFormat: 'auto', excludedColumnIndexes });
+    // Numa tabela de contagens as células são frequências: a checagem "parece numérica" só vale para dados individuais.
+    if (inputFormat === 'individual') {
+      const categorical = input.document?.columns.flatMap((column, i) => column.explicitType && column.type === 'categorica' ? [i] : []) ?? [];
+      checked(chi.validateColumnTypes(input.headers, input.rows, input.recognizedColumns, categorical));
+    }
+    const dataset = chi.buildDatasetFromConfirmed({ ...input, inputFormat, excludedColumnIndexes });
+    checked(chi.validateDataset(dataset));
+    const result = chi.runAnalysis(dataset);
+    return { dataset, result, engineOutput: chi.toEngineOutput(dataset, result) };
   },
   logistica: (input: BasicInput) => standard(input, logistic),
   poisson: (input: BasicInput) => standard(input, poisson),

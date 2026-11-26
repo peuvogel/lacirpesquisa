@@ -49,11 +49,13 @@ export const MANN_WHITNEY_FORMAT_OPTIONS = [
     id: 'wide',
     title: 'Uma coluna por grupo',
     description: 'Use duas colunas numéricas independentes; o cabeçalho de cada coluna nomeia o grupo.',
+    example: 'Grupo A = Bahia e Grupo B = Pernambuco. As duas colunas trazem o mesmo desfecho numérico, como dias de internação. Mês/ano é contexto, não um dos grupos; totais não são observações.',
   },
   {
     id: 'long',
     title: 'Valor + coluna de grupo',
     description: 'Use uma coluna numérica de valores e outra coluna categórica que identifica cada grupo.',
+    example: 'Desfecho = Dias e Grupo = Estado/UF, cujas células contêm Bahia e Pernambuco. Escolha a coluna que identifica os estados, não um estado isolado.',
   },
 ] as const;
 
@@ -72,7 +74,7 @@ export const didacticCards: DidacticCard[] = [
   },
   {
     title: 'Independência',
-    body: 'Cada linha deve ser uma unidade independente e pertencer a um único grupo. Medidas pareadas ou anos repetidos do mesmo território exigem outro desenho.',
+    body: 'Cada linha deve ser uma unidade independente e pertencer a um único grupo. Medidas pareadas, anos repetidos do mesmo território ou valores mensais agregados dos mesmos estados podem ser dependentes e exigem outro desenho.',
   },
 ];
 

@@ -37,6 +37,25 @@ export const TABULAR_OPTIONS: TabularInputOptions = {
   },
 };
 
+/** Formato da tabela colada; "Detectar" decide sozinho entre contagens prontas e uma observação por linha. */
+export const QUI_QUADRADO_FORMAT_OPTIONS = [
+  {
+    id: 'auto',
+    title: 'Detectar',
+    description: 'Reconhece sozinho se a tabela já traz contagens (como a do DATASUS) ou uma observação por linha.',
+  },
+  {
+    id: 'counts',
+    title: 'Contagens',
+    description: 'Tabela de contagens (DATASUS): a primeira coluna identifica as linhas; as demais colunas ativas contêm as frequências. A linha e a coluna Total e as notas da fonte não entram no cálculo. Nenhuma contagem é transformada em categoria.',
+  },
+  {
+    id: 'individual',
+    title: 'Individuais',
+    description: 'Duas colunas categóricas, uma observação por linha. Se os dados já são frequências sem linha ou coluna Total, escolha Contagens.',
+  },
+] as const;
+
 export const didacticCards: DidacticCard[] = [
   {
     title: 'O que testa',
@@ -44,7 +63,7 @@ export const didacticCards: DidacticCard[] = [
   },
   {
     title: 'Como colar os dados',
-    body: 'Use duas colunas categóricas (texto), uma observação por linha. O sistema monta a tabela de contingência automaticamente.',
+    body: 'Cole uma tabela de contagens do DATASUS (categorias nas linhas e colunas) ou duas colunas categóricas, uma observação por linha. No formato de contagens, os totais são excluídos do cálculo.',
   },
   {
     title: 'Pressupostos',

@@ -15,8 +15,8 @@ export function BasicAnalysisRunner<K extends BasicTestId>({ testId, input, opti
   // outside the UI thread; never fall back to a blocking 20,000-row fit.
   const large = input.rows.length > 1000;
   const [retry, setRetry] = useState(0);
-  const { mode, method, format, temporalMode } = options;
-  const task = useMemo(() => ({ id: testId, input, options: { mode, method, format, temporalMode } }), [testId, input, mode, method, format, temporalMode, retry]);
+  const { mode, method, format, temporalMode, inputFormat } = options;
+  const task = useMemo(() => ({ id: testId, input, options: { mode, method, format, temporalMode, inputFormat } }), [testId, input, mode, method, format, temporalMode, inputFormat, retry]);
   const small = useMemo(() => {
     if (large) return undefined;
     try { return { value: calculateBasic(testId, input, task.options) }; }

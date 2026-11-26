@@ -8,8 +8,11 @@ import { errorsToValidationItems, resolveLiveTableInput } from '@/features/tests
 import { RoleBindingPanel } from '@/features/tests/shared/RoleBindingPanel';
 import { DidacticCards } from '@/features/tests/shared/DidacticCards';
 import { SoftResetAlert } from '@/features/tests/shared/SoftResetAlert';
+import type { QuiQuadradoInputFormat } from './quiQuadradoEngine';
+import { ModeChoiceCard } from '@/features/tests/shared/ModeChoiceCard';
 import {
   didacticCards,
+  QUI_QUADRADO_FORMAT_OPTIONS,
   TABULAR_OPTIONS,
 } from './quiQuadradoConfig';
 import { buildDatasetFromConfirmed, validateColumnTypes, validateDataset } from './quiQuadradoEngine';
@@ -24,6 +27,9 @@ export interface QuiQuadradoLoadedInput {
 export interface QuiQuadradoConfigPanelProps {
   /** "Limpar tabela" embaixo de "Analisar dados": apaga os dados e volta para a etapa Dados. */
   onClear?: () => void;
+  inputFormat: QuiQuadradoInputFormat;
+  resolvedFormat: 'individual' | 'counts';
+  onInputFormatChange: (format: QuiQuadradoInputFormat) => void;
   loadedInput: QuiQuadradoLoadedInput;
   alpha: AlphaValue;
   onAlphaChange: (value: AlphaValue) => void;
@@ -43,6 +49,9 @@ export interface QuiQuadradoConfigPanelProps {
 
 export function QuiQuadradoConfigPanel({
   onClear,
+  inputFormat,
+  resolvedFormat,
+  onInputFormatChange,
   loadedInput,
   alpha,
   onAlphaChange,
@@ -62,7 +71,7 @@ export function QuiQuadradoConfigPanel({
       .filter(({ column }) => column.explicitType && column.type === 'categorica')
       .map(({ index }) => index)
     : [];
-  const liveErrors = live.requiredMappingsComplete
+  const liveErrors = live.requiredMappingsComplete && resolvedFormat === 'individual'
     ? (() => {
       const typeErrors = validateColumnTypes(live.headers, live.rows, live.recognizedColumns, explicitlyCategorical);
       if (typeErrors.length) return typeErrors;
@@ -86,7 +95,7 @@ export function QuiQuadradoConfigPanel({
           headers={loadedInput.headers}
           bodyRows={loadedInput.rows}
           recognizedColumns={loadedInput.recognizedColumns}
-          tabularOptions={TABULAR_OPTIONS}
+          tabularOptions={resolvedFormat === 'counts' ? { requiredKeys: [] } : TABULAR_OPTIONS}
           confirmMode="categorical-pair"
           onRoleAdjust={onRoleAdjust}
           onUndo={onUndo}
@@ -98,16 +107,30 @@ export function QuiQuadradoConfigPanel({
           importWarnings={importWarnings}
           beforeActions={(
             <div className="space-y-4">
+              <ModeChoiceCard
+                groupLabel="Formato dos dados"
+                options={[...QUI_QUADRADO_FORMAT_OPTIONS]}
+                value={inputFormat}
+                onChange={(value) => onInputFormatChange(value as QuiQuadradoInputFormat)}
+                headerAction={inputFormat === 'auto' ? (
+                  <span role="status" className="rounded-full border border-white/10 px-2 py-0.5 text-xs text-muted-foreground">
+                    Detectado: {resolvedFormat === 'counts' ? 'tabela de contagens' : 'dados individuais'}
+                  </span>
+                ) : null}
+              />
               {/* Significância e papéis lado a lado: as duas escolhas que governam a
-                  análise, agora fora da tabela. */}
+                  análise, agora fora da tabela. Numa tabela de contagens não há
+                  papel a vincular: linhas e colunas já são as categorias. */}
               <div className="grid gap-4 lg:grid-cols-2">
                 <AlphaSelector value={alpha} onChange={onAlphaChange} />
-                <RoleBindingPanel
-                  document={document}
-                  testId={testId}
-                  tabularOptions={TABULAR_OPTIONS}
-                  onDocumentChange={onDocumentChange}
-                />
+                {resolvedFormat === 'individual' ? (
+                  <RoleBindingPanel
+                    document={document}
+                    testId={testId}
+                    tabularOptions={TABULAR_OPTIONS}
+                    onDocumentChange={onDocumentChange}
+                  />
+                ) : null}
               </div>
 
               <DidacticCards cards={didacticCards} />
