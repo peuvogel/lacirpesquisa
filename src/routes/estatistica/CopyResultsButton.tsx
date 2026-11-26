@@ -78,6 +78,8 @@ export function CopyResultsButton({
         transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
         className={cn(
           buttonVariants({ variant: 'outline' }),
+          // Pílula, como os botões de Variáveis.
+          'rounded-full',
           copied &&
             'border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-500',
         )}

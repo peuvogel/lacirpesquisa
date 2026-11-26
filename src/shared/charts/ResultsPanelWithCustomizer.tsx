@@ -375,7 +375,7 @@ export function ResultsPanelWithCustomizer<T>({
           inteiro aparecendo de uma vez era um muro de números. Nada é
           desmontado — só a opacidade muda. */}
       <RevealOnScroll className="flex items-center gap-2">
-        <h2 className="text-lg font-semibold tracking-[-0.01em] text-white">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-white">
           {title.includes(': resultados') ? 'Resultados' : title}
         </h2>
         {titleInfo}

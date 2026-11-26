@@ -49,7 +49,7 @@ describe('tableExports', () => {
 });
 
 describe('TableExportActions', () => {
-  it('copies table text and shows PNG, SVG, Texto (.txt), and CSV in the chart-style popover', async () => {
+  it('copies table text from the menu and shows PNG, SVG, Texto (.txt), and CSV in the chart-style popover', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -58,18 +58,17 @@ describe('TableExportActions', () => {
 
     render(<TableExportActions table={SAMPLE_TABLE} />);
 
-    const copyButton = screen.getByRole('button', { name: /Copiar tabela Coeficientes da regressão/i });
-    fireEvent.click(copyButton);
+    // Nenhum botão "Copiar" solto: copiar a tabela fica dentro do menu.
+    expect(screen.queryByRole('button', { name: /Copiar tabela/i })).not.toBeInTheDocument();
+    const downloadTrigger = screen.getByRole('button', { name: /Exportar tabela Coeficientes da regressão/i });
+    fireEvent.click(downloadTrigger);
 
+    expect(await screen.findByText('Copiar ou baixar')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Copiar tabela Coeficientes da regressão/i }));
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(tableToClipboardText(SAMPLE_TABLE));
       expect(screen.getByText('Copiado')).toBeInTheDocument();
     });
-
-    const downloadTrigger = screen.getByRole('button', { name: /Exportar tabela Coeficientes da regressão/i });
-    fireEvent.click(downloadTrigger);
-
-    expect(await screen.findByText('Baixar tabela')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Imagem PNG/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Vetor SVG/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Texto \(\.txt\)/i })).toBeInTheDocument();

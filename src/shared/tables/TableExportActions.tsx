@@ -56,24 +56,14 @@ export function TableExportActions({ table, className }: TableExportActionsProps
 
   return (
     <div className={`inline-flex items-center gap-1${className ? ` ${className}` : ''}`}>
-      <button
-        type="button"
-        className="lacir-figure-action !min-h-[28px] !rounded-lg !px-2 !py-1 !text-[11px]"
-        aria-label={`Copiar tabela ${table.title}`}
-        title="Copiar tabela como texto"
-        onClick={() => { void handleCopy(); }}
-      >
-        {copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
-        <span>{copied ? 'Copiado' : 'Copiar'}</span>
-      </button>
-
+      {/* Sem botão "Copiar" solto: o único botão de copiar dos resultados é "Copiar para IA". Copiar a tabela fica no menu. */}
       <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) setExportError(''); }}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="lacir-figure-action !min-h-[28px] !rounded-lg !px-2 !py-1 !text-[11px]"
+            className="lacir-figure-action !min-h-[28px] !rounded-full !px-2.5 !py-1 !text-[11px]"
             aria-label={`Exportar tabela ${table.title}`}
-            title="Baixar tabela em PNG, SVG, texto ou CSV"
+            title="Copiar a tabela ou baixar em PNG, SVG, texto ou CSV"
             aria-busy={exportingPng}
           >
             <Download size={13} aria-hidden />
@@ -82,7 +72,11 @@ export function TableExportActions({ table, className }: TableExportActionsProps
           </button>
         </PopoverTrigger>
         <PopoverContent align="end" className="lacir-figure-export z-[60]">
-          <p>Baixar tabela</p>
+          <p>Copiar ou baixar</p>
+          <button type="button" disabled={exportingPng} aria-label={`Copiar tabela ${table.title}`} onClick={() => { void handleCopy(); }}>
+            {copied ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+            <span>{copied ? 'Copiado' : 'Copiar como texto'}<small>Cola em planilha ou documento</small></span>
+          </button>
           <button type="button" disabled={exportingPng} onClick={() => { void handleDownloadPng(); }}>
             {exportingPng ? <LoaderCircle className="animate-spin" size={17} aria-hidden /> : <Image size={17} aria-hidden />}
             <span>{exportingPng ? 'Preparando PNG…' : 'Imagem PNG'}<small>Alta resolução · fundo branco</small></span>

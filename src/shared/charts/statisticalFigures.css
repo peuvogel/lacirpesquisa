@@ -11,7 +11,7 @@
 .lacir-figure-dashboard__header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
 .lacir-figure-dashboard__eyebrow { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground, #a1a1aa); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 .lacir-figure-dashboard__title { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
-.lacir-figure-dashboard__title h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.lacir-figure-dashboard__title h2 { margin: 0; color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 .lacir-figure-dashboard__caption { color: var(--muted-foreground, #a1a1aa); font-size: 12px; margin: 4px 0 0; }
 .lacir-figure-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 20px; align-items: start; }
 @container (min-width: 720px) { .lacir-figure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -27,7 +27,7 @@
 .lacir-figure__header { flex-wrap: wrap; }
 .lacir-figure__heading { flex: 1 1 240px; }
 .lacir-figure__actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100%; }
-.lacir-figure-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 34px; padding: 7px 10px; border: 0; border-radius: 11px; background: rgb(255 255 255 / 3%); color: rgb(255 255 255 / 60%); font-size: 11px; font-weight: 500; cursor: pointer; transition: background 160ms, color 160ms; }
+.lacir-figure-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 34px; padding: 7px 12px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 3%); color: rgb(255 255 255 / 60%); font-size: 11px; font-weight: 500; cursor: pointer; transition: background 160ms, color 160ms; }
 .lacir-figure-action:hover, .lacir-figure-action[data-state='open'] { background: rgb(255 255 255 / 8%); color: #fff; }
 .lacir-figure-action--active { color: #fff; background: rgb(255 255 255 / 7%); }
 .lacir-figure-action:focus-visible { outline: 2px solid rgb(255 255 255 / 40%); outline-offset: 2px; }
@@ -37,10 +37,10 @@
 .lacir-figure-icon:hover { background: transparent; color: var(--foreground, #f4f4f5); }
 .lacir-figure-icon:disabled { opacity: .35; cursor: default; }
 .lacir-figure-icon:focus-visible, .lacir-figure-button:focus-visible { outline: 2px solid var(--ring, rgba(255, 255, 255, 0.45)); outline-offset: 2px; }
-.lacir-figure-gradient-toggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); background: transparent; color: var(--muted-foreground, #a1a1aa); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 150ms; }
+.lacir-figure-gradient-toggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); background: transparent; color: var(--muted-foreground, #a1a1aa); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 150ms; }
 .lacir-figure-gradient-toggle:hover { border-color: rgba(255, 255, 255, 0.3); color: var(--foreground, #f4f4f5); }
 .lacir-figure-gradient-toggle--active { border-color: rgba(255, 255, 255, 0.35); color: var(--foreground, #f4f4f5); background: rgba(255, 255, 255, 0.08); }
-.lacir-figure-sort-toggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); background: transparent; color: var(--muted-foreground, #a1a1aa); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 150ms; white-space: nowrap; }
+.lacir-figure-sort-toggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); background: transparent; color: var(--muted-foreground, #a1a1aa); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 150ms; white-space: nowrap; }
 .lacir-figure-sort-toggle:hover { border-color: rgba(255, 255, 255, 0.3); color: var(--foreground, #f4f4f5); }
 .lacir-figure-sort-toggle--active { border-color: rgba(255, 255, 255, 0.35); color: var(--foreground, #f4f4f5); background: rgba(255, 255, 255, 0.09); }
 .lacir-figure-sort-menu { width: 210px; background: var(--popover, #18181b); color: var(--popover-foreground, #f4f4f5); border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); border-radius: 14px; box-shadow: 0 16px 40px -12px rgb(0 0 0 / 55%); padding: 8px; }
@@ -55,7 +55,7 @@
 .lacir-figure__viewport { position: relative; min-height: 250px; height: auto; max-height: none; overflow: visible; }
 .lacir-figure__viewport--expanded { height: auto; max-height: none; overflow: visible; }
 /* Na tela o gráfico fica no escuro do site (o PNG/SVG baixado ganha papel branco e eixos escuros em figureExports). */
-.lacir-figure__plot { min-width: 0; min-height: 250px; background: rgb(255 255 255 / 1.5%); border: 1px solid rgb(255 255 255 / 6%); border-radius: 16px; transition: border-radius 150ms ease; }
+.lacir-figure__plot { min-width: 0; min-height: 250px; background: rgb(255 255 255 / 1.5%); border: 1px solid rgb(255 255 255 / 6%); border-radius: 20px; transition: border-radius 150ms ease; }
 .lacir-figure__plot .apexcharts-canvas,
 .lacir-figure__plot .apexcharts-svg,
 .lacir-figure__plot > svg { border-radius: 12px; }
@@ -73,7 +73,7 @@
 .lacir-figure__note summary { display: list-item; width: fit-content; cursor: pointer; }
 .lacir-figure__note p { margin: 5px 0 0; }
 .lacir-figure__pagination { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted-foreground, #a1a1aa); font-size: 11px; margin-top: 6px; }
-.lacir-figure-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: transparent; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); border-radius: 10px; color: var(--foreground, #f4f4f5); padding: 8px 12px; font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color 150ms, background 150ms; }
+.lacir-figure-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: transparent; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); border-radius: 999px; color: var(--foreground, #f4f4f5); padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color 150ms, background 150ms; }
 .lacir-figure-button:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.05); }
 .lacir-figure-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 5px; background: rgba(255, 255, 255, 0.09); color: var(--foreground, #f4f4f5); font-size: 10px; }
 .lacir-figure-empty { display: grid; justify-items: center; gap: 12px; border: 1px dashed var(--border, rgba(255, 255, 255, 0.14)); border-radius: 14px; padding: 36px 20px; color: var(--muted-foreground, #a1a1aa); font-size: 13px; text-align: center; }

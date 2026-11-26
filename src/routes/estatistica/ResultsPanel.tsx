@@ -60,9 +60,9 @@ export function ResultsPanel({
       {headingLevel === 4 ? (
         <h4 className="text-xl font-bold text-foreground">{displayTitle}</h4>
       ) : headingLevel === 3 ? (
-        <h3 className="text-2xl font-bold text-foreground">{displayTitle}</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">{displayTitle}</h3>
       ) : (
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">{displayTitle}</h2>
+        <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{displayTitle}</h2>
       )}
 
       {/* Mesmo ritmo do painel com personalização: um bloco por vez, conforme
