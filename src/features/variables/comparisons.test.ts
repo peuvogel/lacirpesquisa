@@ -158,6 +158,13 @@ describe('comando completo e prompt para IA', () => {
       territory: 'Sergipe', municipios: 75, period: '01/2024 a 03/2024', output: 'agregado por municipio', groups: 'Empiema vs Trauma' });
     expect(text).toMatch(/Território: Sergipe \(75 municípios\)/);
     expect(text).toMatch(/Grupos de comparação: Empiema vs Trauma/);
+    // Unidade de medida no prompt; contagem genérica ("unidades") não aparece.
+    const comUnidade = aiPrompt({ os: 'mac', command, territory: 'Sergipe', municipios: 75, period: '2024', output: 'agregado', variables: [
+      { coluna: 'temperatura_media_c', rotulo_pt: 'Temperatura média do ar a 2 m (NASA POWER)', fonte_primaria: 'NASA POWER', unidade: '°C' },
+      { coluna: 'leitos_uti_adulto_sus', rotulo_pt: 'Leitos de UTI adulto SUS', fonte_primaria: 'CNES', unidade: 'unidades' },
+    ] });
+    expect(comUnidade).toContain('temperatura_media_c: Temperatura média do ar a 2 m (NASA POWER) (unidade: °C; fonte: NASA POWER)');
+    expect(comUnidade).toContain('leitos_uti_adulto_sus: Leitos de UTI adulto SUS (fonte: CNES)');
     expect(text).toMatch(/não invente nem complete dados/);
     expect(text).toMatch(/PowerShell \(Windows\)/);
     expect(text).toContain(command);

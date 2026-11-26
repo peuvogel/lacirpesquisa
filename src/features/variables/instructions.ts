@@ -1,6 +1,7 @@
 /** Instruções por sistema operacional para instalar o uv e rodar o script gerado. */
 import { PACKAGE_NAME, PACKAGE_PYTHON } from './collectorPackage';
 import { PINNED, SCRIPT_FILENAME } from './scriptGenerator';
+import { unitToShow } from './territoryVariables';
 
 export type OperatingSystem = 'mac' | 'windows' | 'linux';
 
@@ -265,7 +266,7 @@ export interface AiPromptInput {
   command: string;
   /** Versão do pacote lacir-coletor quando o comando é o curto (uvx); sem ela, o comando grava e roda o script. */
   pacote?: string;
-  variables: Array<{ coluna: string; rotulo_pt: string; fonte_primaria: string }>;
+  variables: Array<{ coluna: string; rotulo_pt: string; fonte_primaria: string; unidade?: string }>;
   territory: string;
   municipios: number;
   period: string;
@@ -285,7 +286,11 @@ export function aiPrompt({ os, command, pacote, variables, territory, municipios
     `- Saída: ${output}`,
     ...(groups ? [`- Grupos de comparação: ${groups}`] : []),
     '- Variáveis:',
-    ...variables.map((v) => `  - ${v.coluna}: ${v.rotulo_pt} (fonte: ${v.fonte_primaria})`),
+    // A unidade de medida vai junto (mesma regra da prévia): "°C", "mm", "m", "%"… para a IA não supor a escala.
+    ...variables.map((v) => {
+      const unidade = unitToShow({ unidade: v.unidade ?? '', rotulo_pt: v.rotulo_pt }, '');
+      return `  - ${v.coluna}: ${v.rotulo_pt} (${unidade ? `unidade: ${unidade}; ` : ''}fonte: ${v.fonte_primaria})`;
+    }),
     '',
     '## Regras',
     ...(pacote ? [

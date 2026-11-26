@@ -258,7 +258,7 @@ export function GeneratePanel({ recipe, disabled, disabledReason, onGenerate, pr
   const command = result ? (pacote ? packageCommand(os, pacote) : fullCommand(os, result.out.script)) : '';
   const prompt = () => {
     if (!result) return '';
-    const variaveis = (result.out.config.variaveis as Array<{ coluna: string; rotulo_pt: string; fonte_primaria: string }>);
+    const variaveis = (result.out.config.variaveis as Array<{ coluna: string; rotulo_pt: string; fonte_primaria: string; unidade?: string }>);
     return aiPrompt({ os, command, pacote: pacote?.versao, variables: variaveis, territory: result.resumo.territorio, municipios: result.municipios, period: result.resumo.periodo, output: result.resumo.saida, groups: result.resumo.grupos });
   };
   const edicoes = previewEdits ? [previewEdits.excluidas ? `${previewEdits.excluidas} coluna${previewEdits.excluidas > 1 ? 's' : ''} tirada${previewEdits.excluidas > 1 ? 's' : ''}` : '',
